@@ -4,7 +4,7 @@ import io
 import json
 
 from fake_claude import seen
-from newsroom import api
+from newsroom import api, settings, stage
 from PIL import Image
 from test_ask import POST, claude, plan, say   # noqa: F401
 from test_background import V
@@ -71,3 +71,23 @@ def test_frame_of_the_stage_is_closed(client):
     p = client.get("/stage.html").headers["content-security-policy"]
     assert "sandbox allow-scripts" in p and "allow-same-origin" not in p and "default-src 'none'" in p and "connect-src" not in p
     assert "unsafe-inline" not in client.get("/").headers["content-security-policy"] and "frame-src 'self'" in api.CSP
+
+
+def test_discussion_for_the_stage(client, claude, monkeypatch, tmp_path):   # noqa: F811
+    monkeypatch.setattr(settings, "CACHE", tmp_path)
+    get = lambda k: client.get(V + "/discussion", params={"key": k})   # noqa: E731
+    claude["https://hn.algolia.com/api/v1/items/1"] = json.dumps({"title": "T", "points": 5, "author": "ann", "children": [
+        {"id": 2, "author": None, "text": None, "children": [{"id": 3, "author": "bob", "created_at": "2026-12-01T00:00:00Z", "text": 'I &lt;b&gt; agree <a href="https:&#x2F;&#x2F;x.org&#x2F;long" rel="nofollow">https:&#x2F;&#x2F;x.or...</a><p><pre><code>  a\n    b</code></pre><script>1</script>', "children": []}]},
+        {"id": 4, "author": None, "text": None, "children": []}]}).encode()
+    d = get(POST).json()
+    assert d["count"] == 1 and len(d["comments"]) == 1 and d["comments"][0]["by"] == "" and d["comments"][0]["answers"] == 1
+    assert d["comments"][0]["below"][0]["text"] == [["text", "I <b> agree https://x.org/long"], ["code", "  a\n    b"]]
+    del claude["https://hn.algolia.com/api/v1/items/1"]
+    monkeypatch.setattr(stage, "FRESH", 0)
+    assert get(POST).json() == d      # without an answer, the last one stays
+    (tmp_path / "talk-1.json").unlink()
+    assert get(POST).status_code == 502 and get(PAPER).status_code == 404
+    say(client, POST)
+    say(client, PAPER)
+    has = ["discussion on Hacker News with about" in json.dumps(s["messages"][0]["content"]) for s in seen]
+    assert has == [True, False]

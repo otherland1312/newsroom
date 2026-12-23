@@ -56,7 +56,7 @@ def test_summary_and_question(client, claude):   # R-ASK-1, 2, 3, 4, 5
     docs = seen[0]["messages"][0]["content"]
     assert docs[0]["source"]["data"].startswith("Title\n\nWe measured it.\n\nThe agent passed") and "Menu" not in docs[0]["source"]["data"]
     assert "ann: Weak evidence.\n\n  bob: I agree" in docs[1]["source"]["data"]
-    assert "cache_control" in docs[1] and docs[0]["citations"] == {"enabled": True} and "about 200 words" in docs[2]["text"]
+    assert "cache_control" in docs[1] and docs[0]["citations"] == {"enabled": True} and "about 200 words" in docs[-1]["text"]
     say(client, POST, "How do they know?")
     m = seen[1]["messages"]
     assert [x["role"] for x in m] == ["user", "assistant", "user"] and m[2]["content"] == "How do they know?" and "a cited claim" in m[1]["content"]

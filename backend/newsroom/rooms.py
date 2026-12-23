@@ -332,7 +332,7 @@ def documents(rid):
         out.append(f"PART: {p['title']}. {p['why']}")
         for i in (by[k] for k in p["items"] if k in by):
             done = " The reader has read it." if a["state_of"].get(i["key"], {}).get("done") else ""
-            out.append(f"[[{i['mark']}]] {i['title']} ({'; '.join(x for x in [i['author'], i['published'][:10] or 'date unknown', *i['sources'], *i['room']['facts']] if x)}){done}\nWhy it is here: {i['room']['why']}\n{' '.join(body[i['key']].split())[:1400]}")
+            out.append(f"[[{i['mark']}]] {i['title']} ({'; '.join(x for x in [i['author'], i['published'][:10] or 'date unknown', *i['sources'], *i['room']['facts'], i['discussion'] and 'has a discussion on Hacker News'] if x)}){done}\nWhy it is here: {i['room']['why']}\n{' '.join(body[i['key']].split())[:1400]}")
     docs = [{"kind": "text", "title": "The sources in this room", "url": "", "body": "\n\n".join(x for x in out if x), "note": ""}]
     full = [by[k] for n in range(8) for p in a["parts"] for k in (p["items"][:3] if n == 0 and p is a["parts"][0] else p["items"][n - 1:n] if n and p is not a["parts"][0] else []) if k in by]      # the way in, then the first of each part, then the second
     def read(i):

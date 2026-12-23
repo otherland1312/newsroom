@@ -144,7 +144,7 @@ const put = id => { onIt = id; fillStage() };
 function fillStage(anew) {
   const d = $('#story'), i = st.item(current); if (!d || !i) return;
   const key = isDocked() ? chatKey() : i.key, all = [...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], s = all.find(x => x.id === onIt); if (!s) onIt = null;
-  const newest = [...new Map(all.map(x => [x.kind === 'made' ? x.title : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, newest.map(x => [x.id, x.title])]);
+  const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, newest.map(x => [x.id, x.title])]);
   if (!anew && mark === drawnStage && (!s || d.querySelector('.stage'))) return;
   const old = d.querySelector('.stage'), id = JSON.stringify([key, onIt, s?.whole, s?.live && !s.whole]); drawnStage = mark;
   const top = h('div', {class: 'top'}, newest.length > 0 && h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'On the stage'}, btn('The item', () => put(null), onIt ? null : 'on', {'aria-pressed': String(!onIt)}), newest.map(x => btn(x.title, () => put(x.id), x.id === onIt ? 'on' : null, {'aria-pressed': String(x.id === onIt), title: x.title}))), btn('Close', () => d.close(), 'link'));
@@ -168,9 +168,9 @@ onStageNews({open: (key, id) => {
 /* A passage of the item: select it, and show it to Claude. */
 const pass = h('button', {type: 'button', id: 'pass', hidden: true}, 'Show Claude');
 pass.addEventListener('pointerdown', e => e.preventDefault());
-pass.addEventListener('click', () => { const t = String(getSelection()).trim(), i = st.item(current); pass.hidden = true; getSelection().removeAllRanges(); if (!t || !i) return; if (!isDocked()) { dockChat($('#story'), i); fillStory() } giveClaude(chatKey(), {label: 'a passage from “' + i.title + '”', text: t.slice(0, 4000)}) });
+pass.addEventListener('click', () => { const t = String(getSelection()).trim(), i = st.item(current), talk = !!getSelection().anchorNode?.parentElement?.closest('.stage-talk'); pass.hidden = true; getSelection().removeAllRanges(); if (!t || !i) return; if (!isDocked()) { dockChat($('#story'), i); fillStory() } giveClaude(chatKey(), {label: 'a passage from ' + (talk ? 'the discussion on Hacker News' : '“' + i.title + '”'), text: t.slice(0, 4000)}) });
 document.addEventListener('selectionchange', () => {
-  const g = getSelection(), m = $('#story .story-main'), r = m && !g.isCollapsed && m.contains(g.anchorNode) && m.contains(g.focusNode) && String(g).trim().length > 2 && g.getRangeAt(0).getBoundingClientRect(); pass.hidden = !r;
+  const g = getSelection(), m = [...document.querySelectorAll('#story .story-main, #story .stage-talk')].find(x => x.contains(g.anchorNode)), r = m && !g.isCollapsed && m.contains(g.focusNode) && String(g).trim().length > 2 && g.getRangeAt(0).getBoundingClientRect(); pass.hidden = !r;
   if (r) { if (pass.parentElement !== $('#story')) $('#story').append(pass); pass.style.setProperty('left', Math.max(8, Math.min(innerWidth - 130, r.right - 60)) + 'px'); pass.style.setProperty('top', Math.max(8, Math.min(innerHeight - 50, r.bottom + 8)) + 'px') }
 });
 const rescueToast = () => { const t = $('#toast'); if (t.closest('dialog')) body.append(t) };

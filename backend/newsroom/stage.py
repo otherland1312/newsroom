@@ -1,13 +1,20 @@
 """The stage (R-ASK-10): Claude and the reader show each other things. What Claude may put there, and what the reader puts there."""
 import base64
 import binascii
+import html
 import io
+import json
+import re
+import time
 
 from PIL import Image
 
-from . import db, pictures, reading
+from . import db, pictures, reading, settings, web_get
+from .text import plain
 
 MOST = 4
+COMMENTS = 1000      # of one discussion
+FRESH = 600          # seconds that a discussion is kept
 RULES = """
 
 THE STAGE. Beside this conversation is a large stage. You and the reader share it: you can show each other things. Use it as your showroom. When something is understood better by seeing, comparing or trying it, or when the reader asks to see something, show it. For a short factual answer you do not need it.
@@ -15,6 +22,7 @@ THE STAGE. Beside this conversation is a large stage. You and the reader share i
 To show something, write one of these inside your answer. The page takes it out of the text and puts it on the stage:
 <show figure="2" title="Short title"/> a figure of the item, only when the list after the documents has it.
 <show page="5" title="Short title"/> a page of the item's PDF, only when the list after the documents says so.
+<show discussion="here"/> the discussion of the item on Hacker News, with all its comments. In a conversation about many items write the mark of the item in place of "here", for example discussion="a1b2c3d4". With by="name" the stage opens at the first comment of that person: <show discussion="here" by="name"/>. Use this when the reader wants to see the discussion. Never copy the comments into a page of your own for that.
 <show picture="12" title="Short title"/> a picture that the reader showed you, by its number.
 <show title="Short title">HTML</show> anything that you make yourself: a diagram, a chart, a timeline, a table, a comparison, an annotated figure, a small simulation with controls, a game, a 3D scene.
 
@@ -86,6 +94,62 @@ def page(item_key, n):
     return pictures.pdf_page(url, n, reading.pdf_bytes) if url else None
 
 
+def talk_of(item_key):
+    with db.pool.connection() as c:
+        r = c.execute("select data->>'discussion' as url, (data->>'comments')::int as n from place where item_key = %s and data ? 'discussion' order by 2 desc nulls last limit 1", [item_key]).fetchone()
+    m = r and re.fullmatch(r"https://news\.ycombinator\.com/item\?id=(\d+)", r["url"] or "")
+    return (m[1], r["n"] or 0) if m else None
+
+
+def paragraphs(text):
+    """The text of a comment as [["text" or "code", words]]. Never HTML."""
+    out = []
+    for p in re.split(r"(?i)<p>|(<pre>.*?</pre>)", text or "", flags=re.S):
+        if p and p.lower().startswith("<pre>"):
+            out.append(["code", html.unescape(re.sub(r"<[^>]*>", "", p)).replace("\x00", "").strip("\n")])
+        elif p and (t := plain(re.sub(r'(?is)<a\s[^>]*?href="([^"]*)"[^>]*>.*?</a>', r"\1", p))):      # the page shortens long addresses
+            out.append(["text", t])
+    return out
+
+
+def discussion(item_key):
+    """The comments on Hacker News, in the order of the page. That page itself does not allow to be shown inside another one."""
+    t = talk_of(item_key)
+    if not t:
+        return None
+    f = settings.CACHE / f"talk-{t[0]}.json"
+    old = f.exists() and f.read_bytes()
+    if old and time.time() - f.stat().st_mtime < FRESH:
+        return json.loads(old)
+    try:
+        d = json.loads(web_get.get(f"https://hn.algolia.com/api/v1/items/{t[0]}", timeout=20, tries=1))
+    except (OSError, ValueError):
+        if old:
+            return json.loads(old)
+        raise
+    count = 0
+
+    def walk(c):
+        nonlocal count
+        out = []
+        for x in c.get("children") or []:
+            if count >= COMMENTS:
+                break
+            p, n = paragraphs(x.get("text")), count
+            count += bool(p)
+            below = walk(x)
+            if p or below:      # a deleted comment stays when it has answers
+                out.append({"id": x.get("id"), "by": x.get("author") or "" if p else "", "at": x.get("created_at") or "", "text": p, "below": below, "answers": count - n - bool(p)})
+        return out
+    comments = walk(d)
+    out = {"url": f"https://news.ycombinator.com/item?id={t[0]}", "title": plain(d.get("title")), "points": d.get("points") or 0, "by": d.get("author") or "", "count": count, "cut": count >= COMMENTS, "comments": comments}
+    tmp = f.with_name(f"{f.name}.{time.monotonic_ns()}.tmp")
+    tmp.write_text(json.dumps(out))
+    tmp.replace(f)
+    pictures.clean()
+    return out
+
+
 def offer(item_key):
     """What of the item can be shown. It stands after the documents."""
     if item_key.startswith(("topics:", "news:", "room:")):
@@ -97,4 +161,6 @@ def offer(item_key):
         out.append("Figures of the item that you can show:\n" + "\n".join(f"{x['position']}: {' '.join((x['caption'] or 'no caption').split())[:200]}" for x in f))
     if url:
         out.append(f"The PDF has {pictures.pdf_pages(reading.pdf_bytes(url))} pages that you can show.")
+    if t := talk_of(item_key):
+        out.append(f"The item has a discussion on Hacker News with about {t[1]} comments that you can show.")
     return [{"type": "text", "text": "\n".join(out)}] if out else []

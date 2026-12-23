@@ -1,3 +1,7 @@
+1.6.0, 23 December 2026
+
+New: ask Claude to put the Hacker News discussion on the stage. You see all comments with their answers, can fold threads, and can select a comment to show it to Claude. Claude can also open it at the comments of one person.
+
 1.5.0, 23 December 2026
 
 New: the stage. In "Investigate" the large side belongs to both of you. Ask Claude to show or draw something: a figure or a page of the paper, a chart, a comparison, a small simulation to play with, a 3D scene. Everything that was shown has a tab at the top.

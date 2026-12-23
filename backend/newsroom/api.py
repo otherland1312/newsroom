@@ -274,6 +274,18 @@ def shown_picture(n: int):
     return Response(b, media_type="image/webp", headers={"Cache-Control": "private, max-age=86400"})
 
 
+@app.get(V + "/discussion")
+def discussion(key: str):
+    """The comments on Hacker News about an item, for the stage."""
+    try:
+        d = stage.discussion(key)
+    except (OSError, ValueError):
+        raise HTTPException(502, "Hacker News does not answer at the moment.") from None
+    if not d:
+        raise HTTPException(404, "There is no discussion on Hacker News about this item.")
+    return d
+
+
 @app.get(V + "/page")
 def pdf_page(key: str, n: int):
     """A page of the PDF that Claude has read, as a picture."""

@@ -1,5 +1,7 @@
 """A room for the browser tests, made from items that the test database has already. No internet, no Claude."""
-from newsroom import db, rooms
+import json
+
+from newsroom import db, rooms, settings
 from psycopg.types.json import Jsonb
 
 db.pool.open()
@@ -18,4 +20,10 @@ with db.pool.connection() as c:
             f = {"citations": 40 * m} if r["key"].startswith("arxiv:") else {"hn": 300 + m}
             rooms.put(c, r["key"], {**r, "kind": "arxiv" if r["key"].startswith("arxiv:") else "video" if r["kind"] == "video" else "article", "facts": f, "published": "2021-06-05" if m else r["published"]})
             c.execute("insert into room_item values (%s,%s,%s,%s,%s,%s)", [rid, r["key"], n, m, "It explains the idea with a small example that you can try. The later sources build on it.", Jsonb(f)])
+    settings.CACHE.mkdir(parents=True, exist_ok=True)
+    for r in c.execute("select distinct data->>'discussion' as url from place where data ? 'discussion'").fetchall():      # so that a discussion can be shown without internet
+        n = r["url"].split("=")[-1]
+        many = [{"id": k, "by": f"person{k}", "at": "2026-12-20T10:00:00Z", "text": [["text", "A remark that is long enough to fill a line on the page, and more. " * 4]], "below": [], "answers": 0} for k in range(12)]
+        bob = {"id": 98, "by": "bob", "at": "2026-12-20T11:00:00Z", "text": [["text", "<b>No</b>, see https://example.org/proof."], ["code", "a = 1\n  b = 2"]], "below": [], "answers": 0}
+        (settings.CACHE / f"talk-{n}.json").write_text(json.dumps({"url": r["url"], "title": "A discussion", "points": 10, "by": "ann", "count": 14, "cut": False, "comments": [*many, {"id": 99, "by": "ann", "at": "2026-12-20T10:00:00Z", "text": [["text", "> quoted"]], "below": [bob], "answers": 1}]}))
 db.pool.close()

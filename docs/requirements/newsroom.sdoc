@@ -672,7 +672,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: A stage for both
 STATEMENT: >>>
-In the large window, Claude and the reader shall be able to show each other things. Claude can put on the stage: a figure or a page of the item, a picture of the reader, and anything it makes itself, such as a drawing, a chart, a simulation with controls or a 3D scene. The reader can show Claude: a passage, a marked part of a figure or page, a picture from the clipboard or a file, and the present state of something that Claude made. All that was shown in a conversation can be opened again.
+In the large window, Claude and the reader shall be able to show each other things. Claude can put on the stage: a figure or a page of the item, its discussion on Hacker News, a picture of the reader, and anything it makes itself, such as a drawing, a chart, a simulation with controls or a 3D scene. The reader can show Claude: a passage, a marked part of a figure or page, a picture from the clipboard or a file, and the present state of something that Claude made. All that was shown in a conversation can be opened again.
 <<<
 VERIFICATION: >>>
 Automated test, in every view.

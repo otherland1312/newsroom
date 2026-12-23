@@ -1,6 +1,7 @@
 /* The stage (R-ASK-10): what Claude shows the reader, and what the reader shows Claude. */
-import {btn, h} from './parts.js';
-import {API, pictureOf} from './store.js';
+import {btn, ext, h} from './parts.js';
+import {API, byMark, pictureOf} from './store.js';
+import {when} from './words.js';
 
 /* ---------- what is in an answer ---------- */
 const TAG = /<show\b([^>]*?)(\/>|>([\s\S]*?)(<\/show\s*>|$))/g;
@@ -9,8 +10,8 @@ export function cut(text, n = 0) {
   const out = []; let at = 0;
   for (const m of text.matchAll(TAG)) {
     out.push({text: (at ? text.slice(at, m.index).trimStart() : text.slice(at, m.index)).trimEnd()}); at = m.index + m[0].length;
-    const a = Object.fromEntries([...m[1].matchAll(/(\w+)\s*=\s*"([^"]*)"/g)].map(x => [x[1], x[2]])), kind = ['figure', 'page', 'picture'].find(k => /^\d+$/.test(a[k] || ''));
-    out.push({show: {id: 's' + n++, title: (a.title || (kind ? kind + ' ' + a[kind] : 'Drawing')).slice(0, 80), kind: kind || 'made', n: kind ? +a[kind] : null, whole: !!kind || !!m[4], html: kind ? '' : (m[3] || '').replace(/\uE000\d+\uE001/g, '').replace(/^\s*```\w*\n|\n```\s*$/g, '')}});
+    const a = Object.fromEntries([...m[1].matchAll(/(\w+)\s*=\s*"([^"]*)"/g)].map(x => [x[1], x[2]])), talk = 'discussion' in a, kind = talk ? 'discussion' : ['figure', 'page', 'picture'].find(k => /^\d+$/.test(a[k] || ''));
+    out.push({show: {id: 's' + n++, title: (a.title || (talk ? 'Hacker News' + (a.by ? ': ' + a.by : '') : kind ? kind + ' ' + a[kind] : 'Drawing')).slice(0, 80), kind: kind || 'made', n: talk ? /[0-9a-f]{8}/.exec(a.discussion)?.[0] || null : kind ? +a[kind] : null, by: a.by || '', whole: !!kind || !!m[4], html: kind ? '' : (m[3] || '').replace(/\uE000\d+\uE001/g, '').replace(/^\s*```\w*\n|\n```\s*$/g, '')}});
   }
   out.push({text: (at ? text.slice(at).trimStart() : text.slice(at)).replace(/<(s(h(o(w[^>]*)?)?)?)?$/, '')});      // a tag that is still arriving
   return out;
@@ -35,6 +36,7 @@ let frame = null, now = null;      // the frame of what Claude made, and what be
 /* to: {give(thing) for Claude, ask(text), repair(text)} */
 export function onStage(s, key, item, to) {
   frame = now = null;
+  if (s.kind === 'discussion') return discussion(s, s.n ? byMark(s.n) : item);
   if (s.kind !== 'made') return shownPicture(s, key, item, to);
   if (!s.whole) return h('div', {class: 'stage-in'}, h('p', {class: 'stage-wait working'}, s.live ? `Claude is making “${s.title}”…` : `“${s.title}” was not finished. Ask Claude to show it again.`));
   const fault = h('p', {class: 'stage-foot neg', role: 'alert', hidden: true});
@@ -62,6 +64,25 @@ function shownPicture(s, key, item, to) {
   img.addEventListener('pointerup', async e => { if (!a) return; const b = area(at(e)); a = null; if (b[2] < .01 || b[3] < .01) { box.hidden = true; return } to.give({label: 'a marked part of ' + name, ...await shrink(img, b)}) });
   img.addEventListener('pointercancel', () => { a = null; box.hidden = true });
   return h('div', {class: 'stage-in'}, h('div', {class: 'stage-scroll'}, hold, cap && h('p', {class: 'meta'}, cap)), h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Drag over a part to show it to Claude.'), btn('Show Claude all of it', async () => to.give({label: name, ...await shrink(img)}), 'link')));
+}
+
+/* The discussion on Hacker News, drawn here. A click on a name folds the comment and its answers. */
+const linked = t => t.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/).map((x, n) => n % 2 ? ext(x.length > 60 ? x.slice(0, 57) + '…' : x, x) : x);
+const comment = (c, depth, op) => h('details', {class: 'hn' + (depth > 7 ? ' deep' : ''), open: true, 'data-by': c.by}, h('summary', {}, h('b', {}, c.by || 'deleted'), c.by && c.by === op && h('span', {class: 'op'}, 'posted this'), h('span', {class: 'meta'}, [c.at && when(c.at), c.answers > 0 && (c.answers === 1 ? '1 answer' : c.answers + ' answers')].filter(Boolean).join(' · '))),
+  c.text.map(([kind, t]) => kind === 'code' ? h('pre', {}, t) : h('p', {class: /^>/.test(t) ? 'said' : null}, linked(t))), c.below.map(x => comment(x, depth + 1, op)));
+function discussion(s, item) {
+  const box = h('div', {class: 'stage-scroll stage-talk', tabindex: '0'}, h('p', {class: 'stage-wait working'}, 'Getting the discussion…')), foot = h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Click a name to fold a thread. Select a passage to show it to Claude.'));
+  const say = t => box.replaceChildren(h('p', {class: 'stage-wait'}, t));
+  (async () => {
+    if (!item) return say('This item is not in the newsroom any more.');
+    const r = await fetch(`${API}/discussion?key=${encodeURIComponent(item.key)}`), d = await r.json().catch(() => ({}));
+    if (!r.ok) return say(typeof d.detail === 'string' ? d.detail : 'The discussion could not be loaded.');
+    box.replaceChildren(h('h2', {}, d.title || item.title), h('p', {class: 'meta'}, `${d.points} points · ${d.cut ? 'the first ' : ''}${d.count} comments · posted by ${d.by}`), ...d.comments.length ? d.comments.map(c => comment(c, 0, d.by)) : [h('p', {}, 'Nobody has commented yet.')]);
+    foot.append(ext('Open on Hacker News', d.url, 'link'), btn('Fold all', e => { const all = [...box.querySelectorAll(':scope > .hn')], to = !all.some(x => x.open); for (const x of all) x.open = to; e.currentTarget.textContent = to ? 'Fold all' : 'Unfold all' }, 'link'));
+    const one = s.by && [...box.querySelectorAll('.hn')].find(x => x.dataset.by.toLowerCase() === s.by.toLowerCase());
+    if (one) { one.classList.add('meant'); requestAnimationFrame(() => { box.scrollTop += one.getBoundingClientRect().top - box.getBoundingClientRect().top - 20 }) }
+  })().catch(() => say('The discussion could not be loaded.'));
+  return h('div', {class: 'stage-in'}, box, foot);
 }
 
 /* ---------- the document for the closed frame ---------- */

@@ -29,7 +29,7 @@ def document():
 
     def line(i, length):
         s = state.get(i["key"], {})
-        facts = [KIND[i["kind"]], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *(n for n in ("star", "done", "queued") if s.get(n))]
+        facts = [KIND[i["kind"]], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *([f"{i['discussion']['comments']} comments on Hacker News"] if i.get("discussion") else []), *(n for n in ("star", "done", "queued") if s.get(n))]
         body = " ".join(i["body"].split())
         return f"[[{i['mark']}]] {' '.join(i['title'].split())} ({'; '.join(facts)})" + (f"\n{body[:length]}" if body else "")
     out = [f"NEWSROOM on {a['day']}. star: the reader keeps it. done: the reader has read it. queued: it waits for NotebookLM.", "THE LIST OF THE DAY"]
