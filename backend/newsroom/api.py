@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, fetch, figures, interests, pictures, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, interests, pictures, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -57,6 +57,7 @@ async def life(app):
         threading.Thread(target=fetch.loop, args=(stop,), daemon=True).start()
     yield
     stop.set()
+    ears.stop()
     ear.cancel()
     pool.close()
 
@@ -80,7 +81,7 @@ async def guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "DELETE") and not request.headers.get("content-type", "").startswith("application/json"):
         ok = False
     r = await call_next(request) if ok else JSONResponse({"detail": "not allowed"}, 403)
-    r.headers.update({"Content-Security-Policy": STAGE_CSP if request.url.path == "/stage.html" else CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
+    r.headers.update({"Content-Security-Policy": STAGE_CSP if request.url.path == "/stage.html" else CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Permissions-Policy": "microphone=(self), camera=(), geolocation=()"})
     r.headers.setdefault("Cache-Control", "no-cache")
     return r
 
@@ -265,6 +266,28 @@ def question(key: str, q: Question):
         while (e := events.get()) is not None:
             yield "data: " + json.dumps(e) + "\n\n"
     return StreamingResponse(flow(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+class Speech(Strict):
+    audio: str = Field(max_length=16_000_000, pattern=r"^[A-Za-z0-9+/=]*$")
+    key: str = Field("", max_length=600)
+    languages: list[str] = Field([], max_length=10)
+
+
+@app.post(V + "/listen")
+def speech_to_text(q: Speech):
+    """Speech to text. Without audio it only gets ready."""
+    if not ears.there():
+        raise HTTPException(503, "The speech program is not installed on the server.")
+    try:
+        if not q.audio:
+            ears.wake()
+            return {"text": ""}
+        with pool.connection() as c:
+            r = c.execute("select title from place where item_key = %s limit 1", [q.key]).fetchone()
+        return {"text": ears.hear(q.audio, r["title"][:200] if r else "", [x[:2].lower() for x in q.languages])}
+    except ears.Bad as ex:
+        raise HTTPException(422, str(ex)) from None
 
 
 @app.get(V + "/shown/{n}")

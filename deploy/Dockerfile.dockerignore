@@ -3,3 +3,4 @@
 !web
 backend/.venv
 **/__pycache__
+!deploy/ears.txt

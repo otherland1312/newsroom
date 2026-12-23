@@ -41,6 +41,7 @@ It is for people who follow a field closely and want to spend their time on read
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
 | **Investigate** | One click makes an item large, with all its figures and its text, and puts Claude at its side. Claude knows the item, reads the whole source and answers. Small numbers open the exact quote. When the source is not enough, it searches the web and links what it finds. |
 | **The stage** | Claude and you show each other things. Claude can put a figure, a page of the paper or the Hacker News discussion on the large side, or make something: a chart, a comparison, a small simulation, a 3D scene. You can show Claude a passage, a marked part of a figure, or a picture of your own. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
+| **Microphone** | Hold the space bar and speak, or use the button. Your own server turns the speech into text (Whisper), so it goes to nobody else. |
 | **Chat** | A bubble on each page. Ask about the day or a whole topic. Open an item, and the chat moves to its side. |
 | **Hot topics** | What many outlets in many countries write about at the same time, and for how many days. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |

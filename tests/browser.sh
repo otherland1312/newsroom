@@ -8,10 +8,10 @@ pg() { docker exec newsroom-test-db "$@"; }
 one() {
   v=$1; port=$2; db=browser_$v; prof=$(mktemp -d)
   .venv/bin/python ../tests/fake_claude.py $((port + 200)) & k=$!; echo test-key > "$prof/key"
-  export NEWSROOM_AI_URL=http://127.0.0.1:$((port + 200)) NEWSROOM_AI_SECRET=$prof/key NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/$db NEWSROOM_DEV=1 NEWSROOM_OFFLINE=1 NEWSROOM_FETCH_EVERY=0 NEWSROOM_CACHE=${PICTURES:-$out/cache-$v}
+  export NEWSROOM_AI_URL=http://127.0.0.1:$((port + 200)) NEWSROOM_AI_SECRET=$prof/key NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/$db NEWSROOM_DEV=1 NEWSROOM_OFFLINE=1 NEWSROOM_EARS=${EARS:-$(realpath ../tests/fake_ears)} NEWSROOM_FETCH_EVERY=0 NEWSROOM_CACHE=${PICTURES:-$out/cache-$v}
   .venv/bin/python ../tests/seed_room.py
   .venv/bin/uvicorn newsroom.api:app --port $port --log-level warning > "$out/server-$v.log" 2>&1 & s=$!
-  "$chrome" --remote-debugging-port=$((port + 100)) --user-data-dir="$prof" about:blank > /dev/null 2>&1 & c=$!
+  "$chrome" --use-fake-ui-for-media-stream --use-fake-device-for-media-stream ${VOICE:+--use-file-for-fake-audio-capture=$VOICE} --remote-debugging-port=$((port + 100)) --user-data-dir="$prof" about:blank > /dev/null 2>&1 & c=$!
   for _ in $(seq 80); do curl -s -o /dev/null http://localhost:$port/health && break; sleep 0.1; done
   timeout 60 node ../tests/browser.mjs http://localhost:$port http://127.0.0.1:$((port + 100)) "$out" $v > "$out/result-$v.txt" 2>&1; r=$?
   kill $s $c $k; wait $s $c $k 2>/dev/null; rm -rf "$prof"; pg dropdb -U newsroom --force $db

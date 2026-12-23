@@ -23,6 +23,7 @@ INBOX_SECRET = Path(os.environ.get("NEWSROOM_INBOX_SECRET", "/run/secrets/inbox_
 AI_SECRET = Path(os.environ.get("NEWSROOM_AI_SECRET", "/run/secrets/claude_key"))
 AI_MODEL = os.environ.get("NEWSROOM_AI_MODEL") or "claude-opus-5-6"
 AI_LIMIT = float(os.environ.get("NEWSROOM_AI_LIMIT") or 20)      # dollars a month
+EARS = os.environ.get("NEWSROOM_EARS", "")                      # folder with the speech program: venv and model. Empty: no microphone
 AI_CLI = os.environ.get("NEWSROOM_AI_CLI", "")                  # only for tests: a simulated Claude Code
 AI_URL = os.environ.get("NEWSROOM_AI_URL", "")                  # only for tests: a simulated model
 

@@ -716,6 +716,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-ASK-13
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Speak in place of typing
+STATEMENT: >>>
+In every question field the reader shall be able to speak: with the space bar held down, or with a button. The words then stand in the field and can be changed before they are sent. The speech is turned into text on the own server, goes to no other service and is not stored.
+<<<
+VERIFICATION: >>>
+Automated test in every view with a simulated speech program. One real recording after each change of this part.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
 [[/SECTION]]
 
 [[SECTION]]

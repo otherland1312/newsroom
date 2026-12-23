@@ -33,7 +33,7 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 1200m      # Claude Code needs a few hundred MB while it answers
+    mem_limit: 2200m      # Claude Code needs a few hundred MB while it answers, the speech program 800 MB while it is used
     logging: *log
   backup:
     image: postgres:18

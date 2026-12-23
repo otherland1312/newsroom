@@ -2,6 +2,7 @@
 import {API, S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
 import {btn, ext, h} from './parts.js';
 import {cut, fromFile, linked} from './stage.js';
+import {microphone} from './mic.js';
 
 const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?', 'Show me how it works.'];
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
@@ -16,12 +17,13 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
     const grow = () => { input.style.setProperty('height', 'auto'); input.style.setProperty('height', input.scrollHeight + 2 + 'px') };
     input.addEventListener('input', grow);
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() } });
+    const mic = microphone(input, i.key, message);
     const file = h('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true, hidden: true}), things = h('ul', {class: 'things', hidden: true});
     const take = async l => { for (const f of [...l].filter(f => f.type.startsWith('image/'))) try { giveClaude(i.key, await fromFile(f)) } catch { message('This picture cannot be read.') } };
     file.addEventListener('change', () => { take(file.files); file.value = '' });
     if (place === 'chat') input.addEventListener('paste', e => { if ([...e.clipboardData.files].some(f => f.type.startsWith('image/'))) { e.preventDefault(); take(e.clipboardData.files) } });
     const talk = h('div', {class: 'talk', 'aria-live': 'polite'}), foot = h('div', {class: 'ask-foot'});
-    p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, btn('Ask', send, 'b'), file), foot), things, shown: [], talk, foot, input, i, first, ideas, row: null};
+    p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, mic.button, btn('Ask', send, 'b'), file, mic.note), foot), things, mic, shown: [], talk, foot, input, i, first, ideas, row: null};
     p.row = p.el.querySelector('.askrow');
     if (place === 'chat') { p.el.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }); p.el.addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files) }) }
     p.talk.addEventListener('scroll', () => { p.up = p.talk.scrollHeight - p.talk.scrollTop - p.talk.clientHeight > 60 });
@@ -105,7 +107,7 @@ function draw(p) {
   drawn.set(p, t); if (t) queueMicrotask(() => { t.shown = t.error });
   if (!t) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Loading…')); return }
   p.el.classList.toggle('off', t.connected === false);
-  p.row.hidden = t.connected === false;
+  p.row.hidden = t.connected === false; p.mic.button.hidden = !t.ears;
   if (t.connected === false) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: Claude is not connected yet. The key or token is entered once on the server.')); return }
   const count = {n: 0}, all = [...t.messages.map(m => m.role === 'reader' ? said(m.parts[0].text, m.parts[0].shown, key) : [answer(m.parts, t.read, key, count), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
     t.live && [said(t.live.question, t.live.shown, key), t.live.parts.length > 0 && answer(t.live.parts, t.read, key, count), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];

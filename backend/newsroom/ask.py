@@ -10,7 +10,7 @@ import threading
 import anthropic
 from psycopg.types.json import Jsonb
 
-from . import chat, code, reading, settings, stage, topics
+from . import chat, code, ears, reading, settings, stage, topics
 from .code import End
 from .db import pool
 
@@ -103,7 +103,7 @@ def one_request(system, talk, tools):
 def status():
     with pool.connection() as c:
         r = c.execute("select dollars from spent where month = date_trunc('month', current_date)").fetchone()
-    return {"connected": bool(key()), "plan": code.is_token(key()), "used": code.used(), "model": settings.AI_MODEL, "spent": float(r["dollars"]) if r else 0, "limit": settings.AI_LIMIT}
+    return {"connected": bool(key()), "ears": ears.there(), "plan": code.is_token(key()), "used": code.used(), "model": settings.AI_MODEL, "spent": float(r["dollars"]) if r else 0, "limit": settings.AI_LIMIT}
 
 
 def messages(item_key):

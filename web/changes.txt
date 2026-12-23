@@ -1,3 +1,8 @@
+1.8.0, 23 December 2026
+
+New: speak in place of typing. In a question field, hold the space bar while you speak, or use the microphone button (also on the phone). Release, and your words stand in the field. Escape stops without writing. English, German and many other languages work.
+The speech is turned into text on your own server and is not stored.
+
 1.7.0, 23 December 2026
 
 New: Claude can search the web in every conversation, when you ask for it or when the sources do not have the answer. You see what it searches for, and each statement from the web has a link to its page.
