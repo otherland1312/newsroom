@@ -40,11 +40,11 @@ export function picture(i, c) {
   return p;
 }
 /* All figures with captions. A click shows one in full size. */
-function gallery(i) {
+function gallery(i, ctx) {
   wantFigures(i);
   if (!i.figures.length) return i.figures_known || i.kind === 'video' ? null : h('p', {class: 'meta'}, 'Looking for figures…');
   return h('div', {class: 'figs'}, i.figures.map(f => {
-    const p = h('img', {src: pictureOf(i, f.position), alt: '', loading: 'lazy', width: f.width, height: f.height}), e = h('figure', {}, h('button', {type: 'button', 'aria-label': 'Show in full size', on: () => zoom(i, f)}, p), f.caption && h('figcaption', {}, f.caption));
+    const p = h('img', {src: pictureOf(i, f.position), alt: '', loading: 'lazy', width: f.width, height: f.height}), e = h('figure', {}, h('button', {type: 'button', 'aria-label': 'Show in full size', on: () => zoom(i, f)}, p), (f.caption || ctx.point) && h('figcaption', {}, f.caption, ctx.point && btn('Show Claude', () => ctx.point(i, f), 'link')));
     p.addEventListener('error', () => e.remove());
     return e;
   }));
@@ -61,7 +61,7 @@ export function detail(i, ctx, big) {
   const text = h('p', {class: 'txt'}, texts.get(i.key) || i.body || 'The source sends only the title.');
   return h('div', {class: 'det', 'data-id': i.key},
     h('p', {class: 'meta'}, w.KIND[i.kind] + ' · ' + w.meta(i)), h('h2', {}, i.title), i.author && h('p', {class: 'by'}, i.author),
-    actions(i, ctx, 'button'), gallery(i), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
+    actions(i, ctx, 'button'), gallery(i, ctx), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
     h('h3', {}, w.textLabel(i)), text,
     i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.textContent = texts.get(i.key); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
     h('h3', {}, i.room ? 'Why it is in this room' : 'Why it was picked'),

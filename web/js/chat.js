@@ -28,7 +28,7 @@ function draw() {
 }
 function talkAbout(i) { about = i; draw(); focus() }
 const focus = () => { if (!matchMedia('(pointer:coarse)').matches) body.querySelector('textarea')?.focus({preventScroll: true}) };
-export const chatOpen = () => open;
+export const chatOpen = () => open, isDocked = () => docked, chatKey = () => about ? about.key : 'news:' + env.day();
 /* In the large window of an item the chat stands at its side. i: talk about this item. Without it the conversation stays the same. */
 export function dockChat(d, i) {
   if (!docked) { before = {open, about}; docked = open = true; d.append(root); d.classList.add('with-chat'); body.replaceChildren() }

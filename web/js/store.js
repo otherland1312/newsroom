@@ -1,5 +1,5 @@
 /* Data and actions. All views share this file. It draws nothing. */
-const API = '/api/v1';
+export const API = '/api/v1';
 const client = crypto.randomUUID();
 const EMPTY = {day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
 export const store = {...EMPTY, items: new Map(), order: [], state: {}, remarks: [], sources: null, room: null, rooms: null, roomItems: new Map(), keptItems: new Map(), loaded: false, offline: false, busy: false, caught: '', undo: [], batches: [], outdated: false};
@@ -186,15 +186,15 @@ export async function loadTalk(key) {
   talked(key);
 }
 /* Sends a question, or asks for a summary when text is empty. The answer grows while it arrives. */
-export async function askItem(key, text) {
+export async function askItem(key, text, shown = []) {
   const t = talks.get(key);
   if (!t || t.live) return;
   t.error = '';
-  t.live = {question: text || (key.startsWith('news:') ? 'What should I read first today?' : key.startsWith('topics:') ? 'What is the general drift today?' : key.startsWith('room:') ? 'Give me an overview of this topic.' : 'Summarise this for me.'), state: 'Sending', parts: []};
+  t.live = {shown, question: text || (shown.length ? 'Look at this.' : '') || (key.startsWith('news:') ? 'What should I read first today?' : key.startsWith('topics:') ? 'What is the general drift today?' : key.startsWith('room:') ? 'Give me an overview of this topic.' : 'Summarise this for me.'), state: 'Sending', parts: []};
   talked(key);
   let ok = false;
   try {
-    const r = await fetch(API + '/ask?key=' + encodeURIComponent(key), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, selected: /^(news|room):/.test(key) ? store.selected || '' : ''})});
+    const r = await fetch(API + '/ask?key=' + encodeURIComponent(key), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, selected: /^(news|room):/.test(key) ? store.selected || '' : '', shown: shown.map(x => ({label: x.label, text: x.text || '', picture: x.picture || ''}))})});
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Error ' + r.status);
     const read = r.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let buf = '';;) {
@@ -215,11 +215,11 @@ export async function askItem(key, text) {
       talked(key);
     }
     if (!ok) throw new Error('The connection was lost. The answer is still being written and appears here when it is ready.');
-  } catch (e) { t.error = e instanceof TypeError ? 'The server does not answer.' : e.message; t.unsent = ok ? '' : text }
-  const {error, unsent} = t;
+  } catch (e) { t.error = e instanceof TypeError ? 'The server does not answer.' : e.message; t.unsent = ok ? '' : text; t.unshown = ok ? [] : shown }
+  const {error, unsent, unshown} = t;
   t.live = null;
   await loadTalk(key);
-  Object.assign(talks.get(key), {error: error || talks.get(key).error, unsent});
+  Object.assign(talks.get(key), {error: error || talks.get(key).error, unsent, unshown});
   talked(key);
 }
 export async function forgetTalk(key) { await call('DELETE', '/ask?key=' + encodeURIComponent(key)); await loadTalk(key) }

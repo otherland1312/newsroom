@@ -18,13 +18,16 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, fetch, figures, interests, pictures, rooms, settings, today, topics, web_get
+from . import API_VERSION, __version__, ask, fetch, figures, interests, pictures, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
 V = f"/api/v{API_VERSION}"
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; manifest-src 'self'; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; font-src 'self'; manifest-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+# What Claude makes runs in a frame of its own: no internet, no access to the newsroom, no other page.
+STAGE_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; "
+             "base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts")
 stop = threading.Event()
 streams: set[asyncio.Queue] = set()
 
@@ -77,7 +80,7 @@ async def guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "DELETE") and not request.headers.get("content-type", "").startswith("application/json"):
         ok = False
     r = await call_next(request) if ok else JSONResponse({"detail": "not allowed"}, 403)
-    r.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
+    r.headers.update({"Content-Security-Policy": STAGE_CSP if request.url.path == "/stage.html" else CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
     r.headers.setdefault("Cache-Control", "no-cache")
     return r
 
@@ -233,9 +236,16 @@ def hot_topics():
 
 # ---------- summaries and questions ----------
 
+class Shown(Strict):
+    label: str = Field("", max_length=400)
+    text: str = Field("", max_length=8000)
+    picture: str = Field("", max_length=8_000_000)      # base64
+
+
 class Question(Strict):
     text: str = Field("", max_length=8000)        # empty: a summary
     selected: str = Field("", max_length=600)     # the item that the reader has selected, for a talk about the newsroom or a room
+    shown: list[Shown] = Field([], max_length=stage.MOST)
 
 
 @app.get(V + "/ask")
@@ -247,7 +257,7 @@ def conversation(key: str):
 def question(key: str, q: Question):
     """The answer comes as a stream of events, one JSON object in each."""
     try:
-        events = ask.start(key, q.text.strip(), q.selected)
+        events = ask.start(key, q.text.strip(), q.selected, [x.model_dump() for x in q.shown])
     except ask.Refused as ex:
         raise HTTPException(ex.status, str(ex)) from None
 
@@ -255,6 +265,25 @@ def question(key: str, q: Question):
         while (e := events.get()) is not None:
             yield "data: " + json.dumps(e) + "\n\n"
     return StreamingResponse(flow(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.get(V + "/shown/{n}")
+def shown_picture(n: int):
+    if not (b := stage.picture(n)):
+        raise HTTPException(404)
+    return Response(b, media_type="image/webp", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get(V + "/page")
+def pdf_page(key: str, n: int):
+    """A page of the PDF that Claude has read, as a picture."""
+    try:
+        b = stage.page(key, n)
+    except (OSError, ValueError):
+        b = None
+    if not b:
+        raise HTTPException(404)
+    return Response(b, media_type="image/webp", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @app.delete(V + "/ask", status_code=204)

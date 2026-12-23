@@ -46,15 +46,17 @@ def program():
 
 def one_message(talk):
     """Claude Code takes only messages of the reader. Earlier answers go in as text, after the documents, so that these stay in the cache."""
-    first = talk[0]["content"]
-    blocks = [dict(b) for b in first[:-1]] if isinstance(first, list) else []
-    texts = [first[-1]["text"] if isinstance(first, list) else first] + [m["content"] for m in talk[1:]]
+    lists = [m["content"] if isinstance(m["content"], list) else [{"type": "text", "text": m["content"]}] for m in talk]
+    blocks = [dict(b) for b in lists[0] if b["type"] == "document"]
+    texts = [c[-1]["text"] for c in lists]
     if blocks:
         blocks[-1]["cache_control"] = {"type": "ephemeral", "ttl": "1h"}
+    shown = [b for c in lists for b in c[:-1] if b["type"] != "document"]      # what the reader showed, now and before
+    blocks += [b for b in shown if b not in lists[-1]]
     if len(texts) > 1:
         before = "\n\n".join(("READER: " if n % 2 == 0 else "YOU: ") + t for n, t in enumerate(texts[:-1]))
         blocks.append({"type": "text", "text": f"Our conversation about this so far:\n\n{before}\n\nMy next question, answer only this one:"})
-    return {"type": "user", "message": {"role": "user", "content": [*blocks, {"type": "text", "text": texts[-1]}]}}
+    return {"type": "user", "message": {"role": "user", "content": [*blocks, *[b for b in lists[-1][:-1] if b["type"] != "document"], {"type": "text", "text": texts[-1]}]}}
 
 
 def notice(info):

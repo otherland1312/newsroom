@@ -151,7 +151,7 @@ def test_plan_answers_with_quotes(client, plan):   # R-ASK-1, 2, 4, 6
     assert first["content"][0]["source"]["media_type"] == "application/pdf" and first["content"][0]["cache_control"]["ttl"] == "1h"
     say(client, "arxiv:2612.00001", "And why?")
     second = plan()["content"]
-    assert second[0] == first["content"][0] and "YOU: It says this" in second[1]["text"] and second[2]["text"] == "And why?"
+    assert second[0] == first["content"][0] and "YOU: It says this" in second[-2]["text"] and second[-1]["text"] == "And why?"
     t = client.get(V + "/ask", params={"key": "arxiv:2612.00001"}).json()
     assert t["plan"] and t["used"]["percent"] == 94 and t["spent"] == 0 and len(t["messages"]) == 4 and seen == []
 

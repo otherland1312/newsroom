@@ -40,6 +40,7 @@ It is for people who follow a field closely and want to spend their time on read
 | **Today** | At most ten items, fixed once a day. Each one says why it was picked. Nothing is added later, so you can finish. |
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
 | **Investigate** | One click makes an item large, with all its figures and its text, and puts Claude at its side. Claude knows the item, reads the whole source and answers. Small numbers open the exact quote. |
+| **The stage** | Claude and you show each other things. Claude can put a figure or a page of the paper on the large side, or make something: a chart, a comparison, a small simulation, a 3D scene. You can show Claude a passage, a marked part of a figure, or a picture of your own. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Chat** | A bubble on each page. Ask about the day or a whole topic. Open an item, and the chat moves to its side. |
 | **Hot topics** | What many outlets in many countries write about at the same time, and for how many days. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
@@ -63,6 +64,12 @@ The chat knows all sources of the room and has read the most important ones in f
 
 <p align="center">
 <img src="docs/img/item.webp" width="900" alt="One paper, large, with its diagram. At its side Claude has summarised it and shows a quote from page 1.">
+</p>
+
+### Show each other things
+
+<p align="center">
+<img src="docs/img/stage.webp" width="900" alt="The stage shows an island in 3D with a slider for the drops of rain. At the side, the reader asked to see how it works, and Claude says what to try.">
 </p>
 
 ### The general drift

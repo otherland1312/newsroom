@@ -1,3 +1,9 @@
+1.5.0, 23 December 2026
+
+New: the stage. In "Investigate" the large side belongs to both of you. Ask Claude to show or draw something: a figure or a page of the paper, a chart, a comparison, a small simulation to play with, a 3D scene. Everything that was shown has a tab at the top.
+New: show Claude something. Select a passage, drag over a part of a figure or page, use "Show Claude" below a figure, or paste, drop or choose a picture of your own (+). "Show Claude what I see" gives Claude the present state of its own drawing.
+What Claude makes runs in a closed frame, without internet and without access to the newsroom.
+
 1.4.0, 23 December 2026
 
 New: "Investigate" in place of "Summarise" (or the key a). The item opens large, with all its figures and its full text, and Claude is at its side and knows the item. With j and k you go to the next one, and Claude goes along.

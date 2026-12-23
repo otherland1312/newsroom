@@ -82,6 +82,41 @@ def from_pdf(url):
             doc.close()
 
 
+def pdf_pages(b):
+    import pypdfium2
+    with _pdf:
+        doc = pypdfium2.PdfDocument(b)
+        try:
+            return len(doc)
+        finally:
+            doc.close()
+
+
+def pdf_page(url, n, load_pdf):
+    """A whole page as a picture, n from 1. None if there is no such page."""
+    import pypdfium2
+    f = settings.CACHE / (hashlib.sha256(f"page:{url}#{n}".encode()).hexdigest()[:32] + ".webp")
+    with contextlib.suppress(FileNotFoundError):
+        b = f.read_bytes()
+        os.utime(f)
+        return b
+    b = load_pdf(url)
+    with _pdf:
+        doc = pypdfium2.PdfDocument(b)
+        try:
+            if not 1 <= n <= len(doc):
+                return None
+            p = doc[n - 1]
+            b = small(p.render(scale=min(4, WIDTH / p.get_width())).to_pil())
+        finally:
+            doc.close()
+    tmp = f.with_name(f"{f.name}.{threading.get_ident()}.tmp")
+    tmp.write_bytes(b)
+    tmp.replace(f)
+    clean()
+    return b
+
+
 def clean():
     """Keep the folder under its limit, oldest use first."""
     files = []

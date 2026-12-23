@@ -1,8 +1,9 @@
 /* Summary of an item and questions about it (R-ASK). The panel stays the same element while the page is drawn again, so that typing is not disturbed. */
-import {S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
+import {API, S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
 import {btn, ext, h} from './parts.js';
+import {cut, fromFile} from './stage.js';
 
-const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?'];
+const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?', 'Show me how it works.'];
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
 
 /* place: the same conversation can be on the page and in the chat window. */
@@ -11,13 +12,18 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
   let p = panels.get(id);
   if (!p) {
     const input = h('textarea', {rows: 1, maxlength: 8000, placeholder: i.key.startsWith('news:') ? 'Ask about anything in the newsroom' : i.key.startsWith('room:') ? 'Ask about this topic' : 'Ask a question about this', 'aria-label': 'Question'});
-    const send = () => { const t = input.value.trim(), x = talks.get(i.key); if (!t || !x || x.live || !x.connected) return; input.value = ''; p.up = false; grow(); askItem(i.key, t) };
+    const send = () => { const t = input.value.trim(), x = talks.get(i.key); if (!t && !p.shown.length || !x || x.live || !x.connected) return; input.value = ''; p.up = false; grow(); const s = p.shown.splice(0); drawShown(p); askItem(i.key, t, s) };
     const grow = () => { input.style.setProperty('height', 'auto'); input.style.setProperty('height', input.scrollHeight + 2 + 'px') };
     input.addEventListener('input', grow);
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() } });
+    const file = h('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true, hidden: true}), things = h('ul', {class: 'things', hidden: true});
+    const take = async l => { for (const f of [...l].filter(f => f.type.startsWith('image/'))) try { giveClaude(i.key, await fromFile(f)) } catch { message('This picture cannot be read.') } };
+    file.addEventListener('change', () => { take(file.files); file.value = '' });
+    if (place === 'chat') input.addEventListener('paste', e => { if ([...e.clipboardData.files].some(f => f.type.startsWith('image/'))) { e.preventDefault(); take(e.clipboardData.files) } });
     const talk = h('div', {class: 'talk', 'aria-live': 'polite'}), foot = h('div', {class: 'ask-foot'});
-    p = {el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, input, btn('Ask', send, 'b')), foot), talk, foot, input, i, first, ideas, row: null};
+    p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, btn('Ask', send, 'b'), file), foot), things, shown: [], talk, foot, input, i, first, ideas, row: null};
     p.row = p.el.querySelector('.askrow');
+    if (place === 'chat') { p.el.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }); p.el.addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files) }) }
     p.talk.addEventListener('scroll', () => { p.up = p.talk.scrollHeight - p.talk.scrollTop - p.talk.clientHeight > 60 });
     panels.set(id, p);
     loadTalk(i.key);
@@ -32,7 +38,8 @@ onTalk(key => {
   if (!ps.length) return;
   const p = ps.find(x => x.el.isConnected) || ps[0];
   if (t.unsent && !p.input.value) { p.input.value = t.unsent; t.unsent = '' }
-  ps.forEach(draw);
+  if (t.unshown?.length && p.id.startsWith('chat')) { p.shown.push(...t.unshown.splice(0)); drawShown(p) }
+  ps.forEach(draw); stage.news(key);
 });
 /* Marks such as [[a1b2c3d4]] become links to items. */
 let openItem = () => {};
@@ -46,23 +53,51 @@ function withLinks(text) {
   });
 }
 
-function answer(parts, read) {
-  const out = h('div', {class: 'answer'});
-  let n = 0;
-  for (const x of parts) {
-    out.append(...withLinks(x.text));
-    for (const q of x.quotes) {
-      const b = btn(String(++n), () => {
+/* An answer: text with links and quotes. What belongs on the stage becomes a button. count: how many things came before. */
+function answer(parts, read, key, count) {
+  const out = h('div', {class: 'answer'}), quotes = [];
+  const text = parts.map(x => x.text + x.quotes.map(q => `\uE000${quotes.push(q)}\uE001`).join('')).join('');
+  for (const x of cut(text, count.n)) {
+    if (x.show) { count.n++; out.append(btn(x.show.whole ? x.show.title : `Making “${x.show.title}”…`, () => stage.open(key, x.show.id), 'shown', {title: 'Show it on the stage'})); continue }
+    x.text.split(/\uE000(\d+)\uE001/).forEach((t, k) => {
+      if (k % 2 === 0) return out.append(...withLinks(t));
+      const q = quotes[t - 1], b = btn(t, () => {
         const open = b.nextElementSibling?.classList.contains('proof');
         if (open) b.nextElementSibling.remove();
         else b.after(h('span', {class: 'proof'}, '“' + q.text + '”', h('span', {class: 'meta'}, [q.page && 'Page ' + q.page, read.length > 1 && read[q.source]?.title].filter(Boolean).join(', '))));
         b.setAttribute('aria-expanded', String(!open));
-      }, 'cite', {'aria-label': `Quote ${n}`, 'aria-expanded': 'false'});
+      }, 'cite', {'aria-label': `Quote ${t}`, 'aria-expanded': 'false'});
       out.append(b);
-    }
+    });
   }
   return out;
 }
+/* ---------- the stage ---------- */
+let stage = {open: () => {}, news: () => {}};
+export const onStageNews = s => { stage = s };
+/* Everything that was shown in a conversation, by both, in order. */
+export function showsOf(key) {
+  const t = talks.get(key), out = []; let n = 0;
+  if (!t) return out;
+  for (const m of [...t.messages, ...(t.live ? [{role: 'model', parts: t.live.parts, live: true}] : [])]) {
+    if (m.role === 'reader') for (const x of m.parts[0].shown || []) x.id && out.push({id: 'p' + x.id, kind: 'picture', n: x.id, title: x.label, whole: true, mine: true});
+    if (m.role === 'model') for (const x of cut(m.parts.map(p => p.text).join(''), n)) if (x.show) { n++; out.push({...x.show, live: !!m.live}) }
+  }
+  return out;
+}
+/* The reader puts something next to the question. */
+export function giveClaude(key, thing) {
+  const p = panels.get('chat ' + key); if (!p) return;
+  if (p.shown.length >= 4) return message('Four things at a time. Send these first.');
+  p.shown.push(thing); drawShown(p); p.input.focus({preventScroll: true});
+}
+export function prepareQuestion(key, text) { const p = panels.get('chat ' + key); if (p) { p.input.value = text; p.input.dispatchEvent(new Event('input')); p.input.focus({preventScroll: true}) } }
+const thumb = x => x.url || x.id ? h('img', {src: x.url || `${API}/shown/${x.id}`, alt: x.label}) : h('span', {}, x.text.slice(0, 90) + (x.text.length > 90 ? '…' : ''));
+function drawShown(p) {
+  p.things.hidden = !p.shown.length;
+  p.things.replaceChildren(...p.shown.map(x => h('li', {title: x.label}, thumb(x), btn('×', () => { p.shown.splice(p.shown.indexOf(x), 1); drawShown(p) }, null, {'aria-label': 'Do not show: ' + x.label}))));
+}
+const said = (text, shown, key) => h('div', {class: 'question'}, shown?.length ? h('span', {class: 'given'}, shown.map(x => x.id ? btn(thumb(x), () => stage.open(key, 'p' + x.id), null, {title: x.label}) : thumb(x))) : null, text);
 const drawn = new WeakMap();
 function draw(p) {
   const t = talks.get(p.i.key), key = p.i.key;
@@ -72,15 +107,15 @@ function draw(p) {
   p.el.classList.toggle('off', t.connected === false);
   p.row.hidden = t.connected === false;
   if (t.connected === false) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: Claude is not connected yet. The key or token is entered once on the server.')); return }
-  const all = [...t.messages.map(m => m.role === 'reader' ? h('p', {class: 'question'}, m.parts[0].text) : [answer(m.parts, t.read), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
-    t.live && [h('p', {class: 'question'}, t.live.question), t.live.parts.length > 0 && answer(t.live.parts, t.read), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];
-  if (!all.flat(3).filter(Boolean).length && !/^(news|room|topics):/.test(key)) all.push(h('p', {class: 'meta'}, 'Claude has this item in front of it, and reads the whole source when you ask.'));
+  const count = {n: 0}, all = [...t.messages.map(m => m.role === 'reader' ? said(m.parts[0].text, m.parts[0].shown, key) : [answer(m.parts, t.read, key, count), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
+    t.live && [said(t.live.question, t.live.shown, key), t.live.parts.length > 0 && answer(t.live.parts, t.read, key, count), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];
+  if (!all.flat(3).filter(Boolean).length && !/^(news|room|topics):/.test(key)) all.push(h('p', {class: 'meta'}, 'Claude has this item in front of it, and reads the whole source when you ask. The large side is a stage for both of you: ask Claude to show or draw something, or show Claude a figure, a passage or a picture of yours.'));
   p.talk.replaceChildren(...all.flat(3).filter(Boolean));
   if (!p.up) p.talk.scrollTop = p.talk.scrollHeight;
-  const said = new Set(t.messages.map(m => m.parts[0].text));
+  const asked = new Set(t.messages.map(m => m.parts[0].text));
   p.foot.replaceChildren(...[
     t.error && h('p', {class: 'neg', role: 'alert'}, t.error),
-    !t.live && h('div', {class: 'ideas'}, !t.messages.length ? btn(p.first, () => askItem(key, ''), 'b main') : null, p.ideas.filter(x => !said.has(x)).map(x => btn(x, () => askItem(key, x), 'idea'))),
+    !t.live && h('div', {class: 'ideas'}, !t.messages.length ? btn(p.first, () => askItem(key, ''), 'b main') : null, p.ideas.filter(x => !asked.has(x)).slice(t.messages.length ? -3 : 0).map(x => btn(x, () => askItem(key, x), 'idea'))),
     key.startsWith('room:') && t.read.length > 1 && h('p', {class: 'meta'}, `Claude has read the list of sources, and ${t.read.length - 1} of them in full.`),
     t.read.length > 0 && !/^(news|room):/.test(key) && h('p', {class: 'meta'}, 'Claude has read: ', t.read.flatMap((r, n) => [n ? ', ' : '', r.url ? ext(r.kind === 'pdf' ? 'the PDF with its figures' : r.title, r.url) : r.title, r.note && ` (${r.note})`]).filter(Boolean)),
     t.messages.length > 0 && !t.live && h('p', {class: 'meta'}, t.plan ? 'Uses your Claude plan. ' + (t.used ? `${t.used.percent}% of its limit for ${t.used.window === 'week' ? 'the week' : 'these 5 hours'} is used. ` : '') : `This month: ${money(t.spent)} of $${t.limit}. `, btn('Delete this conversation', async () => { if (confirm('Delete this conversation?')) try { await forgetTalk(key) } catch { message('Not deleted: the server does not answer.') } }, 'link')),

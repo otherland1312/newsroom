@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Stage</title>
+<script>
+/* The closed frame for what Claude makes. The server gives it rules of its own: no internet, no access to the newsroom. The page sends the content once. */
+addEventListener('message', e => { if (e.source !== parent || typeof e.data?.html !== 'string') return; document.open(); document.write(e.data.html); document.close() }, {once: true});
+parent.postMessage({ready: true}, '*');
+</script>

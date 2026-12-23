@@ -8,7 +8,9 @@ import {sourcesPage} from './sources.js';
 import {interestsPage} from './interests.js';
 import {topicsPage} from './topics.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
-import {chatKeys, chatOpen, dockChat, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
+import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
+import {giveClaude, onStageNews, prepareQuestion, showsOf} from './ask.js';
+import {onStage} from './stage.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources']];
@@ -19,7 +21,7 @@ const side = () => view.detail === 'side' && !narrow();
 export const where = () => ({page, view: view.id, view_version: view.version});
 
 /* What a view gets. A view needs nothing else. */
-const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, title: '', summary: '', notice: null, end: null, sections: [],
+const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, point: $('#story') ? (i, f) => { if (!isDocked()) { dockChat($('#story'), i); fillStory() } mine = {id: 'mine', kind: 'figure', n: f.position, title: 'Figure ' + (f.position + 1), whole: true, of: i.key}; put('mine') } : null, title: '', summary: '', notice: null, end: null, sections: [],
   show: i => { const again = current === i.key && open; current = i.key; open = view.detail === 'side' && narrow() ? !again : true; render(); if (view.detail === 'dialog') story(i) },
   read: i => { act.open(i); current = i.key; open = true; render(); if (!side() && view.detail === 'dialog') story(i) },
   select: i => { current = i.key; open = false; render() },
@@ -121,9 +123,10 @@ const cls = (...a) => a.filter(Boolean).join(' ');
 
 /* The large window of one item. It grows out of its tile. When the chat is open, it moves to the side and talks about this item. */
 function story(about) {
+  if ($('#story')?.open === false) closeStory();      // closed, but its event has not arrived yet
   if (!$('#story')) {
     const from = $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.getBoundingClientRect(), d = h('dialog', {id: 'story', 'aria-label': 'Item'}, h('div', {class: 'story-main'}));
-    d.addEventListener('close', () => { undockChat(); rescueToast(); d.remove(); render() }); body.append(d); d.showModal(); fillStory();
+    d.addEventListener('close', () => { if (!d.isConnected) return; onIt = mine = null; undockChat(); rescueToast(); d.remove(); render() }); body.append(d); d.showModal(); fillStory();
     if (about && chatOpen()) { dockChat(d, about); fillStory() }
     const to = d.getBoundingClientRect();
     if (from?.width && !matchMedia('(prefers-reduced-motion:reduce)').matches) d.animate([{transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width},${from.height / to.height})`, opacity: .3}, {transform: 'none', opacity: 1}], {duration: 200, easing: 'ease-out'});
@@ -132,10 +135,46 @@ function story(about) {
 function fillStory() {
   const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
   const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
-  m.replaceChildren(h('div', {class: 'top'}, btn('Close', () => d.close(), 'link')), detail(i, ctx(), true)); m.scrollTop = y;
+  m.replaceChildren(h('div', {class: 'top'}), detail(i, ctx(), true)); m.scrollTop = y;
+  fillStage(true);
 }
+/* The stage (R-ASK-10) takes the place of the item while something is shown. It is drawn again only when it changes, so that a simulation keeps running. */
+let onIt = null, mine = null, drawnStage = '';
+const put = id => { onIt = id; fillStage() };
+function fillStage(anew) {
+  const d = $('#story'), i = st.item(current); if (!d || !i) return;
+  const key = isDocked() ? chatKey() : i.key, all = [...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], s = all.find(x => x.id === onIt); if (!s) onIt = null;
+  const newest = [...new Map(all.map(x => [x.kind === 'made' ? x.title : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, newest.map(x => [x.id, x.title])]);
+  if (!anew && mark === drawnStage && (!s || d.querySelector('.stage'))) return;
+  const old = d.querySelector('.stage'), id = JSON.stringify([key, onIt, s?.whole, s?.live && !s.whole]); drawnStage = mark;
+  const top = h('div', {class: 'top'}, newest.length > 0 && h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'On the stage'}, btn('The item', () => put(null), onIt ? null : 'on', {'aria-pressed': String(!onIt)}), newest.map(x => btn(x.title, () => put(x.id), x.id === onIt ? 'on' : null, {'aria-pressed': String(x.id === onIt), title: x.title}))), btn('Close', () => d.close(), 'link'));
+  d.querySelector('.story-main').hidden = !!s;
+  if (!s) { old?.remove(); d.querySelector('.story-main .top').replaceWith(top); return }
+  if (old?.dataset.shown === id) return old.querySelector('.top').replaceWith(top);
+  const to = {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, key, i, to)); box.dataset.shown = id;
+  old ? old.replaceWith(box) : d.querySelector('.story-main').after(box);
+}
+const seen = new Set();
+onStageNews({open: (key, id) => {
+  if (!key.startsWith('news:') && !key.startsWith('room:') && st.item(key)) current = key;
+  current ||= shown()[0]?.key || st.todayItems()[0]?.key; if (!st.item(current)) return;
+  render(); story(); if (!isDocked()) { dockChat($('#story')); fillStory() } put(id);
+}, news: key => {
+  if (!$('#story')) return;
+  const n = showsOf(key).filter(x => x.live).at(-1), id = n && key + ' ' + n.id;
+  if (n && isDocked() && chatKey() === key && !seen.has(id)) { seen.add(id); return put(n.id) }
+  fillStage();
+}});
+/* A passage of the item: select it, and show it to Claude. */
+const pass = h('button', {type: 'button', id: 'pass', hidden: true}, 'Show Claude');
+pass.addEventListener('pointerdown', e => e.preventDefault());
+pass.addEventListener('click', () => { const t = String(getSelection()).trim(), i = st.item(current); pass.hidden = true; getSelection().removeAllRanges(); if (!t || !i) return; if (!isDocked()) { dockChat($('#story'), i); fillStory() } giveClaude(chatKey(), {label: 'a passage from “' + i.title + '”', text: t.slice(0, 4000)}) });
+document.addEventListener('selectionchange', () => {
+  const g = getSelection(), m = $('#story .story-main'), r = m && !g.isCollapsed && m.contains(g.anchorNode) && m.contains(g.focusNode) && String(g).trim().length > 2 && g.getRangeAt(0).getBoundingClientRect(); pass.hidden = !r;
+  if (r) { if (pass.parentElement !== $('#story')) $('#story').append(pass); pass.style.setProperty('left', Math.max(8, Math.min(innerWidth - 130, r.right - 60)) + 'px'); pass.style.setProperty('top', Math.max(8, Math.min(innerHeight - 50, r.bottom + 8)) + 'px') }
+});
 const rescueToast = () => { const t = $('#toast'); if (t.closest('dialog')) body.append(t) };
-function closeStory() { const d = $('#story'); if (d) { undockChat(); rescueToast(); d.remove() } }
+function closeStory() { const d = $('#story'); if (d) { onIt = mine = null; undockChat(); rescueToast(); d.remove() } }
 
 let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });

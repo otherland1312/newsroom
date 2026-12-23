@@ -665,6 +665,41 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-ASK-10
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: A stage for both
+STATEMENT: >>>
+In the large window, Claude and the reader shall be able to show each other things. Claude can put on the stage: a figure or a page of the item, a picture of the reader, and anything it makes itself, such as a drawing, a chart, a simulation with controls or a 3D scene. The reader can show Claude: a passage, a marked part of a figure or page, a picture from the clipboard or a file, and the present state of something that Claude made. All that was shown in a conversation can be opened again.
+<<<
+VERIFICATION: >>>
+Automated test, in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-11
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: The stage is closed
+STATEMENT: >>>
+What Claude makes shall run without access to the internet, to the newsroom and its data, and to the page around it. It can only put text into the question field, which the reader sends. Pictures of the reader are drawn again before they are stored, so that no hidden data stays in them, and are deleted with the conversation.
+<<<
+RATIONALE: >>>
+Claude reads texts of strangers, and a text could try to make it write a harmful program.
+<<<
+VERIFICATION: >>>
+Automated test: a drawing that tries to reach each of them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
 [[/SECTION]]
 
 [[SECTION]]
