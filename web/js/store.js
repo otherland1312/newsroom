@@ -194,7 +194,7 @@ export async function askItem(key, text) {
   talked(key);
   let ok = false;
   try {
-    const r = await fetch(API + '/ask?key=' + encodeURIComponent(key), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text})});
+    const r = await fetch(API + '/ask?key=' + encodeURIComponent(key), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, selected: /^(news|room):/.test(key) ? store.selected || '' : ''})});
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Error ' + r.status);
     const read = r.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let buf = '';;) {

@@ -1,3 +1,10 @@
+1.4.0, 23 December 2026
+
+New: "Investigate" in place of "Summarise" (or the key a). The item opens large, with all its figures and its full text, and Claude is at its side and knows the item. With j and k you go to the next one, and Claude goes along.
+New: when the chat is open and you open an item, the chat moves to its side. It goes back when you close the item.
+New: in the chat about the newsroom or a room you can say "this". Claude knows which item is selected.
+Changed: a click on an item does not close the chat any more. A click on the background still does.
+
 1.3.2, 23 December 2026
 
 Changed: the menu shows no numbers any more. The page itself says how many picks are left.

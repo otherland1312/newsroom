@@ -1,7 +1,6 @@
 /* Building blocks for views. All outside text goes in as text, never as HTML. */
 import {S, act, copy, fullText, message, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
-import {askPanel} from './ask.js';
 
 export function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -29,7 +28,7 @@ export function actions(i, ctx, style = 'text') {
     i.discussion && ext([w.discussion(i), k('h')], i.discussion.url, c()),
     flip('star', s.star, s.star ? 'Starred' : 'Star', 's'),
     i.full_url && flip('queue', s.queued, s.queued ? 'In NotebookLM' : 'NotebookLM', 'n'),
-    !b && btn(i.talked ? 'Ask again' : 'Summarise', () => ctx.ask(i)),
+    ctx.asking !== i.key && btn([i.talked ? 'Investigate further' : 'Investigate', k('a')], () => ctx.ask(i), b ? 'b' : null, {title: 'Large, with Claude at the side'}),
     flip('done', s.done, 'Done', 'e'),
     b && btn(['Hide', k('x')], () => ctx.act('hide', i), 'b'),
     b && ctx.dive && btn('Deep dive', () => ctx.dive(i), 'b', {title: 'Open a room about this topic'}));
@@ -55,12 +54,14 @@ function zoom(i, f) {
   d.addEventListener('close', () => { const t = d.querySelector('#toast'); if (t) document.body.append(t); d.remove() });
   document.body.append(d); d.showModal();
 }
-const texts = new Map();
-export function detail(i, ctx) {
+const texts = new Map(), loading = new Set();
+/* big: the large window. It loads the full text by itself. */
+export function detail(i, ctx, big) {
+  if (big && i.more_text && !texts.has(i.key) && !loading.has(i.key)) { loading.add(i.key); fullText(i).then(t => { texts.set(i.key, t); const e = document.querySelector('#story .txt'); if (e?.closest('.det').dataset.id === i.key) { e.textContent = t; e.nextElementSibling?.matches('.link') && e.nextElementSibling.remove() } }, () => {}) }
   const text = h('p', {class: 'txt'}, texts.get(i.key) || i.body || 'The source sends only the title.');
   return h('div', {class: 'det', 'data-id': i.key},
     h('p', {class: 'meta'}, w.KIND[i.kind] + ' · ' + w.meta(i)), h('h2', {}, i.title), i.author && h('p', {class: 'by'}, i.author),
-    actions(i, ctx, 'button'), askPanel(i), gallery(i), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
+    actions(i, ctx, 'button'), gallery(i), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
     h('h3', {}, w.textLabel(i)), text,
     i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.textContent = texts.get(i.key); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
     h('h3', {}, i.room ? 'Why it is in this room' : 'Why it was picked'),

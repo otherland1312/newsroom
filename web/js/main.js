@@ -8,8 +8,7 @@ import {sourcesPage} from './sources.js';
 import {interestsPage} from './interests.js';
 import {topicsPage} from './topics.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
-import {chatKeys, setUpChat, talkInRoom, toggleChat} from './chat.js';
-import {wantSummary, focusQuestion} from './ask.js';
+import {chatKeys, chatOpen, dockChat, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources']];
@@ -20,12 +19,12 @@ const side = () => view.detail === 'side' && !narrow();
 export const where = () => ({page, view: view.id, view_version: view.version});
 
 /* What a view gets. A view needs nothing else. */
-const ctx = () => ({current, title: '', summary: '', notice: null, end: null, sections: [],
-  show: i => { const again = current === i.key && open; current = i.key; open = view.detail === 'side' && narrow() ? !again : true; render(); if (view.detail === 'dialog') story() },
-  read: i => { act.open(i); current = i.key; open = true; render(); if (!side() && view.detail === 'dialog') story() },
+const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, title: '', summary: '', notice: null, end: null, sections: [],
+  show: i => { const again = current === i.key && open; current = i.key; open = view.detail === 'side' && narrow() ? !again : true; render(); if (view.detail === 'dialog') story(i) },
+  read: i => { act.open(i); current = i.key; open = true; render(); if (!side() && view.detail === 'dialog') story(i) },
   select: i => { current = i.key; open = false; render() },
   act: (name, i) => run(name, i),
-  ask: i => { current = i.key; open = true; render(); if (view.detail === 'dialog') story(); wantSummary(i) },
+  ask: i => { current = i.key; open = true; render(); story(); dockChat($('#story'), i); fillStory() },
   openInline: i => view.detail === 'side' && narrow() && open && current === i.key ? detail(i, ctx()) : null,
   dive: i => { closeStory(); go('rooms'); prefill(i.title) },
   seeAll: kinds => { st.filter.kind = new Set(kinds); st.filter.topic.clear(); st.search(''); go('all') }});
@@ -120,10 +119,23 @@ function render() {
 }
 const cls = (...a) => a.filter(Boolean).join(' ');
 
-function story() { if (!$('#story')) { const d = h('dialog', {id: 'story', 'aria-label': 'Item'}); d.addEventListener('close', () => { rescueToast(); d.remove(); render() }); body.append(d); d.showModal() } fillStory(); $('#story').scrollTop = 0 }
-function fillStory() { const d = $('#story'), i = st.item(current); if (!i) return d.close(); const y = d.scrollTop, t = d.querySelector('#toast'); d.replaceChildren(h('div', {class: 'top'}, btn('Close', () => d.close(), 'link')), detail(i, ctx())); if (t) d.append(t); d.scrollTop = y }
+/* The large window of one item. It grows out of its tile. When the chat is open, it moves to the side and talks about this item. */
+function story(about) {
+  if (!$('#story')) {
+    const from = $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.getBoundingClientRect(), d = h('dialog', {id: 'story', 'aria-label': 'Item'}, h('div', {class: 'story-main'}));
+    d.addEventListener('close', () => { undockChat(); rescueToast(); d.remove(); render() }); body.append(d); d.showModal(); fillStory();
+    if (about && chatOpen()) { dockChat(d, about); fillStory() }
+    const to = d.getBoundingClientRect();
+    if (from?.width && !matchMedia('(prefers-reduced-motion:reduce)').matches) d.animate([{transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width},${from.height / to.height})`, opacity: .3}, {transform: 'none', opacity: 1}], {duration: 200, easing: 'ease-out'});
+  } else fillStory();
+}
+function fillStory() {
+  const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
+  const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
+  m.replaceChildren(h('div', {class: 'top'}, btn('Close', () => d.close(), 'link')), detail(i, ctx(), true)); m.scrollTop = y;
+}
 const rescueToast = () => { const t = $('#toast'); if (t.closest('dialog')) body.append(t) };
-function closeStory() { const d = $('#story'); if (d) { rescueToast(); d.remove() } }
+function closeStory() { const d = $('#story'); if (d) { undockChat(); rescueToast(); d.remove() } }
 
 let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
@@ -138,7 +150,7 @@ async function setView(id) {
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
 
-const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'summarise, or ask a question'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9', 'change the page']];
+const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9', 'change the page']];
 function help() { box('Keys', h('dl', {}, KEYS.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))) }
 async function changes() { box('What changed', h('p', {class: 'pre'}, await (await fetch('/changes.txt')).text())) }
 function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), content, btn('Close', () => d.close(), 'b')); d.addEventListener('close', () => { rescueToast(); d.remove() }); body.append(d); d.showModal() }
@@ -148,9 +160,9 @@ addEventListener('keydown', async e => {
   if (a && (['SELECT', 'TEXTAREA'].includes(a.tagName) || a.tagName === 'INPUT' && a.type !== 'checkbox')) { if (k === 'Escape') a.blur(); return }
   if (k === 'Enter' && /^(A|BUTTON)$/.test(a?.tagName)) return;
   const i = st.item(current) && page !== 'remarks' && page !== 'sources' && page !== 'hot' && page !== 'interests' && st.item(current);
-  const any = {j: () => move(1), k: () => move(-1), '/': () => { go('all'); $('#q').focus() }, '?': help, u: st.undo, b: () => st.send(st.queue(), true), r: startRemark, t: () => toggleChat(), m: togglePins, v: () => setView(views[(views.indexOf(view) + 1) % views.length].id)};
-  const one = {o: () => { if (i.url) { window.open(i.url, '_blank', 'noopener'); act.open(i) } else ctx().read(i) }, d: () => { open = true; render(); if (!side()) view.detail === 'dialog' ? story() : find() }, h: () => i.discussion ? window.open(i.discussion.url, '_blank', 'noopener') : st.message('No Hacker News discussion known for this item.'),
-    e: () => { run('done', i); find() }, a: () => { open = true; render(); if (!side() && view.detail === 'dialog') story(); focusQuestion(i) }, s: () => act.star(i), n: () => i.full_url ? act.queue(i) : st.message('This mail has no public address. NotebookLM cannot load it.'), x: () => { run('hide', i); find() }, c: async () => { if (i.url && await st.copy(i.url)) st.message('Link copied.') }};
+  const any = {j: () => move(1), k: () => move(-1), '/': () => { go('all'); $('#q').focus() }, '?': help, u: st.undo, b: () => st.send(st.queue(), true), r: startRemark, t: () => $('#story:not(.with-chat)') ? ctx().ask(st.item(current)) : toggleChat(), m: togglePins, v: () => setView(views[(views.indexOf(view) + 1) % views.length].id)};
+  const one = {o: () => { if (i.url) { window.open(i.url, '_blank', 'noopener'); act.open(i) } else ctx().read(i) }, d: () => { open = true; render(); if (!side()) view.detail === 'dialog' ? story(i) : find() }, h: () => i.discussion ? window.open(i.discussion.url, '_blank', 'noopener') : st.message('No Hacker News discussion known for this item.'),
+    e: () => { run('done', i); find() }, a: () => ctx().ask(i), s: () => act.star(i), n: () => i.full_url ? act.queue(i) : st.message('This mail has no public address. NotebookLM cannot load it.'), x: () => { run('hide', i); find() }, c: async () => { if (i.url && await st.copy(i.url)) st.message('Link copied.') }};
   one.Enter = one.o;
   const f = /^[1-9]$/.test(k) ? () => go(PAGES[k - 1][0]) : any[k] || (i && one[k]);
   if (f) { e.preventDefault(); f() }
@@ -162,7 +174,7 @@ let pressed = null;
 addEventListener('pointerdown', e => { pressed = e.target });
 addEventListener('click', e => { const d = e.target; if (d.tagName === 'DIALOG' && pressed === d) { const b = d.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) d.close() } });
 setUpRooms({go: enter, talk: talkInRoom});
-setUpChat({day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') story(); else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
+setUpChat({undocked: () => { if ($('#story')) fillStory() }, day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') { story(); if (chatOpen()) { dockChat($('#story')); fillStory() } } else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
 st.onChange(render);
 views = (await Promise.all((await (await fetch('/views.json')).json()).map(async f => (await import(f)).view))).sort((a, b) => a.order - b.order);
 await setView(remember('view') || 'newspaper');

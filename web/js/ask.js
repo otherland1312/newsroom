@@ -3,7 +3,6 @@ import {S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from '
 import {btn, ext, h} from './parts.js';
 
 const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?'];
-const wanted = new Set();
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
 
 /* place: the same conversation can be on the page and in the chat window. */
@@ -31,7 +30,6 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
 onTalk(key => {
   const t = talks.get(key), ps = ['page', 'chat'].map(x => panels.get(x + ' ' + key)).filter(Boolean);
   if (!ps.length) return;
-  if (wanted.has(key) && t.connected !== undefined) { wanted.delete(key); if (t.connected && !t.messages.length) return askItem(key, '') }
   const p = ps.find(x => x.el.isConnected) || ps[0];
   if (t.unsent && !p.input.value) { p.input.value = t.unsent; t.unsent = '' }
   ps.forEach(draw);
@@ -76,6 +74,7 @@ function draw(p) {
   if (t.connected === false) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: Claude is not connected yet. The key or token is entered once on the server.')); return }
   const all = [...t.messages.map(m => m.role === 'reader' ? h('p', {class: 'question'}, m.parts[0].text) : [answer(m.parts, t.read), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
     t.live && [h('p', {class: 'question'}, t.live.question), t.live.parts.length > 0 && answer(t.live.parts, t.read), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];
+  if (!all.flat(3).filter(Boolean).length && !/^(news|room|topics):/.test(key)) all.push(h('p', {class: 'meta'}, 'Claude has this item in front of it, and reads the whole source when you ask.'));
   p.talk.replaceChildren(...all.flat(3).filter(Boolean));
   if (!p.up) p.talk.scrollTop = p.talk.scrollHeight;
   const said = new Set(t.messages.map(m => m.parts[0].text));
@@ -87,7 +86,3 @@ function draw(p) {
     t.messages.length > 0 && !t.live && h('p', {class: 'meta'}, t.plan ? 'Uses your Claude plan. ' + (t.used ? `${t.used.percent}% of its limit for ${t.used.window === 'week' ? 'the week' : 'these 5 hours'} is used. ` : '') : `This month: ${money(t.spent)} of $${t.limit}. `, btn('Delete this conversation', async () => { if (confirm('Delete this conversation?')) try { await forgetTalk(key) } catch { message('Not deleted: the server does not answer.') } }, 'link')),
   ].filter(Boolean));
 }
-/* From a list: one click gives the summary. If there is a conversation already, it is shown. */
-export function wantSummary(i) { const t = talks.get(i.key); if (t?.connected && !t.messages.length && !t.live) askItem(i.key, ''); else if (!t || t.connected === undefined) wanted.add(i.key); show(i) }
-export function focusQuestion(i) { const p = panels.get('page ' + i.key); show(i); p?.input.focus({preventScroll: true}) }
-const show = i => setTimeout(() => panels.get('page ' + i.key)?.el.scrollIntoView({block: 'nearest'}), 0);

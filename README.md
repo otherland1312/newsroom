@@ -39,8 +39,8 @@ It is for people who follow a field closely and want to spend their time on read
 |---|---|
 | **Today** | At most ten items, fixed once a day. Each one says why it was picked. Nothing is added later, so you can finish. |
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
-| **Summaries and questions** | Claude reads the source and answers. Small numbers open the exact quote. |
-| **Chat** | A bubble on each page. Ask about the day, one item or a whole topic. |
+| **Investigate** | One click makes an item large, with all its figures and its text, and puts Claude at its side. Claude knows the item, reads the whole source and answers. Small numbers open the exact quote. |
+| **Chat** | A bubble on each page. Ask about the day or a whole topic. Open an item, and the chat moves to its side. |
 | **Hot topics** | What many outlets in many countries write about at the same time, and for how many days. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
 | **Interests** | Write plain words. You see at once which titles they match. |
@@ -59,10 +59,10 @@ The chat knows all sources of the room and has read the most important ones in f
 <img src="docs/img/room-chat.webp" width="900" alt="The chat window over the room. An answer about castle walls names two sources and shows a quote from page 3 of a paper.">
 </p>
 
-### Ask one item
+### Investigate one item
 
 <p align="center">
-<img src="docs/img/item.webp" width="900" alt="One paper opened over the newspaper look, with a summary, an open quote from page 1, and suggested questions.">
+<img src="docs/img/item.webp" width="900" alt="One paper, large, with its diagram. At its side Claude has summarised it and shows a quote from page 1.">
 </p>
 
 ### The general drift

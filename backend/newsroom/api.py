@@ -235,6 +235,7 @@ def hot_topics():
 
 class Question(Strict):
     text: str = Field("", max_length=8000)        # empty: a summary
+    selected: str = Field("", max_length=600)     # the item that the reader has selected, for a talk about the newsroom or a room
 
 
 @app.get(V + "/ask")
@@ -246,7 +247,7 @@ def conversation(key: str):
 def question(key: str, q: Question):
     """The answer comes as a stream of events, one JSON object in each."""
     try:
-        events = ask.start(key, q.text.strip())
+        events = ask.start(key, q.text.strip(), q.selected)
     except ask.Refused as ex:
         raise HTTPException(ex.status, str(ex)) from None
 

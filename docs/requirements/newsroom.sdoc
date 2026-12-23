@@ -1,7 +1,7 @@
 [DOCUMENT]
 MID: 6f0f7a3c5b0e4a0f9d2c8e1b7a640001
 TITLE: Newsroom requirements
-VERSION: 0.8
+VERSION: 0.9
 OPTIONS:
   VIEW_STYLE: Table
   NODE_IN_TOC: True
@@ -641,6 +641,22 @@ RELEASE: R1
 TITLE: Chat window
 STATEMENT: >>>
 The reader shall be able to talk about the whole newsroom, or about one item, in a window that opens from a bubble on every page. The window can be made larger, and fills the screen of a phone. An answer about the newsroom has buttons that open the items it names. A click on the background or Esc closes the window and keeps the conversation and the typed text.
+<<<
+VERIFICATION: >>>
+Automated test, in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-9
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Investigate an item
+STATEMENT: >>>
+"Investigate" on an item shall show this item large, with its figures and its full text, and Claude at its side. On a narrow screen Claude is below. Claude knows the item without a word from the reader, and goes along when the reader moves to the next one. Nothing is asked before the reader asks. A chat that is open already moves to the side when an item is opened, and goes back when it is closed. In a talk about the newsroom or a room, Claude also gets to know which item is selected.
 <<<
 VERIFICATION: >>>
 Automated test, in every view.

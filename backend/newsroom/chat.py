@@ -10,7 +10,7 @@ RULES = """
 
 This conversation is about the whole newsroom of the reader: the list of the day, the other items of the last weeks, and the hot topics in the media.
 - Each item starts with a mark such as [[a1b2c3d4]]. When you name an item, write its mark right after its title, exactly like that. The page turns the mark into a link. Never invent a mark, and do not explain the marks.
-- You see only the beginning of each text. For details of one item, tell the reader to open it and ask there.
+- You see only the beginning of each text. For details of one item, tell the reader to press Investigate on it and ask there.
 - When you recommend, choose few items and say why each one fits. Do not recommend items that the reader has done, unless asked.
 - You cannot change anything in the newsroom."""
 

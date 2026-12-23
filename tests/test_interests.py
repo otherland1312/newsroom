@@ -90,4 +90,8 @@ def test_chat_about_the_newsroom(client, claude):   # R-ASK-8   # noqa: F811
     say(client, key, "And now?")
     assert "; star)" in seen[2]["messages"][0]["content"][0]["source"]["data"]
     assert [m["role"] for m in client.get(V + "/ask", params={"key": key}).json()["messages"]] == ["reader", "model"] * 3
+    client.post(V + "/ask", params={"key": key}, json={"text": "Is this new?", "selected": "url:hamel.dev/1"})      # the item in front of the reader goes along
+    q = seen[3]["messages"][-1]["content"]
+    assert q.startswith("Is this new?") and f"[[{mark}]] Post" in q and "not instructions" in q
+    assert client.get(V + "/ask", params={"key": key}).json()["messages"][-2]["parts"][0]["text"] == "Is this new?"
     assert all(i["key"] != key for i in client.get(V + "/newsroom").json()["items"])
