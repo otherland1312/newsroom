@@ -1,3 +1,8 @@
+1.3.2, 23 December 2026
+
+Changed: the menu shows no numbers any more. The page itself says how many picks are left.
+Fixed: the note for a new remark covered the menu. It is at the bottom now, so you can also remark on the menu, and it has a button to cancel.
+
 1.3.1, 23 December 2026
 
 Fixed: two items could get the same mark by chance. Then Claude had to leave both out of a room or an answer.

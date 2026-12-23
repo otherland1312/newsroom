@@ -42,7 +42,7 @@ for (const v of only.length ? only : views) {
   for (let n = 0; n < data.today.length; n++) await a.key('k');
   const k = await cur();
   await a.key('s'); await sl(150); ok(T('star'), (await st(k)).star);
-  ok(T('other device sees it'), await other.until("/Starred 1/.test(document.querySelector('nav').innerText)"));
+  ok(T('other device sees it'), await other.until("document.querySelector('#page .starred')"));
   await a.key('n'); await sl(150); ok(T('collect'), (await st(k)).queued); await a.key('u'); await sl(150); ok(T('undo'), !(await st(k)).queued && (await st(k)).star);
   await a.key('e'); await sl(150); ok(T('done'), (await st(k)).done);
   await a.key('x'); await sl(150); ok(T('hide'), Object.values((await api('/newsroom')).state).some(s => s.hidden)); await a.key('u');
@@ -51,6 +51,9 @@ for (const v of only.length ? only : views) {
   await a.key('n'); await a.key('b'); await sl(150); ok(T('copy for NotebookLM'), /^https:/.test(await a.ev('window.__c')) && (await a.ev('__o.at(-1)')).includes('notebooklm'));
   /* a remark: click a title, nothing opens, the place is saved */
   await a.ev('scrollTo(0,0)'); await a.ev('__o.length=0'); const before = JSON.stringify((await api('/newsroom')).state);
+  await a.key('r'); ok(T('note for a remark leaves the menu free'), await a.ev("document.querySelector('#hint').getBoundingClientRect().top>document.querySelector('#head').getBoundingClientRect().bottom&&document.elementFromPoint(200,20).closest('#head')!==null"));
+  if (v === views[0]) await a.shot('remark-note');
+  await a.ev("document.querySelector('#hint button').click()"); ok(T('remark can be cancelled'), await a.ev("!document.querySelector('#hint')&&!document.querySelector('#remark-form')"));
   await a.key('r'); const p = JSON.parse(await a.ev("(()=>{const e=document.querySelector('#page [data-id] .t,#page .det h2'),b=e.getBoundingClientRect();return JSON.stringify({x:b.left+b.width/4,y:b.top+b.height/2,t:e.innerText,k:e.closest('[data-id]').dataset.id})})()"));
   await a.click(p.x, p.y); ok(T('remark form opens, item stays closed'), await a.ev("!!document.querySelector('#remark-form')&&!document.querySelector('#story')&&!__o.length"));
   await a.c('Input.insertText', {text: 'too big'}); await a.shot(v + '-remark'); await a.ev("[...document.querySelectorAll('#remark-form button')].find(b=>b.textContent==='Save').click()"); await sl(300);

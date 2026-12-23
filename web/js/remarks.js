@@ -21,7 +21,7 @@ function path(e) {
 export function startRemark() {
   if (on) return stop();
   on = true; document.body.classList.add('choosing');
-  hint = h('div', {id: 'hint'}, 'Click the place you want to remark on. Esc cancels.');
+  hint = h('div', {id: 'hint'}, h('span', {}, 'Click the place you want to remark on.'), btn('Cancel', stop, null, {title: 'Esc'}));
   (document.querySelector('#story') || document.body).append(hint);
   for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) addEventListener(t, block, true);
   addEventListener('click', choose, true); addEventListener('mouseover', hover, true); addEventListener('keydown', esc, true);
@@ -36,6 +36,7 @@ const esc = e => { if (e.key === 'Escape') { block(e); stop() } };
 const hover = e => { marked?.classList.remove('picked'); marked = own(e.target) ? null : e.target; marked?.classList.add('picked') };
 function choose(e) {
   block(e);
+  if (e.target.closest('#hint')) return stop();
   if (own(e.target)) return;
   const t = e.target, b = t.getBoundingClientRect(), i = item(t.closest('[data-id]')?.dataset.id), p = path(t), pc = (a, x, l) => Math.max(0, Math.min(100, Math.round((a - x) / (l || 1) * 100)));
   const place = {...where(), element: p.path || t.tagName.toLowerCase(), base: p.base, text: (t.innerText || t.alt || '').trim().slice(0, 160), x: pc(e.clientX, b.left, b.width), y: pc(e.clientY, b.top, b.height),

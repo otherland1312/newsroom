@@ -96,10 +96,9 @@ function render() {
   const vis = shown();
   if (!vis.some(i => i.key === current) && !$('#story')) { current = (vis.find(i => !S(i.key).done) || vis[0] || {}).key || null; open = false }
   body.className = cls('view-' + view.id, picking() && 'choosing');
-  const count = {today: st.away() ? 0 : st.todayItems().filter(i => !S(i.key).done).length, star: st.starred().length, notebook: st.queue().length, remarks: store.remarks.filter(r => r.state === 'open').length};
   const pick = h('select', {id: 'view', 'aria-label': 'View'}, views.map(v => h('option', {value: v.id}, v.name))); pick.value = view.id; pick.addEventListener('change', () => setView(pick.value));
   $('#head').replaceChildren(h('div', {class: 'wrap'}, h('div', {class: 'brand'}, 'Newsroom'),
-    h('nav', {'aria-label': 'Pages'}, PAGES.map(([id, label]) => btn(count[id] ? `${label} ${count[id]}` : label, () => go(id), null, {'aria-current': page === id ? 'page' : null}))),
+    h('nav', {'aria-label': 'Pages'}, PAGES.map(([id, label]) => btn(label, () => go(id), null, {'aria-current': page === id ? 'page' : null}))),
     h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'), pick,
       btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {title: store.updated ? 'Updated ' + w.when(store.updated) : null}))));
   const main = !store.loaded ? [intro(store.offline ? 'The newsroom does not answer' : 'Loading', store.offline ? 'The server or the Tailscale connection may be off. Your stars are safe.' : null), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
