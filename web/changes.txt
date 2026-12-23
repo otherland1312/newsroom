@@ -1,0 +1,36 @@
+1.3.0, 23 December 2026
+
+New: the page Deep dive. Open a room for a topic, and Claude finds the best articles, papers and talks of all years, puts them in a good reading order and says why each one is there. "Go deeper" adds more about one side of the topic. The chat knows the sources of the room. An opened item has a button to start a room from it.
+New: chat. The bubble at the bottom right (or the key t) opens a window where you can ask about everything in the newsroom, or about the selected item. Buttons in the answers open the items. The window can be made larger.
+New: the page Interests. Add, change, switch off or delete what you are interested in, in plain words. You see what the words find while you type.
+New: a first interest of this kind, 3D worlds and games, with 11 new sources. A strong interest gets at least one item a day.
+Changed: a click on the background closes an opened window.
+Changed: the pages have the keys 1 to 9 now. The list of keys and the time of the last update moved to the bottom of the page (or press ?).
+
+1.2.0, 23 December 2026
+
+New: the page Hot topics. It shows which stories most outlets around the world write about, in World, Economy, and AI and tech, and what people talk about on X, Bluesky, Mastodon, Hacker News and in Google searches.
+New: "Write an overview" gives the general drift of the day in words. You can ask questions about it.
+New: summaries and questions also work with your Claude plan (a Claude Code token), not only with an API key.
+Changed: the keys 2 to 7 moved by one place, because Hot topics is number 2.
+
+1.1.0, 23 December 2026
+
+New: figures. Papers, articles, Substacks, models and Hacker News links show pictures and diagrams from the source.
+New: an opened item shows all its figures with captions. Click one to see it in full size.
+New: summaries and questions. Press a, or "Summarise" on an item. Claude reads the full source and shows quotes for what it says.
+New: three more looks to try, A, B and C, in the list at the top.
+Changed: diagrams are shown whole, not cropped.
+Fixed: a picture could be missing when many were loaded at once.
+Fixed: texts no longer begin with "Download PDF" or have stray spaces before punctuation.
+Fixed: a "<" in a text no longer swallows the words after it.
+
+1.0.0, 23 December 2026
+
+New: the newsroom runs on its own server, always on, for all your devices.
+New: remarks. Press r or "Remark", click a place, write what should be better.
+New: a third view, "One at a time".
+New: add, rank and turn off sources on the page.
+New: newsletters from your inbox, only from senders you choose.
+New: the search also finds word forms, in titles and full texts.
+Changed: the data is in PostgreSQL. A change on one device shows on the others at once.

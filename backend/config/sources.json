@@ -1,0 +1,394 @@
+[
+ {
+  "id": "simonwillison",
+  "name": "Simon Willison (long entries)",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://simonwillison.net/atom/entries/",
+  "site": "https://simonwillison.net/",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "metr",
+  "name": "METR",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://metr.org/feed.xml",
+  "site": "https://metr.org/",
+  "config": {}
+ },
+ {
+  "id": "anthropic-engineering",
+  "name": "Anthropic Engineering (community mirror feed)",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml",
+  "site": "https://www.anthropic.com/engineering",
+  "config": {}
+ },
+ {
+  "id": "transformer-circuits",
+  "name": "Transformer Circuits",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://transformer-circuits.pub/feed.xml",
+  "site": "https://transformer-circuits.pub/",
+  "config": {}
+ },
+ {
+  "id": "lilianweng",
+  "name": "Lil'Log (Lilian Weng)",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://lilianweng.github.io/index.xml",
+  "site": "https://lilianweng.github.io/",
+  "config": {}
+ },
+ {
+  "id": "hamel",
+  "name": "Hamel Husain",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://hamel.dev/index.xml",
+  "site": "https://hamel.dev/",
+  "config": {}
+ },
+ {
+  "id": "danluu",
+  "name": "Dan Luu",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://danluu.com/atom.xml",
+  "site": "https://danluu.com/",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "karpathy-blog",
+  "name": "Andrej Karpathy (blog)",
+  "kind": "article",
+  "tier": 1,
+  "url": "https://karpathy.bearblog.dev/feed/",
+  "site": "https://karpathy.bearblog.dev/",
+  "config": {}
+ },
+ {
+  "id": "eugeneyan",
+  "name": "Eugene Yan",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://eugeneyan.com/rss/",
+  "site": "https://eugeneyan.com/",
+  "config": {}
+ },
+ {
+  "id": "arcprize",
+  "name": "ARC Prize",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://arcprize.org/feed.xml",
+  "site": "https://arcprize.org/blog",
+  "config": {}
+ },
+ {
+  "id": "bair",
+  "name": "BAIR Blog",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://bair.berkeley.edu/blog/feed.xml",
+  "site": "https://bair.berkeley.edu/blog/",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "martinfowler",
+  "name": "Martin Fowler",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://martinfowler.com/feed.atom",
+  "site": "https://martinfowler.com/",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "ronacher",
+  "name": "Armin Ronacher",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://lucumr.pocoo.org/feed.atom",
+  "site": "https://lucumr.pocoo.org/",
+  "config": {}
+ },
+ {
+  "id": "shreya",
+  "name": "Shreya Shankar",
+  "kind": "article",
+  "tier": 2,
+  "url": "https://www.sh-reya.com/rss.xml",
+  "site": "https://www.sh-reya.com/blog/",
+  "config": {}
+ },
+ {
+  "id": "raschka",
+  "name": "Ahead of AI (Sebastian Raschka)",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://magazine.sebastianraschka.com/feed",
+  "site": "https://magazine.sebastianraschka.com/",
+  "config": {}
+ },
+ {
+  "id": "interconnects",
+  "name": "Interconnects (Nathan Lambert)",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://www.interconnects.ai/feed",
+  "site": "https://www.interconnects.ai/",
+  "config": {}
+ },
+ {
+  "id": "cameronwolfe",
+  "name": "Deep (Learning) Focus (Cameron R. Wolfe)",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://cameronrwolfe.substack.com/feed",
+  "site": "https://cameronrwolfe.substack.com/",
+  "config": {}
+ },
+ {
+  "id": "grootendorst",
+  "name": "Exploring Language Models (Maarten Grootendorst)",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://newsletter.maartengrootendorst.com/feed",
+  "site": "https://newsletter.maartengrootendorst.com/",
+  "config": {}
+ },
+ {
+  "id": "ai-evaluation-digest",
+  "name": "AI Evaluation Digest",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://aievaluation.substack.com/feed",
+  "site": "https://aievaluation.substack.com/",
+  "config": {}
+ },
+ {
+  "id": "normaltech",
+  "name": "AI as Normal Technology",
+  "kind": "substack",
+  "tier": 1,
+  "url": "https://www.normaltech.ai/feed",
+  "site": "https://www.normaltech.ai/",
+  "config": {}
+ },
+ {
+  "id": "epoch",
+  "name": "Epoch AI",
+  "kind": "substack",
+  "tier": 2,
+  "url": "https://epochai.substack.com/feed",
+  "site": "https://epochai.substack.com/",
+  "config": {}
+ },
+ {
+  "id": "redwood",
+  "name": "Redwood Research",
+  "kind": "substack",
+  "tier": 2,
+  "url": "https://blog.redwoodresearch.org/feed",
+  "site": "https://blog.redwoodresearch.org/",
+  "config": {}
+ },
+ {
+  "id": "melaniemitchell",
+  "name": "AI: A Guide for Thinking Humans (Melanie Mitchell)",
+  "kind": "substack",
+  "tier": 2,
+  "url": "https://aiguide.substack.com/feed",
+  "site": "https://aiguide.substack.com/",
+  "config": {}
+ },
+ {
+  "id": "importai",
+  "name": "Import AI (Jack Clark)",
+  "kind": "substack",
+  "tier": 2,
+  "url": "https://importai.substack.com/feed",
+  "site": "https://importai.substack.com/",
+  "config": {}
+ },
+ {
+  "id": "understandingai",
+  "name": "Understanding AI (Timothy B. Lee)",
+  "kind": "substack",
+  "tier": 2,
+  "url": "https://www.understandingai.org/feed",
+  "site": "https://www.understandingai.org/",
+  "config": {}
+ },
+ {
+  "id": "3blue1brown",
+  "name": "3Blue1Brown",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFYO_jab_esuFRV4b17AJtAw",
+  "site": "https://www.youtube.com/channel/UCYO_jab_esuFRV4b17AJtAw",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "welchlabs",
+  "name": "Welch Labs",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFonVfxXodg78Tzh5nNu85Ew",
+  "site": "https://www.youtube.com/channel/UConVfxXodg78Tzh5nNu85Ew",
+  "config": {}
+ },
+ {
+  "id": "karpathy-yt",
+  "name": "Andrej Karpathy",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFXUPKJO5MZQN11PqgIvyuvQ",
+  "site": "https://www.youtube.com/channel/UCXUPKJO5MZQN11PqgIvyuvQ",
+  "config": {}
+ },
+ {
+  "id": "hamel-yt",
+  "name": "Hamel Husain",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF__dUuqF5w4OnbW221JxmKg",
+  "site": "https://www.youtube.com/channel/UC__dUuqF5w4OnbW221JxmKg",
+  "config": {}
+ },
+ {
+  "id": "juliaturc",
+  "name": "Julia Turc",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFMUy_WsUIYbM_hKR9drb9dA",
+  "site": "https://www.youtube.com/channel/UCMUy_WsUIYbM_hKR9drb9dA",
+  "config": {}
+ },
+ {
+  "id": "jiabinhuang",
+  "name": "Jia-Bin Huang",
+  "kind": "video",
+  "tier": 1,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFkQS_dP6GJTmYnMlox-YiKQ",
+  "site": "https://www.youtube.com/channel/UCkQS_dP6GJTmYnMlox-YiKQ",
+  "config": {}
+ },
+ {
+  "id": "mlst",
+  "name": "Machine Learning Street Talk",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFMLtBahI5DMrt0NPvDSoIRQ",
+  "site": "https://www.youtube.com/channel/UCMLtBahI5DMrt0NPvDSoIRQ",
+  "config": {}
+ },
+ {
+  "id": "dwarkesh",
+  "name": "Dwarkesh Patel",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFXl4i9dYBrFOabk0xGmbkRA",
+  "site": "https://www.youtube.com/channel/UCXl4i9dYBrFOabk0xGmbkRA",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "farai",
+  "name": "FAR.AI",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFCV6kbjBZje3LPxRp0NHfxg",
+  "site": "https://www.youtube.com/channel/UCCV6kbjBZje3LPxRp0NHfxg",
+  "config": {}
+ },
+ {
+  "id": "computerphile",
+  "name": "Computerphile",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF9-y-6csu5WGm29I7JiwpnA",
+  "site": "https://www.youtube.com/channel/UC9-y-6csu5WGm29I7JiwpnA",
+  "config": {
+   "needs_topic": true
+  }
+ },
+ {
+  "id": "umarjamil",
+  "name": "Umar Jamil",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFtAcpQcYerN8xxZJYTfWBMw",
+  "site": "https://www.youtube.com/channel/UCtAcpQcYerN8xxZJYTfWBMw",
+  "config": {}
+ },
+ {
+  "id": "mattpocock",
+  "name": "Matt Pocock",
+  "kind": "video",
+  "tier": 2,
+  "url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFswG6FSbgZjbWtdf_hMLaow",
+  "site": "https://www.youtube.com/channel/UCswG6FSbgZjbWtdf_hMLaow",
+  "config": {}
+ },
+ {
+  "id": "hn",
+  "name": "Hacker News",
+  "kind": "hn",
+  "tier": 3,
+  "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000&numericFilters=created_at_i%3E{since_unix}%2Cpoints%3E49",
+  "site": "https://news.ycombinator.com/",
+  "config": {
+   "filter": {
+    "narrow_regex": "\\b(ai agents?|coding agents?|agent (evals?|skills?|harness\\w*|logs?|memory|benchmarks?)|agentic|harness\\w*|evals?|benchmarks?|vending-bench|world models?|jepa|interpretability|language models?|transformers?|prompt injection|reward hacking|reinforcement learning|formal verification|verified|human[- ]in[- ]the[- ]loop|system card|llms?|agents?)\\b",
+    "narrow_min_points": 50,
+    "broad_regex": "\\b(claude|gpt\\S*|openai|anthropic|deepseek|qwen\\S*|gemini|mistral|\\bai\\b)\\b",
+    "broad_min_points": 300,
+    "exclude_url_regex": "twitter\\.com|//x\\.com|nitter|reuters|cnbc|npr\\.org|theguardian|techspot|economist|apnews",
+    "exclude_self_posts": true
+   }
+  }
+ },
+ {
+  "id": "hf",
+  "name": "Hugging Face papers",
+  "kind": "hf",
+  "tier": 2,
+  "url": "",
+  "site": "https://huggingface.co/papers",
+  "config": {}
+ },
+ {
+  "id": "hf-models",
+  "name": "Hugging Face models",
+  "kind": "model",
+  "tier": 2,
+  "url": "",
+  "site": "https://huggingface.co/models?sort=trending",
+  "config": {}
+ },
+ {
+  "id": "arxiv",
+  "name": "arXiv",
+  "kind": "arxiv",
+  "tier": 3,
+  "url": "",
+  "site": "https://arxiv.org",
+  "config": {}
+ }
+]

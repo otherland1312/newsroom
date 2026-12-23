@@ -1,0 +1,6 @@
+[Unit]
+Description=Copy the newsroom backups from the server to this machine
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rsync -a --include=*.dump --exclude=* -e "ssh -o BatchMode=yes -o ConnectTimeout=20" SERVER:ways/newsroom/backups/ %h/ways/newsroom-backups/
+ExecStart=/usr/bin/find %h/ways/newsroom-backups -name newsroom-*.dump -mtime +35 -delete

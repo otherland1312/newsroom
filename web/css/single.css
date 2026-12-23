@@ -1,0 +1,6 @@
+.view-single{--page:760px}
+.view-single #head .wrap{max-width:1240px}
+.view-single .single-head{padding-top:22px;margin:0}
+.view-single .steps{justify-content:space-between;align-items:center}.view-single .steps .b:disabled{opacity:.4;cursor:default}
+.view-single .single .det h2{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:10px 0}
+.view-single .single .txt{font-size:18px;line-height:1.6}

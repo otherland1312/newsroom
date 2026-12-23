@@ -1,0 +1,72 @@
+/* Building blocks for views. All outside text goes in as text, never as HTML. */
+import {S, act, copy, fullText, message, pictureOf, wantFigures} from './store.js';
+import * as w from './words.js';
+import {askPanel} from './ask.js';
+
+export function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'on') e.addEventListener('click', v);
+    else if (k === 'vars') for (const [a, b] of Object.entries(v)) e.style.setProperty('--' + a, b);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat(3).filter(c => c != null && c !== false));
+  return e;
+}
+export const cls = (...a) => a.filter(Boolean).join(' ') || null;
+const safe = u => /^https?:\/\//.test(u || '') ? u : null;
+export const ext = (label, url, c, on) => h('a', {href: safe(url), target: '_blank', rel: 'noopener noreferrer', class: c, on}, label);
+export const btn = (label, on, c, more) => h('button', {type: 'button', class: c, on, ...more}, label);
+const key = k => h('kbd', {}, k);
+
+/* The actions of an item. style: 'text' for quiet links, 'button' for buttons with their keys. */
+export function actions(i, ctx, style = 'text') {
+  const s = S(i.key), b = style === 'button', c = on => cls(b && 'b', on && 'on'), k = x => b && key(x);
+  const flip = (name, on, label, shortcut) => btn([label, k(shortcut)], () => ctx.act(name, i), c(on), {'aria-pressed': String(!!on)});
+  return h('div', {class: b ? 'btns' : 'acts'},
+    i.url ? ext(['Open', k('o')], i.url, b ? 'b main' : null, () => act.open(i)) : btn(['Read', k('o')], () => ctx.read(i), b ? 'b main' : null),
+    i.discussion && ext([w.discussion(i), k('h')], i.discussion.url, c()),
+    flip('star', s.star, s.star ? 'Starred' : 'Star', 's'),
+    i.full_url && flip('queue', s.queued, s.queued ? 'In NotebookLM' : 'NotebookLM', 'n'),
+    !b && btn(i.talked ? 'Ask again' : 'Summarise', () => ctx.ask(i)),
+    flip('done', s.done, 'Done', 'e'),
+    b && btn(['Hide', k('x')], () => ctx.act('hide', i), 'b'),
+    b && ctx.dive && btn('Deep dive', () => ctx.dive(i), 'b', {title: 'Open a room about this topic'}));
+}
+export function picture(i, c) {
+  if (!i.picture) return null;
+  const f = i.figures[0], p = h('img', {src: pictureOf(i), alt: f?.caption || '', loading: 'lazy', decoding: 'async', class: cls('fig', i.kind === 'video' && 'film', c), width: f?.width, height: f?.height});
+  p.addEventListener('error', () => p.remove());
+  return p;
+}
+/* All figures with captions. A click shows one in full size. */
+function gallery(i) {
+  wantFigures(i);
+  if (!i.figures.length) return i.figures_known || i.kind === 'video' ? null : h('p', {class: 'meta'}, 'Looking for figures…');
+  return h('div', {class: 'figs'}, i.figures.map(f => {
+    const p = h('img', {src: pictureOf(i, f.position), alt: '', loading: 'lazy', width: f.width, height: f.height}), e = h('figure', {}, h('button', {type: 'button', 'aria-label': 'Show in full size', on: () => zoom(i, f)}, p), f.caption && h('figcaption', {}, f.caption));
+    p.addEventListener('error', () => e.remove());
+    return e;
+  }));
+}
+function zoom(i, f) {
+  const d = h('dialog', {id: 'zoom', 'aria-label': 'Figure'}, h('div', {class: 'top'}, h('button', {type: 'button', class: 'link', on: () => d.close()}, 'Close')), h('img', {src: pictureOf(i, f.position), alt: ''}), f.caption && h('p', {}, f.caption));
+  d.addEventListener('close', () => { const t = d.querySelector('#toast'); if (t) document.body.append(t); d.remove() });
+  document.body.append(d); d.showModal();
+}
+const texts = new Map();
+export function detail(i, ctx) {
+  const text = h('p', {class: 'txt'}, texts.get(i.key) || i.body || 'The source sends only the title.');
+  return h('div', {class: 'det', 'data-id': i.key},
+    h('p', {class: 'meta'}, w.KIND[i.kind] + ' · ' + w.meta(i)), h('h2', {}, i.title), i.author && h('p', {class: 'by'}, i.author),
+    actions(i, ctx, 'button'), askPanel(i), gallery(i), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
+    h('h3', {}, w.textLabel(i)), text,
+    i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.textContent = texts.get(i.key); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
+    h('h3', {}, i.room ? 'Why it is in this room' : 'Why it was picked'),
+    i.room ? h('p', {}, [i.room.why, i.room.facts.length > 0 && i.room.facts.join(', ') + '.'].filter(Boolean).join(' ') || 'Chosen by its numbers.') : h('table', {class: 'pts'}, h('tbody', {}, i.reasons.map(r => h('tr', {}, h('td', {}, w.reason(r)), h('td', {class: r.points < 0 ? 'neg' : null}, (r.points > 0 ? '+' : r.points < 0 ? '−' : '') + Math.abs(r.points)))),
+      h('tr', {}, h('td', {}, 'Total, out of 10'), h('td', {}, String(i.score))))),
+    i.links.length > 0 && [h('h3', {}, i.sources.length > 1 ? `One item, seen in ${i.sources.length} places` : 'Links'),
+      h('div', {class: 'acts'}, i.links.map(l => ext(l.name, l.url)), i.url && btn('Copy link', async () => { if (await copy(i.url)) message('Link copied.') }))]);
+}
+export const itemBox = (tag, i, ctx, c, ...kids) => h(tag, {class: cls(c, ctx.current === i.key && 'cur', S(i.key).done && 'done', S(i.key).star && 'starred', S(i.key).queued && 'queued'), 'data-id': i.key}, ...kids);

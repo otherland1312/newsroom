@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily copy of the newsroom backups
+[Timer]
+OnCalendar=*-*-* 12:30
+Persistent=true
+[Install]
+WantedBy=timers.target

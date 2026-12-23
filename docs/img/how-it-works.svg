@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 440" width="980" height="440" role="img" aria-labelledby="title desc">
+<!-- figure-style:start v1 (managed: edit ~/.claude/skills/figure-style/style-block.svg, then run apply_style.py) -->
+<style>
+  /* Roles: blue = AI agents, amber = humans, green = automatic or passed, neutral = code and infrastructure, grey dashed = planned or optional */
+  .bg { fill: #ffffff; }
+  .grp { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #c9d1e3; stroke-width: 1.5; }
+  .gate { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .store { fill: #ffffff; stroke: #0d1b4a; stroke-width: 1.5; }
+  .agent { fill: #e6edff; stroke: #2f62e8; stroke-width: 1.5; }
+  .agent-in { fill: #ffffff; stroke: #2f62e8; stroke-width: 1.2; }
+  .human { fill: #fff1d9; stroke: #b86a00; stroke-width: 1.5; }
+  .ok { fill: #dcf7ea; stroke: #0b8f55; stroke-width: 1.5; }
+  .plan { fill: none; stroke: #8a93ab; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #0d1b4a; }
+  .t { font-size: 13px; }
+  .b { font-size: 14px; font-weight: 600; }
+  .h1 { font-size: 16px; font-weight: 700; }
+  .s { font-size: 11.5px; fill: #566180; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #566180; }
+  .c-agent { fill: #2f62e8; } .c-human { fill: #b86a00; } .c-ok { fill: #0b8f55; } .c-plan { fill: #8a93ab; }
+  .a { stroke: #0d1b4a; stroke-width: 1.5; fill: none; }
+  .a-agent { stroke: #2f62e8; stroke-width: 1.8; fill: none; }
+  .a-human { stroke: #b86a00; stroke-width: 1.8; fill: none; }
+  .a-ok { stroke: #0b8f55; stroke-width: 1.8; fill: none; }
+  .a-plan { stroke: #8a93ab; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+  .hd { fill: #0d1b4a; } .hd-agent { fill: #2f62e8; } .hd-human { fill: #b86a00; } .hd-ok { fill: #0b8f55; } .hd-plan { fill: #8a93ab; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .grp { fill: #151b2e; stroke: #30363d; }
+    .box, .gate, .store, .agent-in { fill: #0d1117; }
+    .box { stroke: #30363d; }
+    .gate, .store { stroke: #e6edf3; }
+    .agent { fill: #172554; stroke: #82a6ff; } .agent-in { stroke: #82a6ff; }
+    .human { fill: #3a2a0c; stroke: #ffbf55; }
+    .ok { fill: #0f3a2a; stroke: #3ee39a; }
+    .plan { stroke: #7480a3; }
+    text { fill: #e6edf3; }
+    .s, .m { fill: #9ba7c0; }
+    .c-agent { fill: #82a6ff; } .c-human { fill: #ffbf55; } .c-ok { fill: #3ee39a; } .c-plan { fill: #7480a3; }
+    .a { stroke: #e6edf3; } .a-agent { stroke: #82a6ff; } .a-human { stroke: #ffbf55; } .a-ok { stroke: #3ee39a; } .a-plan { stroke: #7480a3; }
+    .hd { fill: #e6edf3; } .hd-agent { fill: #82a6ff; } .hd-human { fill: #ffbf55; } .hd-ok { fill: #3ee39a; } .hd-plan { fill: #7480a3; }
+  }
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd"/></marker>
+  <marker id="ah-agent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-agent"/></marker>
+  <marker id="ah-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-human"/></marker>
+  <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-ok"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="hd-plan"/></marker>
+</defs>
+<!-- figure-style:end -->
+
+<title id="title">How the newsroom works</title>
+<desc id="desc">Sources are fetched into PostgreSQL. Fixed rules choose at most ten items a day. Six looks show the same data to the reader. Claude works only when the reader asks, reads the sources and answers with quotes. The reader sets the interests that the rules use.</desc>
+<rect class="bg" x="0" y="0" width="980" height="440" rx="12"/>
+<rect class="grp" x="20" y="30" width="190" height="220" rx="14"/>
+<text class="h1" x="36" y="58">Sources</text>
+<text class="t" x="36" y="88">Papers and models</text>
+<text class="t" x="36" y="112">Articles, Substacks</text>
+<text class="t" x="36" y="136">Videos</text>
+<text class="t" x="36" y="160">Hacker News</text>
+<text class="t" x="36" y="184">Newsletters by mail</text>
+<text class="t" x="36" y="208">Headlines, trends</text>
+<text class="s" x="36" y="234">each kind is one file</text>
+<line class="a" x1="210" y1="140" x2="268" y2="140" marker-end="url(#ah)"/>
+<text class="s" x="222" y="130">fetch</text>
+<path class="store" d="M270,100 V184 A65,12 0 0 0 400,184 V100"/>
+<ellipse class="store" cx="335" cy="100" rx="65" ry="12"/>
+<text class="b" x="335" y="142" text-anchor="middle">PostgreSQL</text>
+<text class="s" x="335" y="162" text-anchor="middle">items, marks, talks</text>
+<line class="a-ok" x1="400" y1="140" x2="458" y2="140" marker-end="url(#ah-ok)"/>
+<rect class="ok" x="460" y="90" width="170" height="100" rx="12"/>
+<text class="b" x="476" y="118">Rules choose</text>
+<text class="s" x="476" y="140">at most 10 a day</text>
+<text class="s" x="476" y="158">every point is visible</text>
+<text class="s" x="476" y="176">no model involved</text>
+<line class="a" x1="630" y1="140" x2="688" y2="140" marker-end="url(#ah)"/>
+<text class="s" x="648" y="130">API</text>
+<rect class="box" x="690" y="90" width="120" height="100" rx="12"/>
+<text class="b" x="706" y="118">Six looks</text>
+<text class="s" x="706" y="140">same data</text>
+<text class="s" x="706" y="158">each is one file</text>
+<line class="a" x1="810" y1="140" x2="858" y2="140" marker-end="url(#ah)"/>
+<rect class="human" x="860" y="90" width="100" height="100" rx="12"/>
+<text class="b" x="876" y="118">Reader</text>
+<text class="s" x="876" y="140">reads, asks,</text>
+<text class="s" x="876" y="158">decides</text>
+<path class="a-human" d="M910,90 V50 H545 V88" marker-end="url(#ah-human)"/>
+<text class="s" x="680" y="42">interests, in plain words</text>
+<rect class="agent" x="460" y="300" width="350" height="110" rx="12"/>
+<text class="b" x="476" y="328">Claude, only when asked</text>
+<text class="s" x="476" y="350">Summaries and answers, with quotes from the source</text>
+<text class="s" x="476" y="369">Chat about the day, one item or a room</text>
+<text class="s" x="476" y="388">Deep dive rooms: search, choose, explain why</text>
+<path class="a-human" d="M890,190 V340 H812" marker-end="url(#ah-human)"/>
+<text class="s" x="842" y="332">asks</text>
+<path class="a-agent" d="M810,380 H930 V192" marker-end="url(#ah-agent)"/>
+<text class="s" x="842" y="398">answers</text>
+<path class="a" d="M335,196 V330 H458" marker-end="url(#ah)"/>
+<text class="s" x="348" y="320">full texts</text>
+<rect class="box" x="20" y="330" width="250" height="80" rx="12"/>
+<text class="b" x="36" y="358">Libraries for a room</text>
+<text class="s" x="36" y="378">OpenAlex, arXiv, Hugging Face,</text>
+<text class="s" x="36" y="395">Hacker News, Wikipedia, the web</text>
+<line class="a" x1="270" y1="380" x2="458" y2="380" marker-end="url(#ah)"/>
+<text class="s" x="330" y="398">found sources</text>
+</svg>

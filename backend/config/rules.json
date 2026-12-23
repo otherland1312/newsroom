@@ -1,0 +1,117 @@
+{
+ "arxiv_query": "(cat:cs.AI OR cat:cs.CL OR cat:cs.SE OR cat:cs.LG OR cat:cs.MA OR cat:cs.HC) AND (abs:agent OR abs:agents OR abs:agentic OR abs:\"LLM-as-a-judge\" OR abs:\"world model\" OR abs:JEPA)",
+ "arxiv_max": 500,
+ "hf_days": 7,
+ "applied": "\\b(medic\\w*|clinic\\w*|health\\w*|patients?|radiolog\\w*|surg\\w*|disease|cancer|drug|pharma\\w*|financ\\w*|trading|stock|legal|law|court|driving|vehicles?|traffic|uav|drones?|speech|deepfake|audio|music|video generation|molecul\\w*|protein|chemi\\w*|material|agricultur\\w*|climate|weather|education\\w*|students?|e-commerce|recommend\\w*|telecom\\w*|6g|wireless|power grid|humanoid\\w*|motion synthesis|home energy|quantum|(analog )?ic layout)\\b",
+ "clickbait": "!!|\\?!|(?i:changes everything|is (finally )?dead\\b|you won.t believe|insane|mind[- ]?blow|shocking|game[- ]?changer|destroy(s|ed)\\b|nobody is talking|this is huge|just (killed|broke)|secret(s)? (they|nobody))|\\b[A-Z]{4,}(\\s+[A-Z]{4,}){2,}",
+ "model_exclude": "gguf|\\bgptq|\\bawq|\\bmlx\\b|[-_](4|8)bit|base_model:quantized|base_model:merge|uncensored|abliterat|heretic|nsfw|not-for-all-audiences|roleplay",
+ "model_tasks": [
+  "text-generation",
+  "image-text-to-text",
+  "any-to-any",
+  "video-text-to-text",
+  "audio-text-to-text"
+ ],
+ "slots": [
+  {
+   "kinds": [
+    "hf"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "arxiv"
+   ],
+   "n": 1
+  },
+  {
+   "kinds": [
+    "model"
+   ],
+   "n": 1
+  },
+  {
+   "kinds": [
+    "article"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "substack",
+    "newsletter"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "video"
+   ],
+   "n": 1
+  },
+  {
+   "kinds": [
+    "hn"
+   ],
+   "n": 1
+  }
+ ],
+ "catchup_slots": [
+  {
+   "kinds": [
+    "hf"
+   ],
+   "n": 3
+  },
+  {
+   "kinds": [
+    "arxiv"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "model"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "article"
+   ],
+   "n": 3
+  },
+  {
+   "kinds": [
+    "substack",
+    "newsletter"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "video"
+   ],
+   "n": 2
+  },
+  {
+   "kinds": [
+    "hn"
+   ],
+   "n": 1
+  }
+ ],
+ "max_age": {
+  "hf": 14,
+  "arxiv": 10,
+  "model": 45,
+  "article": 21,
+  "substack": 21,
+  "video": 30,
+  "hn": 7,
+  "newsletter": 14
+ },
+ "min_score": 4,
+ "inbox_words": "\\bai\\b|artificial intelligence|machine learning|\\bml\\b|\\bgpt|\\bllm|claude|substack"
+}

@@ -1,0 +1,23 @@
+{
+ "interests": [
+  ["agents", ["agent", "agentic*", "multi-agent*", "tool use", "tool calling", "computer use", "swe-*", "claude code", "codex", "harness*", "vibe cod*", "skills", "context engineering"], 1, false],
+  ["evals and checking", ["eval", "evaluat*", "benchmark*", "*-bench", "judge", "verif*", "*guardrail*", "oversight", "red team*", "reward hacking", "monitoring", "calibrat*", "reproducib*", "audit*"], 1, false],
+  ["human in the loop", ["human in the loop", "human ai", "human agent", "human oversight", "human feedback", "human attention", "human review", "approval*", "delegat*", "developer"], 1, false],
+  ["world models", ["world model*", "jepa", "latent dynamics", "model-based rl", "model-based reinforcement*", "embodied*", "simulator"], 1, false],
+  ["how LLMs work", ["transformer", "attention", "interpretab*", "mechanistic*", "circuit", "pretraining", "pre-training", "posttraining", "post-training", "mixture of experts", "moe", "language modeling", "language model train*", "language models train*", "language model scal*", "language models scal*", "language model intern*", "reasoning model", "diffusion*", "tokeniz*", "scaling law", "neural net*"], 1, false],
+  ["3D worlds and games", ["3d world*", "3d scene*", "3d generation", "3d asset*", "3d model*", "3d reconstruction", "text-to-3d", "image-to-3d", "world generation", "world building", "worldbuilding", "virtual world", "game world", "open world game*", "interactive world*", "gaussian splat*", "radiance field", "nerf", "procedural*", "voxel", "terrain", "shader", "webgpu", "three.js", "ray tracing", "path tracing", "neural rendering", "real-time rendering", "mesh generation", "game engine", "game dev*", "game design", "level design", "indie game", "blender", "godot", "unreal engine", "npc", "wave function collapse"], 2, true]
+ ],
+ "sources": [
+  ["blender-code", "Blender Developers", "article", 1, "https://code.blender.org/feed/", "https://code.blender.org", {}],
+  ["maxime-heckel", "Maxime Heckel (shaders and 3D)", "article", 1, "https://blog.maximeheckel.com/rss.xml", "https://blog.maximeheckel.com", {}],
+  ["red-blob-games", "Red Blob Games (maps and algorithms)", "article", 1, "https://www.redblobgames.com/blog/posts.xml", "https://www.redblobgames.com", {}],
+  ["graphics-weekly", "Graphics Programming Weekly", "article", 2, "https://www.jendrikillner.com/index.xml", "https://www.jendrikillner.com", {}],
+  ["godot", "Godot Engine", "article", 2, "https://godotengine.org/rss.xml", "https://godotengine.org", {}],
+  ["80-level", "80 Level", "article", 3, "https://80.lv/feed/", "https://80.lv", {"needs_topic": true}],
+  ["codrops", "Codrops", "article", 3, "https://tympanus.net/codrops/feed/", "https://tympanus.net/codrops/", {"needs_topic": true}],
+  ["ai-and-games", "AI and Games (Tommy Thompson)", "substack", 2, "https://www.aiandgames.com/feed", "https://www.aiandgames.com", {}],
+  ["sebastian-lague", "Sebastian Lague", "video", 1, "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFmtyQOKKmrMVaKuRXz02jbQ", "https://www.youtube.com/@SebastianLague", {}],
+  ["acerola", "Acerola", "video", 2, "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFQG40havu4kNpB4pxUDQhYQ", "https://www.youtube.com/@Acerola_t", {}],
+  ["inigo-quilez", "Inigo Quilez", "video", 2, "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFdmAhiG8HQDlz8uyekw4ENw", "https://www.youtube.com/@InigoQuilez", {}]
+ ]
+}

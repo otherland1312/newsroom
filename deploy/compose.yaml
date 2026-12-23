@@ -1,0 +1,54 @@
+# The newsroom on the server. Settings with private values are in private.env, which stays there. See private.env.example.
+name: newsroom
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment: {POSTGRES_USER: newsroom, POSTGRES_DB: newsroom, POSTGRES_PASSWORD: "${DB_PASSWORD:?}"}
+    volumes: [db:/var/lib/postgresql]
+    networks: [inside]
+    mem_limit: 512m
+    healthcheck: {test: [CMD, pg_isready, -U, newsroom, -h, 127.0.0.1], interval: 10s, start_period: 30s, start_interval: 1s}
+    logging: &log {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+  app:
+    image: newsroom:${TAG:?}
+    restart: unless-stopped
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      NEWSROOM_DATABASE: postgresql://newsroom:${DB_PASSWORD:?}@db/newsroom
+      NEWSROOM_HOSTS: ${HOSTS:?}
+      NEWSROOM_READER: ${READER:?}
+      NEWSROOM_NTFY: ${NTFY:-}
+      NEWSROOM_INBOX_HOST: ${INBOX_HOST:-}
+      NEWSROOM_INBOX_USER: ${INBOX_USER:-}
+      NEWSROOM_INBOX_FOLDER: ${INBOX_FOLDER:-INBOX}
+      NEWSROOM_AI_MODEL: ${AI_MODEL:-}
+      NEWSROOM_AI_LIMIT: ${AI_LIMIT:-}
+    ports: ["127.0.0.1:8770:8000"]      # only this machine. Tailscale Serve is the door.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [pictures:/pictures]
+    secrets: [inbox_password, claude_key]
+    networks: [inside, outside]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1200m      # Claude Code needs a few hundred MB while it answers
+    logging: *log
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    user: "1000:1000"
+    depends_on: {db: {condition: service_healthy}}
+    environment: {PGHOST: db, PGUSER: newsroom, PGDATABASE: newsroom, PGPASSWORD: "${DB_PASSWORD:?}"}
+    volumes: [./backups:/backups, ./backup.sh:/backup.sh:ro]
+    entrypoint: [bash, /backup.sh, loop]
+    init: true
+    networks: [inside]
+    mem_limit: 256m
+    logging: *log
+secrets:
+  inbox_password: {file: ./secrets/inbox_password}
+  claude_key: {file: ./secrets/claude_key}
+volumes: {db: {}, pictures: {}}
+networks: {inside: {internal: true}, outside: {}}

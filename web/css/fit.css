@@ -1,0 +1,119 @@
+/* A: Set to fit. Size = rank. Weight and style = kind. Width = the fit. Blue = what the reader did. */
+@font-face{font-family:"NR Serif";src:url(/fonts/fit/newsroom-serif.woff2) format("woff2");font-weight:200 800;font-stretch:50% 150%;font-display:block}
+@font-face{font-family:"NR Italic";src:url(/fonts/fit/newsroom-italic.woff2) format("woff2");font-weight:500;font-style:normal;font-stretch:50% 150%;font-display:block}
+@font-face{font-family:"NR Text";src:url(/fonts/fit/newsroom-text.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NR Sans";src:url(/fonts/fit/newsroom-sans.woff2) format("woff2");font-weight:200 900;font-stretch:62% 125%;font-display:block}
+
+/* the shell in the clothes of this view */
+.view-fit{--bg:light-dark(#f7f8f8,#131415);--ink:light-dark(#121314,#e9eaea);--soft:light-dark(#55595c,#a2a7aa);--rule:light-dark(#c6cacc,#3b3f42);--wash:light-dark(#eceeef,#1c1e20);
+  --acc:light-dark(#1f45d8,#93abff);--onacc:light-dark(#fff,#131415);
+  --serif:"NR Serif","NR Text",Georgia,serif;--text:"NR Text",Georgia,serif;--sans:"NR Sans",system-ui,sans-serif;
+  --margin:clamp(16px,3.4vw,64px);--gap:clamp(28px,3vw,48px);--page:1760px}
+.view-fit :is(.wrap,#page,#foot){padding-inline:var(--margin)}
+.view-fit .brand{font-weight:300}
+.view-fit nav button[aria-current=page]{border-color:var(--ink);font-weight:700}
+.view-fit .link,.view-fit a{color:var(--ink)}
+.view-fit .acts>*{color:var(--soft)}.view-fit .acts>*:hover{color:var(--ink)}.view-fit .acts .on{color:var(--acc);font-weight:700}
+.view-fit :is(.b,dialog,#toast,input,select,textarea){border-radius:0}
+.view-fit .b{border-color:var(--ink)}.view-fit .b:hover{background:var(--ink);color:var(--bg)}
+.view-fit .b.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}.view-fit .b.main:hover{background:var(--bg);color:var(--ink)}
+.view-fit .b.on{border-color:var(--acc);color:var(--acc)}.view-fit .b.on:hover{background:var(--acc);color:var(--onacc)}
+.view-fit .intro h1{font-weight:200;font-stretch:135%;font-size:clamp(34px,4.4vw,60px);line-height:1.08}
+.view-fit .h,.view-fit .end h2{font-weight:300}
+.view-fit .det h2,.view-fit dialog h2{font-weight:600}
+.view-fit .det .txt,.view-fit .remark p{font-family:var(--text)}
+.view-fit :is(.pin,#hint){background:var(--acc);color:var(--onacc)}.view-fit.choosing .picked{outline-color:var(--acc)!important}
+
+/* the house voice */
+.view-fit .f-house{font-family:var(--serif);font-weight:200;font-stretch:150%;text-rendering:geometricPrecision;margin:0 0 0 -.035em}
+.view-fit .f-mast{padding-top:14px;font-size:13vw;line-height:1}
+.view-fit .f-close{font-size:6vw;line-height:1}
+.view-fit .f-set{font-size:var(--size)!important;line-height:var(--lead)!important}
+.view-fit .f-ln{display:block;white-space:nowrap;font-stretch:var(--w);letter-spacing:var(--ls,0);pointer-events:none}
+.view-fit .f-probe{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden}
+.view-fit .f-probe :is(.f-house,.f-title){margin:0;padding:0;font-size:100px}
+.view-fit .f-probe span{display:inline-block;white-space:nowrap;font-stretch:var(--w)}
+.view-fit .f-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 32px;margin:10px 0 0;padding:9px 0;border-block:1px solid var(--ink);font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.view-fit .f-bar + .notice{margin:0;border-top:0}
+
+/* rows and tiles */
+.view-fit .f-row{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));column-gap:var(--gap)}
+.view-fit .f-row + .f-row{border-top:1px solid var(--rule)}
+.view-fit .f-tile{position:relative;display:flex;flex-direction:column;padding:14px 0 12px;scroll-margin:12px 0 80px}
+.view-fit .f-tile::before{content:"";position:absolute;top:16px;bottom:16px;left:calc(var(--gap)/-2);border-left:1px solid var(--rule)}
+.view-fit .f-tile.f-edge::before{display:none}
+.view-fit .f-tile.cur::after{content:"";position:absolute;top:-2px;left:0;right:0;height:5px;background:var(--acc)}
+.view-fit .f-one .f-tile + .f-tile{border-top:1px solid var(--rule)}
+.view-fit .f-tile p{margin:0}
+.view-fit .f-tile .kind{display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:8px;font-size:13px;line-height:18px;color:var(--ink)}
+.view-fit .f-tile .kind b{font-weight:700}.view-fit .f-tile .kind span{color:var(--acc);font-weight:700}
+.view-fit .f-title{margin:0;font-size:28px;line-height:1.08;text-rendering:geometricPrecision}
+.view-fit .f-title .t{display:block;width:100%;font:inherit;font-stretch:inherit;overflow-wrap:anywhere}
+.view-fit .f-title .t:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
+.view-fit .f-lead .f-title{font-size:clamp(40px,7vw,116px);line-height:1.02}
+.view-fit .f-article .f-title{font-family:var(--serif);font-weight:780}
+.view-fit .f-column .f-title{font-family:"NR Italic","NR Text",Georgia,serif;font-weight:500}
+.view-fit .f-paper .f-title{font-family:var(--serif);font-weight:290}
+.view-fit .f-video .f-title{font-family:var(--sans);font-weight:880}
+.view-fit .f-forum .f-title{font-family:var(--sans);font-weight:460}
+.view-fit .f-model .f-title{font-family:var(--sans);font-weight:240}
+
+.view-fit .f-pic{margin:14px 0 0}
+.view-fit .f-pic img{display:block;width:100%;height:auto;aspect-ratio:var(--ratio,1.78);cursor:pointer}
+@media(prefers-color-scheme:dark){.view-fit .f-pic:not(.f-film) img{padding:8px}}
+.view-fit .f-pic figcaption{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:18px}
+.view-fit .f-lead figcaption{-webkit-line-clamp:3}
+.view-fit .f-text{margin-top:10px!important;font:400 16px/24px var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines,4);overflow:hidden}
+.view-fit .f-big .f-text{font-size:18px;line-height:27px}
+.view-fit .f-foot{margin-top:auto;padding-top:12px;font-size:14px;line-height:20px}
+.view-fit .f-short .f-foot{margin-top:0}
+.view-fit .f-foot :is(.why,.meta){font-size:14px}.view-fit .f-by{font-weight:650}
+.view-fit .f-foot .acts{gap:0 11px;margin-top:4px;font-size:13px}
+.view-fit .f-tile.done :is(.t,.f-text,.why,.f-by){color:var(--soft)}
+.view-fit .f-tile.done .f-pic{opacity:.45}
+
+/* the first item: the headline takes the full width, everything else hangs below it */
+.view-fit .f-under{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:var(--gap);margin-top:18px}
+.view-fit .f-lead .f-pic{grid-column:span 5;grid-row:1/span 2;align-self:start;margin:4px 0 0}
+.view-fit .f-lead .f-text{grid-column:span 7;margin:0!important;display:block;columns:2;column-gap:var(--gap);font-size:19px;line-height:28px}
+.view-fit .f-lead .f-foot{grid-column:span 7;margin:0;padding:14px 0 0}
+.view-fit .f-lead.f-nopic :is(.f-text,.f-foot){grid-column:1/-1}
+
+/* the end of the list, and the sections */
+.view-fit .f-end{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:44px}
+.view-fit .f-end .end{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 0 0}.view-fit .f-end .end>*{margin:0}
+.view-fit .f-sec{margin-top:52px}
+.view-fit .f-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.view-fit .f-head h2{margin:0;font:200 clamp(26px,2.6vw,40px)/1.15 var(--serif);font-stretch:150%}
+
+@media(min-width:1600px){.view-fit .f-lead .f-text{font-size:22px;line-height:32px}}
+@media(max-width:1099px){
+  .view-fit .f-lead :is(.f-pic,.f-text,.f-foot){grid-column:span 6}
+  .view-fit .f-lead .f-text{columns:auto;display:-webkit-box}
+}
+@media(max-width:699px){
+  .view-fit #head .wrap{column-gap:10px}.view-fit .tools select{max-width:112px}
+  .view-fit .f-under{display:block;margin-top:12px}
+  .view-fit .f-lead .f-text{margin-top:12px!important;font-size:18px;line-height:27px}
+  .view-fit .f-lead .f-foot{padding-top:12px}
+  .view-fit .f-text{font-size:17px;line-height:26px}
+  .view-fit .f-tile{padding:14px 0 6px;scroll-margin-top:16px}
+  .view-fit .f-tile.cur::after{top:-3px}
+  .view-fit .f-head h2{font-stretch:100%}.view-fit .f-head{align-items:center}
+}
+@media(max-width:699px),(pointer:coarse){
+  .view-fit .f-foot .acts{justify-content:flex-start;gap:0 12px}
+  .view-fit .f-foot .acts>*{display:flex;align-items:center;min-height:44px;min-width:40px;font-size:14px}
+  .view-fit .f-head .link{min-height:44px}
+}
+@media print{
+  .view-fit{--bg:#fff;--ink:#000;--soft:#444;--rule:#999;--acc:#000}
+  .view-fit :is(#head,#bar,#foot,#toast,.acts,.f-end,.f-sec,.f-tile.cur::after){display:none!important}
+  .view-fit .f-row,.view-fit .f-tile,.view-fit .f-under,.view-fit .f-text{display:block!important;columns:auto!important}
+  .view-fit .f-tile{break-inside:avoid;border-top:.5pt solid #000}.view-fit .f-tile::before,.view-fit .f-tile::after{display:none}
+  /* the fit belongs to the screen, on paper the lines run on */
+  .view-fit .f-ln{display:inline;white-space:normal;font-stretch:88%;letter-spacing:0}
+  .view-fit .f-set{font-size:17pt!important;line-height:1.1!important}.view-fit .f-lead .f-set{font-size:28pt!important}.view-fit .f-mast.f-set{font-size:44pt!important}
+  .view-fit .f-pic{max-width:90mm}.view-fit .f-text{font-size:9.5pt!important;line-height:13pt!important}
+  .view-fit .f-tile .meta::after{content:" " attr(data-url);overflow-wrap:anywhere}
+}

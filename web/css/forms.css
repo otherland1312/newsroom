@@ -1,0 +1,195 @@
+/* ---------- every kind in its own form ---------- */
+@font-face{font-family:"STIX Two Text";src:url(/fonts/forms/STIXTwoText-roman-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url(/fonts/forms/STIXTwoText-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Archivo";src:url(/fonts/forms/Archivo-var.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+.view-forms{--page:1500px;--gap:36px;
+  --bg:light-dark(#fff,#14171b);--ink:light-dark(#15181d,#e9ebee);--soft:light-dark(#565c66,#a7aeb8);--rule:light-dark(#cdd2d8,#373d46);--wash:light-dark(#edf0f3,#20252b);
+  --acc:light-dark(#15181d,#ffd920);--onacc:light-dark(#fff,#15181d);--frame:light-dark(#8b929c,#69717d);
+  --cover:light-dark(#ffe262,#0d0f12);--cover-ink:light-dark(#15181d,#f2d34a);--cover-soft:light-dark(#4b4310,#c9b657);--cover-line:light-dark(#8a7a1c,#4d451b);
+  --mark:light-dark(#ffe45c,#5b4e08);--mark-ink:light-dark(#15181d,#fff3b0);
+  --plate:light-dark(#15181d,#000);--plate-ink:#f2f3f5;--plate-soft:#b2b8c1;--plate-line:#444b55;
+  --serif:"STIX Two Text","Times New Roman",serif;--sans:"Archivo","Helvetica Neue",Arial,sans-serif}
+.view-forms h1,.view-forms h2,.view-forms h3,.view-forms .f-tile p,.view-forms .f-cover p,.view-forms .f-cover ol,.view-forms .f-tile ol,.view-forms dl,.view-forms dd,.view-forms figure{margin:0;padding:0}
+.view-forms ol{list-style:none}
+
+/* The cover carries its own table of contents. The colour runs to both edges without making the page wider. */
+.view-forms .f-cover{background:var(--cover);color:var(--cover-ink);box-shadow:0 0 0 100vmax var(--cover);clip-path:inset(0 -100vmax);padding:18px 0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap);align-items:center}
+.view-forms .f-name h1{font:500 clamp(44px,4.5vw,66px)/.95 var(--serif);letter-spacing:-.034em;margin-left:-.03em;white-space:nowrap}
+.view-forms .f-name p{font:500 14px/20px var(--sans);display:flex;flex-direction:column;margin-top:12px}
+.view-forms .f-toc summary{display:none}
+.view-forms .f-toc ol{columns:2;column-gap:var(--gap)}
+.view-forms .f-toc li{break-inside:avoid;border-bottom:1px solid var(--cover-line)}
+.view-forms .f-toc li:nth-child(5n){border-color:transparent}
+.view-forms .f-toc button{display:grid;width:100%;grid-template-columns:72px minmax(0,1fr) 14px;gap:8px;padding:4px 0 3px;font:400 15px/20px var(--serif);align-items:baseline}
+.view-forms .f-toc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-forms .f-toc .f-k{font:400 13px/20px var(--sans);color:var(--cover-soft)}
+.view-forms .f-toc button:hover .f-n{text-decoration:underline}
+.view-forms .f-toc .f-read .f-n{color:var(--cover-soft);text-decoration:line-through}
+
+.view-forms .f-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:44px var(--gap);padding-top:32px}
+.view-forms .f-tile{grid-column:span var(--span,4);display:flex;flex-direction:column;position:relative;scroll-margin:84px 0 100px}
+.view-forms .f-section h2{font:500 38px/42px var(--serif);letter-spacing:-.025em;margin-top:56px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.view-forms .f-section h2 .link{font:400 14px/20px var(--sans);letter-spacing:0}
+.view-forms .f-section .f-grid{padding-top:16px}
+.view-forms .end{margin-top:48px;padding:18px 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+.view-forms .end h2{font:500 27px/32px var(--serif)}
+
+/* Shared parts */
+.view-forms .f-head{display:flex;justify-content:space-between;gap:12px;font:400 13.5px/20px var(--sans);color:var(--soft)}
+.view-forms .f-head b{color:var(--ink);font-weight:650}
+.view-forms .f-head time{white-space:nowrap}
+.view-forms .f-tile .t{display:block;width:100%;font:600 25px/29px var(--serif);letter-spacing:-.012em;color:var(--ink);overflow-wrap:anywhere;text-wrap:balance}
+.view-forms .f-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.view-forms .f-tile .t:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.view-forms .f-src{font:400 14px/20px var(--sans);color:var(--soft);overflow-wrap:anywhere}
+.view-forms .f-fill{flex:1 1 0;min-height:var(--min,96px);overflow:hidden}
+.view-forms .f-fill p{font:400 17px/24px var(--serif);hyphens:auto;overflow-wrap:anywhere}
+.view-forms .f-tile .why{font:400 14px/21px var(--sans);margin-top:12px}
+.view-forms mark{background:var(--mark);color:var(--mark-ink);padding:1px 3px;margin:0 -1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.view-forms .f-tile .acts{gap:0 14px;margin-top:7px;justify-content:flex-start}
+
+/* Figures are the window into an item: whole, in their own colours, on white. */
+.view-forms .f-tile figure{margin:12px 0 0}
+.view-forms .f-plate{background:#fff;border:1px solid var(--rule);aspect-ratio:var(--ratio,1.6)}
+.view-forms .f-plate img{display:block;width:100%;height:100%;object-fit:contain}
+.view-forms figcaption{font:400 13px/18px var(--sans);color:var(--soft);margin-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@media (prefers-color-scheme:dark){.view-forms .f-plate{filter:brightness(.88)}}
+
+/* Article: figure with caption, then the text */
+.view-forms .f-article{border-top:1px solid var(--ink);padding-top:9px}
+.view-forms .f-article h3{margin:13px 0 5px}
+.view-forms .f-article .f-src{margin-bottom:9px}
+
+/* Paper: first page of a preprint, with the archive stamp in the margin */
+.view-forms .f-paper{border:1px solid var(--frame);padding:13px 24px 7px 58px}
+.view-forms .f-stamp{position:absolute;left:11px;top:16px;bottom:16px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:right;font:400 20px/26px var(--serif);color:var(--soft);white-space:nowrap;overflow:hidden}
+.view-forms .f-paper h3{margin:20px 0 9px}
+.view-forms .f-paper .t{text-align:center;font-weight:500}
+.view-forms .f-paper .f-src{text-align:center;font:italic 400 16px/21px var(--serif);text-wrap:balance}
+.view-forms .f-paper .f-abs{text-align:center;font:600 15px/20px var(--serif);margin:14px 0 5px}
+.view-forms .f-paper .f-fill p{font-size:16px;line-height:22px}
+
+/* Substack and newsletter: signed. The writer comes before the title */
+.view-forms .f-essay{border-top:1px solid var(--ink);padding-top:9px}
+.view-forms .f-tile .f-sign{font:italic 400 31px/34px var(--serif);letter-spacing:-.015em;margin-top:13px;overflow-wrap:anywhere}
+.view-forms .f-essay .f-src{margin-top:2px}
+.view-forms .f-essay h3{margin:14px 0 8px}
+
+/* Video: dark plate, one frame, chapters with times */
+.view-forms .f-video{background:var(--plate);color:var(--plate-ink);padding:12px 20px 7px;--soft:var(--plate-soft);--ink:var(--plate-ink);--rule:var(--plate-line);--acc:#ffd920}
+.view-forms .f-video .f-plate{margin-inline:-20px;border:0;background:#000;filter:none}
+.view-forms .f-video .f-plate img{object-fit:cover}
+.view-forms .f-video h3{margin:14px 0 4px}
+.view-forms .f-video .f-src{margin-bottom:8px}
+.view-forms .f-chap{flex:1 1 0;min-height:var(--min);overflow:hidden;border-top:1px solid var(--rule);margin-top:12px}
+.view-forms .f-still{flex:none;height:var(--min)}
+.view-forms .f-chap li{display:grid;grid-template-columns:52px minmax(0,1fr);height:28px;font:400 14px/27px var(--sans);border-bottom:1px solid var(--rule)}
+.view-forms .f-chap span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-forms .f-chap span:first-child{color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* Model: the three rules of a printed table */
+.view-forms .f-model{border-top:3px solid var(--ink);padding-top:7px}
+.view-forms .f-model h3{margin:13px 0 3px}
+.view-forms .f-model .t{font:650 27px/29px var(--sans);font-stretch:78%;letter-spacing:-.005em;text-wrap:wrap}
+.view-forms .f-model dl{border-top:1px solid var(--ink);border-bottom:3px solid var(--ink);margin:12px 0 0;padding:4px 0}
+.view-forms .f-model dl div{display:flex;justify-content:space-between;gap:12px;font:400 14.5px/26px var(--sans)}
+.view-forms .f-model dt{color:var(--soft);white-space:nowrap}
+.view-forms .f-model dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:550;overflow-wrap:anywhere}
+.view-forms .f-rest{flex:1 1 auto;display:flex;flex-direction:column}
+.view-forms .f-model .f-fill{margin-top:12px}
+.view-forms .f-model .f-fill p{font-size:16px;line-height:22px}
+
+/* Discussion: the size of the conversation is a picture too */
+.view-forms .f-talk{background:var(--wash);padding:12px 20px 7px}
+.view-forms .f-talk h3{margin:14px 0 4px}
+.view-forms .f-talk .f-fill{margin-top:8px}
+.view-forms .f-tile .f-count{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin-top:16px;font:400 14px/20px var(--sans)}
+.view-forms .f-count strong{font:500 64px/54px var(--serif);letter-spacing:-.04em}
+.view-forms .f-field{flex:1 1 0;min-height:var(--fh,40px);margin-top:12px;display:flex;align-items:flex-end;overflow:hidden}
+.view-forms .f-field svg{display:block;fill:var(--soft)}
+
+/* A tile with room to spare sets its words larger. Without any text it ends where its content ends. */
+@media (min-width:701px){
+  .view-forms .f-roomy .t{font-size:32px;line-height:36px}
+  .view-forms .f-roomy .f-fill p{font-size:20px;line-height:29px}
+  .view-forms .f-more .t{font-size:40px;line-height:44px}
+  .view-forms .f-more .f-fill p{font-size:24px;line-height:34px}
+  .view-forms .f-bare{align-self:start}
+}
+
+/* Lead */
+.view-forms .f-open,.view-forms .f-words{display:flex;flex-direction:column;flex:1 1 auto}
+.view-forms .f-lead .t{font-size:clamp(32px,3.2vw,50px);line-height:1.05;letter-spacing:-.024em;font-weight:500}
+.view-forms .f-lead h3{margin:10px 0}
+.view-forms .f-lead .f-fill p{font-size:19px;line-height:27px}
+.view-forms .f-lead:not(.f-pic) .t{font-size:clamp(34px,4.6vw,72px);max-width:17em}
+.view-forms .f-lead:not(.f-pic) .f-fill{flex:none;columns:3 300px;column-gap:var(--gap);min-height:0}
+@media (min-width:1100px){
+  .view-forms .f-lead.f-pic .f-open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:var(--gap)}
+  .view-forms .f-lead.f-pic .f-plate{max-height:600px;width:100%}
+}
+
+/* States */
+.view-forms .starred .f-m{background:var(--mark);color:var(--mark-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:-3px 0 0 var(--mark),3px 0 0 var(--mark)}
+.view-forms .queued .f-head b::after{content:", in NotebookLM list";font-weight:400}
+.view-forms .done:not(.f-video){--ink:var(--soft);color:var(--soft)}
+.view-forms .done.f-video{color:var(--plate-soft)}
+.view-forms .f-tile.done .t{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.view-forms .done .f-plate img{opacity:.45}
+.view-forms .done mark{background:none;color:inherit}
+.view-forms .f-tile.cur{outline:2px solid light-dark(#7d848e,#c9b657);outline-offset:8px}
+
+/* Models and discussions stand side by side as columns of one table */
+@media (min-width:1100px){
+  .view-forms .f-five{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:0 28px}
+  .view-forms .f-five .f-tile{grid-column:span 1}
+  .view-forms .f-five .f-model{display:grid;grid-template-rows:subgrid;grid-row:span 7}
+  .view-forms .f-five .t{font-size:23px;line-height:26px}
+  .view-forms .f-five .f-talk{padding-inline:14px}
+  .view-forms .f-five .f-count span{flex-basis:100%}
+  .view-forms .f-five .acts{gap:0 11px}
+}
+@media (max-width:1099px){
+  .view-forms .f-tile{grid-column:span 6}
+  .view-forms .f-lead,.view-forms .f-wide{grid-column:1/-1}
+  .view-forms .f-cover{grid-template-columns:minmax(0,1fr);gap:12px}
+  .view-forms .f-name{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+  .view-forms .f-name p{margin:0}
+  .view-forms .f-lead.f-pic .f-fill{flex:none;height:var(--min)}
+}
+@media (max-width:700px){
+  .view-forms{--gap:20px}
+  .view-forms #head .wrap{column-gap:12px}
+  .view-forms .f-cover{padding:14px 0 0;gap:8px}
+  .view-forms .f-name h1{font-size:min(13vw,60px)}
+  .view-forms .f-toc{border-top:1px solid var(--cover-line)}
+  .view-forms .f-toc summary{display:list-item;font:500 15px/44px var(--sans);cursor:pointer;list-style-position:inside}
+  .view-forms .f-toc ol{columns:1}
+  .view-forms .f-toc li:nth-child(5n){border-color:var(--cover-line)}
+  .view-forms .f-toc li:last-child{border:0}
+  .view-forms .f-toc button{padding:12px 0}
+  .view-forms .f-grid{padding-top:20px;row-gap:34px}
+  .view-forms .f-tile{grid-column:1/-1;scroll-margin-top:118px}
+  .view-forms .f-tile.cur{outline-offset:6px}
+  .view-forms .f-fill,.view-forms .f-chap{flex:none;height:var(--min)}
+  .view-forms .f-lead .t{font-size:clamp(29px,8.4vw,44px)}
+  .view-forms .f-paper{padding-right:16px;padding-left:46px}.view-forms .f-stamp{left:7px}
+  .view-forms .f-talk,.view-forms .f-video{padding-inline:14px}.view-forms .f-video .f-plate{margin-inline:-14px}
+  .view-forms .f-tile .acts{gap:0 4px;margin-inline:-5px}.view-forms .f-tile .acts>*{min-width:44px;padding-inline:5px;justify-content:center}
+  .view-forms .f-section h2{font-size:32px;line-height:36px;margin-top:46px}
+}
+@media print{
+  .view-forms{color-scheme:light;--gap:7mm;--cover:#fff;--cover-line:#999;--plate:#fff;--plate-ink:#000;--plate-soft:#444;--mark:#fff}
+  .view-forms #head,.view-forms #bar,.view-forms #foot,.view-forms #toast,.view-forms .acts,.view-forms .end,.view-forms .notice,.view-forms .f-section,.view-forms .pin{display:none!important}
+  .view-forms #page{padding:0;max-width:none}
+  .view-forms .f-cover{padding:0 0 4mm;box-shadow:none}
+  .view-forms .f-grid{padding-top:0;row-gap:6mm}
+  .view-forms .f-tile{grid-column:span 4;break-inside:avoid;outline:0!important}.view-forms .f-lead{grid-column:1/-1}
+  .view-forms .f-tile .t{font-size:13pt!important;line-height:15pt!important}.view-forms .f-lead .t{font-size:22pt!important;line-height:24pt!important}
+  .view-forms .f-tile .f-sign{font-size:16pt;line-height:18pt}.view-forms .f-lead .f-plate{height:88mm;aspect-ratio:auto}
+  .view-forms .f-fill,.view-forms .f-field{flex:none!important;height:auto!important;min-height:0!important;columns:auto!important}
+  .view-forms .f-fill p{font-size:9pt!important;line-height:12pt!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+  .view-forms .f-field svg{width:100%;height:auto}
+  .view-forms .f-paper{padding:9px 9px 9px 36px}.view-forms .f-stamp{left:4px;font-size:11pt}.view-forms .f-talk,.view-forms .f-video{border:1px solid #777}
+  .view-forms mark{text-decoration:underline;padding:0}
+}

@@ -1,0 +1,254 @@
+/* Data and actions. All views share this file. It draws nothing. */
+const API = '/api/v1';
+const client = crypto.randomUUID();
+const EMPTY = {day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
+export const store = {...EMPTY, items: new Map(), order: [], state: {}, remarks: [], sources: null, room: null, rooms: null, roomItems: new Map(), keptItems: new Map(), loaded: false, offline: false, busy: false, caught: '', undo: [], batches: [], outdated: false};
+const listeners = new Set();
+export const onChange = f => listeners.add(f);
+export const changed = () => listeners.forEach(f => f());
+let say = () => {};
+export const onMessage = f => { say = f };
+export const message = (text, undo) => say(text, undo);
+
+async function call(method, path, body) {
+  const r = await fetch(API + path, {method, headers: body === undefined ? {} : {'Content-Type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
+  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).detail || 'Error ' + r.status); e.status = r.status; throw e }
+  return r.status === 204 ? null : r.json();
+}
+
+export const S = key => store.state[key] || {};
+export const item = key => store.roomItems.get(key) || store.items.get(key) || store.keptItems.get(key);
+const visible = i => i && !S(i.key).hidden;
+
+export async function load() {
+  try {
+    const d = await call('GET', '/newsroom');
+    if (d.api !== 1) store.outdated = true;
+    if (store.caught && !d.away_days) { d.away_days = store.away_days; d.catch_up = store.catch_up }
+    const {items, state, kept, ...rest} = d;
+    store.keptItems = new Map(kept.map(i => [i.key, i]));
+    Object.assign(store, rest, {items: new Map(items.map(i => [i.key, i])), order: items, loaded: true, offline: false});
+    if (!waiting.size) store.state = {...store.room?.state_of, ...state};
+    store.at = Date.now();
+  } catch { store.offline = true }
+  changed();
+}
+
+/* Changes are sent in order. What could not be sent stays here and is tried again. */
+const waiting = new Map();
+let sending = false;
+async function flush() {
+  if (sending || !waiting.size) return;
+  sending = true;
+  const batch = Object.fromEntries(waiting);
+  waiting.clear();
+  try { await call('PATCH', '/state', {client, changes: batch}); if (store.offline) { store.offline = false; changed() } }
+  catch (e) {
+    for (const [k, v] of Object.entries(batch)) waiting.set(k, {...v, ...waiting.get(k)});
+    if (e.status) { waiting.clear(); message('Not saved: ' + e.message); sending = false; return load() }
+    if (!store.offline) { store.offline = true; message('Not saved yet: the server does not answer. The page tries again.'); changed() }
+    setTimeout(flush, 5000);
+  }
+  sending = false;
+  if (waiting.size && !store.offline) flush();
+}
+addEventListener('beforeunload', e => { if (waiting.size) e.preventDefault() });
+
+function put(changes) {
+  for (const [k, f] of Object.entries(changes)) {
+    store.state[k] = {...S(k), ...f};
+    waiting.set(k, {...waiting.get(k), ...f});
+  }
+  flush();
+}
+export function change(keys, fields, text) {
+  store.undo.push(Object.fromEntries(keys.map(k => [k, Object.fromEntries(Object.keys(fields).map(f => [f, !!S(k)[f]]))])));
+  if (store.undo.length > 50) store.undo.shift();
+  put(Object.fromEntries(keys.map(k => [k, fields])));
+  if (text) message(text, true);
+  changed();
+}
+export function undo() {
+  if (!store.undo.length) return message('Nothing to undo.');
+  put(store.undo.pop());
+  message('Undone.');
+  changed();
+}
+
+/* ---------- lists ---------- */
+export const away = () => store.away_days > 0 && !store.caught;
+export const todayItems = () => (store.caught === 'gap' ? store.catch_up : store.today).map(item).filter(visible);
+const everywhere = () => { const l = new Map([...store.items, ...store.keptItems, ...store.roomItems]); return [...l.values()] };
+export const starred = () => everywhere().filter(i => S(i.key).star && visible(i));
+export const queue = () => everywhere().filter(i => S(i.key).queued && visible(i)).sort((a, b) => (a.kind === 'video') - (b.kind === 'video'));
+export const extras = (kinds, n) => { const used = new Set(todayItems().map(i => i.key));
+  return store.order.filter(i => kinds.includes(i.kind) && !i.blocked && !used.has(i.key) && !S(i.key).done && visible(i)).slice(0, n) };
+export const filter = {kind: new Set(), topic: new Set(), text: '', done: false, sort: 'best', found: null};
+export function everything() {
+  const f = filter, pos = f.found && new Map(f.found.map((k, n) => [k, n]));
+  const l = store.order.filter(i => visible(i) && (f.done || !S(i.key).done) && (!f.kind.size || f.kind.has(i.kind)) && (!f.topic.size || i.topics.some(t => f.topic.has(t))) && (!pos || pos.has(i.key)));
+  if (pos && f.sort === 'best') l.sort((a, b) => pos.get(a.key) - pos.get(b.key));
+  if (f.sort === 'new') l.sort((a, b) => b.published.localeCompare(a.published) || b.score - a.score);
+  return l;
+}
+let searching = 0;
+export function search(text) {
+  filter.text = text;
+  clearTimeout(searching);
+  if (!text.trim()) { filter.found = null; return changed() }
+  searching = setTimeout(async () => { try { const r = await call('GET', '/search?q=' + encodeURIComponent(text)); if (filter.text === text) { filter.found = r.keys; changed() } } catch { message('The search does not answer.') } }, 200);
+}
+
+/* ---------- actions, the same in every view ---------- */
+export const act = {
+  open: i => { if (!S(i.key).done) change([i.key], {done: true}) },
+  star: i => change([i.key], {star: !S(i.key).star}, S(i.key).star ? 'Star removed.' : null),
+  queue: i => change([i.key], {queued: !S(i.key).queued}),
+  done: i => change([i.key], {done: !S(i.key).done}),
+  hide: i => change([i.key], {hidden: true, queued: false}, 'Hidden. Similar items count a little less from tomorrow.'),
+  finish: () => change(todayItems().map(i => i.key), {done: true}, 'Finished for today.'),
+};
+export async function catchUp(how) { store.caught = how; changed(); try { await call('POST', '/visit', {}) } catch { store.offline = true; changed() } }
+export async function refresh() {
+  if (store.busy) return;
+  store.busy = true; changed();
+  try { const r = await call('POST', '/refresh', {}); message(r.done ? 'Updated. Today’s list stays as it is, new items are in Everything.' : 'An update is already running.') } catch { store.offline = true }
+  store.busy = false;
+  await load();
+}
+export async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true } catch {}
+  const a = document.createElement('textarea'); a.value = text; a.className = 'offscreen'; document.body.append(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy') } catch {} a.remove();
+  if (!ok) message('The browser blocked the clipboard.');
+  return ok;
+}
+export async function send(list, go) {
+  const l = list.filter(i => i.full_url);
+  if (!l.length) return message(list.length ? 'These items have no public address. NotebookLM cannot load them.' : 'The NotebookLM list is empty. Press n on an item to add it.');
+  const text = l.map(i => i.full_url).join('\n');
+  if (!await copy(text)) return;
+  store.batches.unshift({n: l.length, text, at: new Date().toTimeString().slice(0, 5)});
+  change(l.map(i => i.key), {queued: false, sent: true, done: true}, `${l.length} ${l.length > 1 ? 'links' : 'link'} copied. In NotebookLM: Add source, Website, paste.` + (l.length < list.length ? ' Mails without a public address were left out.' : ''));
+  if (go) window.open('https://notebooklm.google.com/', '_blank', 'noopener');
+}
+export const fullText = async i => (await call('GET', '/items/text?key=' + encodeURIComponent(i.key))).body;
+export const pictureOf = (i, n = 0) => `${API}/picture?key=${encodeURIComponent(i.key)}&n=${n}`;
+/* Figures of an item that nobody has looked at yet. Asked once, when the reader opens the item. */
+const asked = new Set();
+export async function wantFigures(i) {
+  if (i.figures_known || asked.has(i.key)) return;
+  asked.add(i.key);
+  try { await call('POST', '/figures?key=' + encodeURIComponent(i.key), {}) } catch {}   // the event "items" brings them
+}
+
+/* ---------- interests ---------- */
+store.redraw = () => changed();
+export async function loadInterests() { try { store.interests = await call('GET', '/interests'); changed() } catch { store.offline = true; changed() } }
+export const previewWords = words => call('POST', '/interests/preview', {words});
+export async function addInterest(i) { await call('POST', '/interests', i); await Promise.all([loadInterests(), load()]) }
+export async function changeInterest(id, i) { await call('PATCH', '/interests/' + id, i); await Promise.all([loadInterests(), load()]) }
+export async function deleteInterest(id) { await call('DELETE', '/interests/' + id); await Promise.all([loadInterests(), load()]) }
+export async function rebuildToday() { await call('POST', '/today/rebuild', {}); await load() }
+
+/* ---------- deep dive rooms ---------- */
+export async function loadRooms() { try { store.rooms = await call('GET', '/rooms'); changed() } catch { store.offline = true; changed() } }
+let wantedRoom = null;
+export async function openRoom(id) {
+  if (wantedRoom !== id) { store.room = null; store.roomItems = new Map() }
+  wantedRoom = id;
+  if (id === null) return;
+  try {
+    const r = await call('GET', '/rooms/' + id);
+    if (wantedRoom !== id) return;
+    store.room = r; store.roomItems = new Map(r.items.map(i => [i.key, i]));
+    if (!waiting.size) store.state = {...store.state, ...r.state_of};
+  } catch (e) { if (e.status === 404) { wantedRoom = null; store.room = null; message('This room does not exist any more.') } else store.offline = true }
+  changed();
+}
+export const newRoom = (name, goal) => call('POST', '/rooms', {name, goal});
+export async function moreForRoom(id, text) { await call('POST', `/rooms/${id}/more`, {text}); await openRoom(id) }
+export async function closeRoom(id) { await call('DELETE', '/rooms/' + id); wantedRoom = null; store.room = null; store.roomItems = new Map(); await loadRooms() }
+
+/* ---------- hot topics ---------- */
+export async function loadTopics() { try { store.hot = await call('GET', '/topics'); changed() } catch { store.offline = true; changed() } }
+
+/* ---------- summaries and questions ---------- */
+export const talks = new Map();
+const talkListeners = new Set();
+export const onTalk = f => talkListeners.add(f);
+const talked = key => talkListeners.forEach(f => f(key));
+export const byMark = m => [...store.roomItems.values()].find(i => i.mark === m) || store.order.find(i => i.mark === m);
+export async function loadTalk(key) {
+  const now = talks.get(key);
+  if (now?.live) return;
+  try { talks.set(key, await call('GET', '/ask?key=' + encodeURIComponent(key))) } catch (e) { talks.set(key, {messages: [], read: [], error: 'The conversation could not be loaded.'}) }
+  talked(key);
+}
+/* Sends a question, or asks for a summary when text is empty. The answer grows while it arrives. */
+export async function askItem(key, text) {
+  const t = talks.get(key);
+  if (!t || t.live) return;
+  t.error = '';
+  t.live = {question: text || (key.startsWith('news:') ? 'What should I read first today?' : key.startsWith('topics:') ? 'What is the general drift today?' : key.startsWith('room:') ? 'Give me an overview of this topic.' : 'Summarise this for me.'), state: 'Sending', parts: []};
+  talked(key);
+  let ok = false;
+  try {
+    const r = await fetch(API + '/ask?key=' + encodeURIComponent(key), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Error ' + r.status);
+    const read = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let buf = '';;) {
+      const {value, done} = await read.read();
+      if (done) break;
+      buf += value;
+      const all = buf.split('\n\n'); buf = all.pop();
+      for (const x of all) {
+        const e = JSON.parse(x.slice(6)), p = t.live.parts;
+        if (e.event === 'state') t.live.state = e.text;
+        if (e.event === 'read') t.read = e.read;
+        if (e.event === 'part') p.push({text: '', quotes: []});
+        if (e.event === 'text') { t.live.state = ''; p.at(-1).text += e.text }
+        if (e.event === 'quote') p.at(-1).quotes.push(e.quote);
+        if (e.event === 'error') throw new Error(e.text);
+        if (e.event === 'done') ok = true;
+      }
+      talked(key);
+    }
+    if (!ok) throw new Error('The connection was lost. The answer is still being written and appears here when it is ready.');
+  } catch (e) { t.error = e instanceof TypeError ? 'The server does not answer.' : e.message; t.unsent = ok ? '' : text }
+  const {error, unsent} = t;
+  t.live = null;
+  await loadTalk(key);
+  Object.assign(talks.get(key), {error: error || talks.get(key).error, unsent});
+  talked(key);
+}
+export async function forgetTalk(key) { await call('DELETE', '/ask?key=' + encodeURIComponent(key)); await loadTalk(key) }
+
+/* ---------- remarks and sources ---------- */
+export async function loadRemarks() { try { store.remarks = await call('GET', '/remarks'); changed() } catch {} }
+export async function saveRemark(r, id) { const x = await call(id ? 'PATCH' : 'POST', '/remarks' + (id ? '/' + id : ''), r); await loadRemarks(); return x }
+export async function deleteRemark(id) { await call('DELETE', '/remarks/' + id); await loadRemarks() }
+export const remarksText = async () => (await fetch(API + '/remarks/open.md')).text();
+export async function loadSources() { try { store.sources = await call('GET', '/sources'); changed() } catch { store.offline = true; changed() } }
+export async function addSource(s) { const r = await call('POST', '/sources', s); await Promise.all([loadSources(), load()]); return r }
+export async function changeSource(id, s) { await call('PATCH', '/sources/' + encodeURIComponent(id), s); await Promise.all([loadSources(), load()]) }
+export async function chooseSender(address, decision) { await call('PUT', '/inbox/' + encodeURIComponent(address), {decision}); await loadSources(); setTimeout(() => { load(); loadSources() }, 4000) }
+
+/* ---------- other devices ---------- */
+export function live() {
+  const e = new EventSource(API + '/events');
+  let lost = false;
+  e.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.client === client) return;
+    if (d.table === 'item_state' && !waiting.has(d.key)) { store.state[d.key] = d.state; changed() }
+    if (d.table === 'room') { if (store.rooms) loadRooms(); if (wantedRoom === d.id) openRoom(d.id) }
+    if (d.table === 'items') { load(); if (store.interests) loadInterests() }
+    if (d.table === 'topics' && store.hot) loadTopics();
+    if (d.table === 'remark') loadRemarks();
+    if (d.table === 'message' && talks.has(d.key)) loadTalk(d.key);
+  };
+  e.onerror = () => { lost = true };
+  e.onopen = () => { if (lost || store.offline) { lost = false; load(); if (wantedRoom !== null) openRoom(wantedRoom); flush() } };
+  addEventListener('focus', () => { if (Date.now() - (store.at || 0) > 3e5) load() });
+}

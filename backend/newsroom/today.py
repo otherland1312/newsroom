@@ -1,0 +1,84 @@
+"""Read the stored items, fix the list of the day, and put the answer for the views together."""
+import datetime as dt
+import hashlib
+
+from . import choose, interests
+from .db import pool
+
+FLAGS = ("star", "done", "hidden", "queued", "sent")
+SHORT = 750      # characters of text in lists, the full text has its own address
+
+
+def read(c):
+    sources = {s["id"]: s for s in c.execute("select * from source where enabled")}
+    items = {}
+    for r in c.execute("""select i.first_seen, p.item_key, p.source_id, p.title, p.url, p.published, p.author, left(p.body, 6000) as body, p.image_url, p.data
+            from place p join item i on i.key = p.item_key join source s on s.id = p.source_id where s.enabled"""):
+        items.setdefault(r["item_key"], {"first_seen": r["first_seen"], "places": {}})["places"][r["source_id"]] = r
+    state = {r["item_key"]: {f: r[f] for f in FLAGS} for r in c.execute("select * from item_state")}
+    return sources, items, state
+
+
+def edition(day=None):
+    """The list of the day. The first call of a day fixes it."""
+    day = day or dt.date.today()
+    with pool.connection() as c:
+        rules = interests.rules(c)
+        c.execute("select pg_advisory_xact_lock(7703)")
+        sources, items, state = read(c)
+        built = choose.build(items, state, rules, sources, day)
+
+        def stored():
+            return [r["item_key"] for r in c.execute("select item_key from edition where day = %s order by position", [day])]
+        keys = stored()
+        if not keys and built:
+            often = {r["item_key"] for r in c.execute("select item_key from edition where day < %s group by item_key having count(*) >= 2", [day])}
+            skip = often | {k for k, v in state.items() if v["done"] or v["hidden"]}
+            for n, k in enumerate(choose.pick(built, rules["slots"], skip, rules["max_age"], rules["min_score"], rules["strong"])):
+                c.execute("insert into edition (day, position, item_key) values (%s,%s,%s)", [day, n, k])
+            keys = stored()
+    return day, keys, built, sources, state, rules
+
+
+def answer(day=None):
+    from . import rooms
+    day, today, built, sources, state, rules = edition(day)
+    with pool.connection() as c:
+        figures = {}
+        for f in c.execute("select item_key, position, caption, width, height from figure order by item_key, position"):
+            figures.setdefault(f.pop("item_key"), []).append(f)
+        looked = {r["key"] for r in c.execute("select key from item where figures_at is not null")}
+        last = c.execute("select day from visit").fetchone()
+        away, caught = 0, []
+        if last and (day - last["day"]).days > 3:
+            away = (day - last["day"]).days
+            caught = choose.catch_up(built, last["day"].isoformat(), away, {k for k, v in state.items() if v["done"] or v["hidden"]}, rules)
+        elif built:
+            visited(c, day)
+        updated = c.execute("select max(last_ok) as t from source").fetchone()["t"]
+        fetching = c.execute("select exists (select 1 from pg_locks where locktype = 'advisory' and objid = 7702 and granted) as f").fetchone()["f"]
+        talked = {r["item_key"] for r in c.execute("select distinct item_key from message")}
+    keep = talked | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"]}
+    out = []
+    for i in built:
+        if i["key"] in keep or i["age"] <= 30 or i["kind"] == "model":
+            i = {k: v for k, v in i.items() if not k.startswith("_") and k != "age"}
+            i["talked"] = i["key"] in talked
+            i["mark"] = hashlib.sha1(i["key"].encode()).hexdigest()[:5]
+            i["figures"] = figures.get(i["key"], [])
+            i["picture"] = bool(i["figures"]) or (i["picture"] and i["key"] not in looked)
+            i["figures_known"] = i["key"] in looked
+            i["more_text"] = len(i["body"]) > SHORT and i["kind"] not in ("hf", "arxiv")
+            if i["more_text"]:
+                i["body"] = i["body"][:SHORT].rsplit(" ", 1)[0] + " …"
+            out.append(i)
+    have = {i["key"] for i in out}
+    with pool.connection() as c:      # what the reader keeps from a deep dive room
+        kept = rooms.items(c, [k for k, v in state.items() if (v["star"] or v["queued"]) and k not in have])
+    return {"kept": kept, "day": day.isoformat(), "today": today, "away_days": away, "catch_up": caught, "items": out,
+            "state": {k: v for k, v in state.items() if any(v.values())}, "topics": list(rules["topics"]),
+            "updated": updated.isoformat() if updated else None, "fetching": fetching}
+
+
+def visited(c, day):
+    c.execute("insert into visit (day) values (%s) on conflict (only_row) do update set day = excluded.day where visit.day <> excluded.day", [day])

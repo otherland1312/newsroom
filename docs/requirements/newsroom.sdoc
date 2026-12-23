@@ -1,0 +1,2349 @@
+[DOCUMENT]
+MID: 6f0f7a3c5b0e4a0f9d2c8e1b7a640001
+TITLE: Newsroom requirements
+VERSION: 0.8
+OPTIONS:
+  VIEW_STYLE: Table
+  NODE_IN_TOC: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: NEED
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Draft, Approved, Implemented, Rejected)
+    REQUIRED: True
+  - TITLE: PRIORITY
+    TYPE: SingleChoice(Must, Should, Could)
+    REQUIRED: True
+  - TITLE: RELEASE
+    TYPE: SingleChoice(R0, R1, R2, R3, Later)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: VERIFICATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+- TAG: NON_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+- TAG: DECISION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Open, Decided)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RECOMMENDATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+- TAG: RISK
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: MITIGATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+
+[[SECTION]]
+TITLE: How to read this document
+
+[TEXT]
+STATEMENT: >>>
+The newsroom is a private page for one reader. It collects new papers, models, articles, Substacks, videos and Hacker News stories, and chooses a short list for each day.
+
+NEED is what the reader asked for. REQUIREMENT is what the software shall do, with the need it serves and how it is checked. Release R0 is already built. R1 to R3 are proposals until the reader approves them. Release 1 was approved on 2026-12-23.
+<<<
+
+[TEXT]
+STATEMENT: >>>
+Releases: R1 separates the background from the presentation, puts the newsroom on the server and adds remarks. R2 adds the service accounts and sending to NotebookLM. R3 is the Android app. Each release is usable on its own.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Needs
+
+[NEED]
+UID: N-1
+TITLE: Get up to speed
+STATEMENT: >>>
+New papers, models, articles, Substacks, videos and Hacker News stories, all on one page.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-2
+TITLE: Quality, not clickbait
+STATEMENT: >>>
+Good content, chosen for the reader, with no clickbait news.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-3
+TITLE: Load into NotebookLM
+STATEMENT: >>>
+Papers and other items can be loaded into NotebookLM (now named Gemini Notebook).
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-4
+TITLE: Two looks
+STATEMENT: >>>
+A plain list, and an alternative newspaper look with tiles.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-5
+TITLE: Hacker News discussion
+STATEMENT: >>>
+The discussion of an item can be opened directly.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-6
+TITLE: Remarks on the page
+STATEMENT: >>>
+The reader can make remarks about improvements on the page itself, and the place that was clicked is saved.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-7
+TITLE: Always accessible
+STATEMENT: >>>
+The newsroom runs on the server and can always be reached.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-8
+TITLE: Android app
+STATEMENT: >>>
+There is an Android app for the newsroom.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-9
+TITLE: Logins to the services
+STATEMENT: >>>
+The newsroom handles the logins to the services it uses.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-10
+TITLE: Own Substacks
+STATEMENT: >>>
+The newsroom uses the Substacks that the reader follows.
+<<<
+SOURCE: User question, 2026-12-23. Confirm
+
+[NEED]
+UID: N-12
+TITLE: Presentation separate from the background
+STATEMENT: >>>
+The presentation layer is uncoupled from the background layer. The newspaper or the feed is just one way to show the content.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-13
+TITLE: Newsletters from the inbox
+STATEMENT: >>>
+The reader's inbox is a source. Interesting newsletters are filtered out of it.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-14
+TITLE: A window into every item
+STATEMENT: >>>
+The reader sees pictures and diagrams from the articles, papers and other items, and so understands faster what an item is about.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-15
+TITLE: Understand an item in a conversation
+STATEMENT: >>>
+The reader gets a summary of an item and can ask questions about it.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-16
+TITLE: See the general drift
+STATEMENT: >>>
+The reader sees in two minutes what the world, the economy, the AI field and social media talk about.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-17
+TITLE: Own interests
+STATEMENT: >>>
+The newsroom follows what I am interested in, also things like 3D worlds and games, and I can change that myself on the page.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-18
+TITLE: Dive into a topic
+STATEMENT: >>>
+When I want to know more about a topic, I get the best articles and papers about it, not only those of today, and can talk about them with Claude.
+<<<
+SOURCE: User, 2026-12-23
+
+[NEED]
+UID: N-11
+TITLE: Good software
+STATEMENT: >>>
+Requirements are written first, and the result is good software.
+<<<
+SOURCE: User, 2026-12-23
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Functions that exist today (R0)
+
+[REQUIREMENT]
+UID: R-CORE-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Sources on one page
+STATEMENT: >>>
+The newsroom shall show items from arXiv, Hugging Face papers and models, selected blogs, Substacks, YouTube channels and Hacker News on one page.
+<<<
+VERIFICATION: >>>
+Fetch report: every configured source is listed with its last good answer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-CORE-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Short list for the day
+STATEMENT: >>>
+The newsroom shall choose at most 10 items for each day and shall not change that list during the day.
+<<<
+VERIFICATION: >>>
+Automated test: a second fetch leaves the list unchanged.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-CORE-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Reason for each pick
+STATEMENT: >>>
+Each item shall show why it was picked and the points that led to it.
+<<<
+VERIFICATION: >>>
+Automated test: the shown points add up to the score.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-CORE-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: No clickbait in Today
+STATEMENT: >>>
+Items with a clickbait title or from an applied field outside the topics shall not enter the list for the day.
+<<<
+VERIFICATION: >>>
+Automated test with examples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-CORE-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Failure of one source
+STATEMENT: >>>
+When a source does not answer, the newsroom shall keep its stored items and name the source on the page.
+<<<
+VERIFICATION: >>>
+Automated test: all sources fail, items stay.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-CORE-6
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Star, done, hide, undo
+STATEMENT: >>>
+The reader shall be able to star, finish and hide an item, and to undo the last action.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-CORE-7
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R0
+TITLE: List and newspaper look
+STATEMENT: >>>
+The reader shall be able to switch between the list and the newspaper look. The choice shall be remembered on each device.
+<<<
+VERIFICATION: >>>
+Browser test: reload keeps the look.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-CORE-8
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Open the discussion
+STATEMENT: >>>
+An item with a known Hacker News story shall have a link to its discussion, with the number of comments.
+<<<
+VERIFICATION: >>>
+Browser test: link target and count.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-5
+
+[REQUIREMENT]
+UID: R-CORE-9
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R0
+TITLE: Copy links for NotebookLM
+STATEMENT: >>>
+The reader shall be able to collect items and copy all their links in one step.
+<<<
+VERIFICATION: >>>
+Browser test. Pasting into NotebookLM: manual check, not done yet.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Figures: a window into every item (R1)
+
+[REQUIREMENT]
+UID: R-FIG-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Figures from the source
+STATEMENT: >>>
+The background shall find the figures of an item at its source, with their captions: papers (web page of arXiv, or else the PDF), articles, Substacks, model cards and the pages behind Hacker News links.
+<<<
+RATIONALE: >>>
+Reader, 23 December 2026: pictures and diagrams are really important to get a window into an item, also for papers.
+<<<
+VERIFICATION: >>>
+Automated tests with stored pages. Report of the share of items with a figure, per kind.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-14
+
+[REQUIREMENT]
+UID: R-FIG-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Only pictures that show something
+STATEMENT: >>>
+Logos, badges, icons, portraits of authors and very small pictures shall not count as figures. When an item has no figure, the page shall not show a replacement picture.
+<<<
+RATIONALE: >>>
+A wrong picture is worse than none.
+<<<
+VERIFICATION: >>>
+Automated tests, and a look at all figures of one day.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-14
+
+[REQUIREMENT]
+UID: R-FIG-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Whole figure, readable
+STATEMENT: >>>
+A diagram shall be shown whole, not cropped. The opened item shall show all found figures with captions, and a figure shall open in full size.
+<<<
+RATIONALE: >>>
+A cropped diagram cannot be read.
+<<<
+VERIFICATION: >>>
+Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-14
+
+[REQUIREMENT]
+UID: R-FIG-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Polite to the sources
+STATEMENT: >>>
+The finder shall look only at items that the reader is likely to see, shall load each page once, and shall wait between requests to arXiv.
+<<<
+RATIONALE: >>>
+arXiv blocks programs that load too fast.
+<<<
+VERIFICATION: >>>
+Automated test of the order and of the waiting time.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-14
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Summaries and questions (R1)
+
+[REQUIREMENT]
+UID: R-ASK-1
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Summary on request
+STATEMENT: >>>
+For every item, the reader shall get a short summary with one click: what it is, the main points, the evidence, and the limits.
+<<<
+RATIONALE: >>>
+Reader, 23 December 2026: a mechanism that summarizes the article or whatever it is with me.
+<<<
+VERIFICATION: >>>
+Automated test with a simulated model. Reading of ten real summaries.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Questions
+STATEMENT: >>>
+The reader shall be able to ask questions about the item, and follow-up questions that refer to earlier answers.
+<<<
+RATIONALE: >>>
+Reader, 23 December 2026.
+<<<
+VERIFICATION: >>>
+Automated test: the second question carries the first answer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Based on the source
+STATEMENT: >>>
+The answers shall be based on the full item: for papers the PDF with its figures, for articles the full public text, for items with a discussion also the comments. The page shall say what the model has read, and when only a part was available.
+<<<
+RATIONALE: >>>
+A summary of a teaser looks complete but is not.
+<<<
+VERIFICATION: >>>
+Automated tests per kind.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Evidence
+STATEMENT: >>>
+Statements taken from the source shall show the quote and, for papers, the page.
+<<<
+RATIONALE: >>>
+The reader must be able to check an answer.
+<<<
+VERIFICATION: >>>
+Automated test and browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Kept
+STATEMENT: >>>
+The conversation shall be stored with the item, continue on every device, stay as long as the reader wants, and be deletable.
+<<<
+VERIFICATION: >>>
+Automated test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-6
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Cost under control
+STATEMENT: >>>
+With an API key, the page shall show the cost of each answer and of the month, and a monthly limit shall stop new questions. With a token of the reader's Claude plan, the page shall show how much of the plan is used. Nothing shall be sent to a model without an action of the reader.
+<<<
+VERIFICATION: >>>
+Automated test with a small limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Key stays on the server
+STATEMENT: >>>
+The key or token for the model shall be entered by the reader on the server. It shall not appear in the page, database, log, backup or repository.
+<<<
+VERIFICATION: >>>
+Search for a test key in all outputs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[REQUIREMENT]
+UID: R-ASK-8
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Chat window
+STATEMENT: >>>
+The reader shall be able to talk about the whole newsroom, or about one item, in a window that opens from a bubble on every page. The window can be made larger, and fills the screen of a phone. An answer about the newsroom has buttons that open the items it names. A click on the background or Esc closes the window and keeps the conversation and the typed text.
+<<<
+VERIFICATION: >>>
+Automated test, in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Hot topics (R1)
+
+[REQUIREMENT]
+UID: R-TOP-1
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Stories that many media carry
+STATEMENT: >>>
+The page Hot topics shall show the stories that most outlets write about at the same time, in the groups World, Economy, and AI and tech. Each story shall show the number of outlets and countries, and the headlines with links.
+<<<
+RATIONALE: >>>
+Reader, 23 December 2026: see what the hot topics are in several mediums, x, normal magazines internationally, economy, ai, just to get the general drift.
+<<<
+VERIFICATION: >>>
+Automated test with prepared headlines. Reading of the list on three days.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-16
+
+[REQUIREMENT]
+UID: R-TOP-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Social media and searches
+STATEMENT: >>>
+The page shall show what is popular on X, Bluesky, Mastodon, Hacker News and in Google searches. Each list shall name its source and its time.
+<<<
+VERIFICATION: >>>
+Automated test per source with stored answers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-16
+
+[REQUIREMENT]
+UID: R-TOP-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Drift
+STATEMENT: >>>
+The page shall show for each story on how many days it was in the news, and which names appear in the headlines of more or fewer outlets than in the days before.
+<<<
+VERIFICATION: >>>
+Automated test with headlines of several days.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-16
+
+[REQUIREMENT]
+UID: R-TOP-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Overview in words
+STATEMENT: >>>
+The reader shall get a short written overview of the day with one click, and be able to ask questions about it. The rules of R-ASK apply.
+<<<
+VERIFICATION: >>>
+Automated test with a simulated model.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-16
+
+[REQUIREMENT]
+UID: R-TOP-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Separate from the picks
+STATEMENT: >>>
+Headlines of this page shall not enter the list of the day, and a source that fails shall not stop the others. Sites that forbid automatic reading shall not be read.
+<<<
+VERIFICATION: >>>
+Automated test. Check of the rules of each site.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-16
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Interests (R1)
+
+[REQUIREMENT]
+UID: R-INT-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Managed on the page
+STATEMENT: >>>
+The reader shall be able to add, change, switch off and delete interests on a page of the newsroom. An interest has a name and plain words. While the reader types, the page shows how many titles of the last 30 days the words match, with examples.
+<<<
+VERIFICATION: >>>
+Automated test. Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Effect at once
+STATEMENT: >>>
+A change shall count at once for the points of all stored items. The list of the day stays fixed, but the reader can have it chosen again.
+<<<
+VERIFICATION: >>>
+Automated test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Strong interests
+STATEMENT: >>>
+An interest that is marked strong shall have at least one item in the list of each day, if there is one that is good enough.
+<<<
+VERIFICATION: >>>
+Automated test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Search for own interests
+STATEMENT: >>>
+The background shall also search arXiv and Hacker News for the words of the interests that the reader added.
+<<<
+VERIFICATION: >>>
+Automated test. A run with the real services.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Deep dive rooms (R1)
+
+[REQUIREMENT]
+UID: R-ROOM-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: A room for a topic
+STATEMENT: >>>
+The reader shall be able to open a room for a topic, and say what they want to know. The page shows each step while the room is filled. The reader can leave the page meanwhile.
+<<<
+VERIFICATION: >>>
+Automated test. Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Sources by topic, from all years
+STATEMENT: >>>
+The search shall cover the web, paper databases and Hacker News, without a limit of age. Only sources that a search returned can enter a room, and a page that does not exist is left out. A page that refuses programs is marked as not checked.
+<<<
+VERIFICATION: >>>
+Automated test. A run with the real services.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: A choice with an order and reasons
+STATEMENT: >>>
+Claude shall choose the best sources and arrange them in parts, beginning with the best way in. Each source has a reason. The room has an introduction and says what is not covered. A critical view is included if there is one.
+<<<
+VERIFICATION: >>>
+Automated test. Reading of real rooms.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Go deeper
+STATEMENT: >>>
+The reader shall be able to ask for more about one side of the topic. This adds parts and keeps what is there.
+<<<
+VERIFICATION: >>>
+Automated test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: The same items as everywhere
+STATEMENT: >>>
+Star, done, NotebookLM list, figures, summary and questions shall work for sources in a room as for all other items. Sources of rooms do not enter the list of the day. New items of the daily newsroom that fit a room are shown in it.
+<<<
+VERIFICATION: >>>
+Automated test. Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-6
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Works when a part fails
+STATEMENT: >>>
+When Claude or a search service does not answer, the room shall be filled from the others, ordered by numbers, and say so. An existing room is never emptied by a failed search.
+<<<
+VERIFICATION: >>>
+Automated test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Chat about the topic
+STATEMENT: >>>
+The chat shall know all sources of the room, and read the most important ones in full. Its answers have quotes and buttons that open the sources.
+<<<
+VERIFICATION: >>>
+Automated test. One real conversation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Architecture: background and views (R1)
+
+[TEXT]
+STATEMENT: >>>
+The background collects, stores and chooses. A view shows the result and passes on what the reader does. List, newspaper and Android app are views. Between them is one documented interface.
+
+Today the two are only partly separate: the server already delivers data, but it also writes finished sentences for the page, and both looks share one file with the logic for actions.
+<<<
+
+[REQUIREMENT]
+UID: R-ARC-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Two layers, one interface
+STATEMENT: >>>
+The background and the views shall be separate parts that work together only through one documented interface with a version number.
+<<<
+VERIFICATION: >>>
+Automated test: the interface answers match the documented format. Inspection: no view reads files or tables of the background.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+
+[REQUIREMENT]
+UID: R-ARC-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: The background knows no view
+STATEMENT: >>>
+The background shall deliver content, reasons, points and states as data. It shall deliver no page layout, no HTML and no wording made for one view.
+<<<
+RATIONALE: >>>
+Then a view can say things in its own way, for example short on a phone.
+<<<
+VERIFICATION: >>>
+Code review. Automated test: the background tests run without any view installed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+
+[REQUIREMENT]
+UID: R-ARC-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Add a view without touching the background
+STATEMENT: >>>
+It shall be possible to add, change or remove a view without a change to the background or to another view.
+<<<
+RATIONALE: >>>
+This is the real test that the layers are separate.
+<<<
+VERIFICATION: >>>
+Proof in R1: a third, very simple view (one item at a time) is added, and no file of the background or of the other views changes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-ARC-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Same choice in every view
+STATEMENT: >>>
+Which items are chosen, their points and their order of importance shall come only from the background. A view may arrange, group and shorten them.
+<<<
+VERIFICATION: >>>
+Automated test: all views show the same items for the day.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+
+[REQUIREMENT]
+UID: R-ARC-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Same actions in every view
+STATEMENT: >>>
+Star, done, hide, undo, collect, send and remark shall be built once and used by all views. State shall be the same in every view.
+<<<
+VERIFICATION: >>>
+Browser test: the same test runs against each view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+
+[REQUIREMENT]
+UID: R-ARC-6
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Sources as exchangeable parts
+STATEMENT: >>>
+Each kind of source shall be a separate part of the background with the same inner interface. A new kind of source shall need no change to the choosing or to the views.
+<<<
+VERIFICATION: >>>
+Proof: add a test source in one new file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-ARC-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Older views keep working
+STATEMENT: >>>
+A change of the interface shall not break a view or an app that is already installed. If a break cannot be avoided, the view shall say that it needs an update.
+<<<
+RATIONALE: >>>
+The app on the phone can be older than the server.
+<<<
+VERIFICATION: >>>
+Automated test: the recorded requests of the version before still work.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-ARC-8
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Choose the view
+STATEMENT: >>>
+The reader shall be able to switch the view at any time and keep the current item. Each device shall remember its view.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
+- TYPE: Parent
+  VALUE: N-4
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Remarks (R1)
+
+[REQUIREMENT]
+UID: R-REM-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Remark mode
+STATEMENT: >>>
+The reader shall be able to start a remark with one button or one key, click any place on the page, and write a text.
+<<<
+RATIONALE: >>>
+Improvements are noticed while reading. Writing them down must not interrupt that.
+<<<
+VERIFICATION: >>>
+Browser test in every view, at desktop and phone width.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Save the clicked place
+STATEMENT: >>>
+A remark shall store the clicked element, its visible text, the item if there is one, the position inside the element, the view and its version, the window size, light or dark mode, the software version and the time.
+<<<
+RATIONALE: >>>
+With this, a remark such as "too big" can be understood later without asking.
+<<<
+VERIFICATION: >>>
+Automated test: a remark on a tile contains all fields. Manual test: another person finds the place from the remark alone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: No effect of the click
+STATEMENT: >>>
+While remark mode is on, a click shall only choose the place. It shall not open, finish or hide an item.
+<<<
+VERIFICATION: >>>
+Browser test: item state is unchanged.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-4
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Kind of remark
+STATEMENT: >>>
+The reader shall be able to mark a remark as improvement, problem, bad pick or missing source. The default is improvement.
+<<<
+RATIONALE: >>>
+Bad picks and missing sources lead to changes in rules and sources, not in the page.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: List of remarks
+STATEMENT: >>>
+The newsroom shall show all remarks with their state (open, planned, done, declined), and the reader shall be able to edit and delete them.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-6
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Marks on the page
+STATEMENT: >>>
+Open remarks shall be shown as small marks at their place when the reader switches this on. A remark whose place no longer exists shall stay in the list.
+<<<
+VERIFICATION: >>>
+Browser test: change the page, the remark stays in the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+
+[REQUIREMENT]
+UID: R-REM-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Export for development
+STATEMENT: >>>
+Open remarks shall be available as one Markdown text and as JSON, so that a developer or a coding agent can work through them.
+<<<
+VERIFICATION: >>>
+Automated test: export contains every open remark with its place.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-REM-8
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Trace to a change
+STATEMENT: >>>
+A remark that is done shall name the version in which it was done, and the requirement if one was changed.
+<<<
+VERIFICATION: >>>
+Inspection of the remark list after the first round.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-REM-9
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Remarks in the app
+STATEMENT: >>>
+Remarks shall work in the Android app, also without a connection. They shall be sent when the connection is back.
+<<<
+VERIFICATION: >>>
+Device test in flight mode.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-6
+- TYPE: Parent
+  VALUE: N-8
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Newsletters from the inbox (R1)
+
+[REQUIREMENT]
+UID: R-BOX-1
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Inbox as a source
+STATEMENT: >>>
+The newsroom shall read newsletters from the reader's mailbox and treat each one as an item like any other.
+<<<
+RATIONALE: >>>
+Substacks also arrive by mail, including paid posts that a public feed only shows in part.
+<<<
+VERIFICATION: >>>
+Automated test with a simulated mailbox. Live test with the real one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-13
+- TYPE: Parent
+  VALUE: N-10
+- TYPE: Parent
+  VALUE: N-12
+
+[REQUIREMENT]
+UID: R-BOX-2
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Only chosen senders
+STATEMENT: >>>
+The newsroom shall find senders of newsletters by the technical mark for mailing lists, and suggest those that match the topics. It shall read the text of a mail only after the reader has chosen to follow the sender.
+<<<
+RATIONALE: >>>
+A mailbox holds private mail. One decision for each sender is little work and keeps advertising out.
+<<<
+VERIFICATION: >>>
+Automated test: the text of a private mail and of an undecided sender is never requested.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-13
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-BOX-3
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: The mailbox stays unchanged
+STATEMENT: >>>
+The newsroom shall only read. It shall not mark mails as read, move, delete or send them.
+<<<
+RATIONALE: >>>
+The mailbox is also used in other programs.
+<<<
+VERIFICATION: >>>
+Automated test: the mailbox is opened read-only and mails are fetched without the read mark.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-13
+
+[REQUIREMENT]
+UID: R-BOX-4
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Mailbox password
+STATEMENT: >>>
+The mailbox shall be used with a separate app password where the provider offers one. The reader enters it directly on the server. It shall not be stored in the database, the backup, a log or this repository.
+<<<
+RATIONALE: >>>
+Mail access needs a password. This is the one exception to R-ACC-2.
+<<<
+VERIFICATION: >>>
+Search for a test password in the database dump, logs and answers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-13
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-BOX-5
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: No tracking
+STATEMENT: >>>
+Pictures and tracking links from mails shall not be loaded. Personal codes shall be removed from links, and a mail that is also in a feed shall appear as one item.
+<<<
+RATIONALE: >>>
+Newsletter senders record who opens what. Personal links can also contain a login.
+<<<
+VERIFICATION: >>>
+Automated test with a typical Substack mail.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-13
+- TYPE: Parent
+  VALUE: N-11
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Hosting on the home server (R1)
+
+[TEXT]
+STATEMENT: >>>
+The server is a small home machine with 12 GB memory that is always on. Its disk is nearly full. Tailscale and ntfy are already there.
+<<<
+
+[REQUIREMENT]
+UID: R-HOST-1
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Runs as a service
+STATEMENT: >>>
+The newsroom shall run on the server as a service that starts with the machine and restarts after a crash, without a login.
+<<<
+VERIFICATION: >>>
+Test: stop the process, it is back within 30 seconds. Check after the next planned reboot.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-2
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: One private address
+STATEMENT: >>>
+The newsroom shall have one HTTPS address inside the reader's Tailscale network, the same for all devices.
+<<<
+RATIONALE: >>>
+HTTPS is needed for the clipboard, for offline use and for Google sign-in. No tunnels are needed any more.
+<<<
+VERIFICATION: >>>
+Open the address on two computers and the phone, at home and on mobile data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-3
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Not on the public internet
+STATEMENT: >>>
+The newsroom shall not be reachable from outside the Tailscale network, nor directly from the home network.
+<<<
+VERIFICATION: >>>
+Port check from the home network. Tailscale Funnel is off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-4
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Only the reader has access
+STATEMENT: >>>
+The newsroom shall accept only the reader's Tailscale identity and shall refuse all others.
+<<<
+RATIONALE: >>>
+Tailscale Serve passes the login name to the server and removes forged copies. Nobody has to type a password.
+<<<
+VERIFICATION: >>>
+Automated test: requests without or with another identity get an error.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-5
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Move without loss
+STATEMENT: >>>
+Stars, done, hidden and collected items shall move from the first version to the server without loss.
+<<<
+VERIFICATION: >>>
+Compare counts and contents before and after.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-6
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Backup
+STATEMENT: >>>
+The reader's data shall be backed up daily and kept for at least 30 days, with a copy on a second machine. Keys and tokens shall not be in the backup in readable form.
+<<<
+VERIFICATION: >>>
+Restore a backup into an empty folder and compare. Repeat once per release.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-HOST-7
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Limited disk use
+STATEMENT: >>>
+The newsroom shall use at most 2 GB on the server and shall delete old pictures first. It shall warn when less than 5 GB is free on the disk.
+<<<
+RATIONALE: >>>
+The disk of the server is nearly full.
+<<<
+VERIFICATION: >>>
+Automated test with a small limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-8
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Update and go back
+STATEMENT: >>>
+An update shall take one command, shall run the tests first, and shall be reversible with one command, including the data format.
+<<<
+VERIFICATION: >>>
+Perform an update and go back to the version before.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-HOST-9
+STATUS: Approved
+PRIORITY: Should
+RELEASE: R1
+TITLE: Message when it fails
+STATEMENT: >>>
+When no fetch has succeeded for 24 hours, or a login has expired, the reader shall get one message on the phone.
+<<<
+RATIONALE: >>>
+ntfy already runs on the server. The newsroom cannot report a complete failure of the server itself.
+<<<
+VERIFICATION: >>>
+Test with a blocked network.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-HOST-10
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: All devices show the same
+STATEMENT: >>>
+A change on one device shall be visible on the others at the next load or return to the page. Changes to different items shall never overwrite each other.
+<<<
+VERIFICATION: >>>
+Automated test with two clients.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-7
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Accounts and logins (R2)
+
+[TEXT]
+STATEMENT: >>>
+What each service offers to a private app, checked on 2026-12-23:
+
+- **YouTube:** official Google sign-in. Reading and adding subscriptions is possible.
+- **NotebookLM / Gemini Notebook:** official API for personal Google accounts, in public preview, free during the preview. It can create and list notebooks and add web pages, YouTube videos, text and uploaded PDFs. https://developers.google.com/notebook/docs
+- **Hugging Face:** official sign-in. It covers collections and repositories, but lists no permission for likes or upvotes. https://huggingface.co/docs/hub/oauth
+- **Substack:** no official way found to read the reader's own subscriptions or paid posts. https://substack.com/api-tos
+- **Hacker News:** the official API offers no login, vote or comment. https://github.com/HackerNews/API
+- **arXiv and blogs:** no login needed.
+<<<
+
+[REQUIREMENT]
+UID: R-ACC-1
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Accounts page
+STATEMENT: >>>
+One page shall list all services with their state (connected, expired, not needed, not possible), what the newsroom may do there, and buttons to connect and disconnect.
+<<<
+VERIFICATION: >>>
+Browser test for each state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-ACC-2
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: No passwords
+STATEMENT: >>>
+The newsroom shall never ask for, see or store the password of a service. It shall use the official sign-in page of the service. The only exception is the mailbox, see R-BOX-4.
+<<<
+VERIFICATION: >>>
+Code review. No password field exists.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-ACC-3
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Smallest permission
+STATEMENT: >>>
+The newsroom shall ask only for the permissions that a function in use needs. Writing permissions shall be asked for separately, when the reader first uses such a function.
+<<<
+VERIFICATION: >>>
+Inspection of the consent page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-ACC-4
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Protected tokens
+STATEMENT: >>>
+Access tokens shall be stored encrypted on the server only. They shall never be sent to the page or the app, and never appear in logs, exports or remarks.
+<<<
+VERIFICATION: >>>
+Automated test: search responses, logs and exports for a test token.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-ACC-5
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Renew and expire
+STATEMENT: >>>
+The newsroom shall renew access by itself where the service allows it. When a login has expired, it shall say so, offer to connect again, and keep all other functions working.
+<<<
+VERIFICATION: >>>
+Automated test with an expired token.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-ACC-6
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Disconnect
+STATEMENT: >>>
+Disconnecting shall delete the stored token and withdraw it at the service, where the service offers that.
+<<<
+VERIFICATION: >>>
+Test: the app is gone from the Google account page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-ACC-7
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Send to NotebookLM
+STATEMENT: >>>
+The reader shall be able to send one item or the collected items to a new or an existing notebook in one step. arXiv papers shall be sent as full PDF.
+<<<
+RATIONALE: >>>
+This replaces copy and paste. The documented API takes uploaded PDF files, so the server fetches the PDF and uploads it.
+<<<
+VERIFICATION: >>>
+Live test with one paper, one article, one Substack and one video. Automated test with a simulated service.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-ACC-8
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Result for each item
+STATEMENT: >>>
+After sending, each item shall show if it was added, is waiting, or failed and why. A repeated send shall not add an item twice.
+<<<
+VERIFICATION: >>>
+Automated test: half of the items fail, then send again.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-ACC-9
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Copying stays
+STATEMENT: >>>
+Copying links shall stay available when the API is not connected, has changed or has failed.
+<<<
+RATIONALE: >>>
+The API is a preview and can change.
+<<<
+VERIFICATION: >>>
+Browser test without a Google login.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[REQUIREMENT]
+UID: R-ACC-10
+STATUS: Draft
+PRIORITY: Should
+RELEASE: R2
+TITLE: Own YouTube channels
+STATEMENT: >>>
+The newsroom shall be able to read the reader's YouTube subscriptions and offer them as sources. The reader shall choose which ones to follow.
+<<<
+RATIONALE: >>>
+A complete import could bring back the noise that the reader does not want.
+<<<
+VERIFICATION: >>>
+Live test: list matches the account.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-ACC-11
+STATUS: Draft
+PRIORITY: Could
+RELEASE: R2
+TITLE: Subscribe from the newsroom
+STATEMENT: >>>
+The reader shall be able to subscribe to a YouTube channel from the newsroom.
+<<<
+VERIFICATION: >>>
+Live test with one channel.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-ACC-12
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Own Substacks
+STATEMENT: >>>
+The reader shall be able to add Substacks by name, link or list, and to mark each one as top or followed.
+<<<
+RATIONALE: >>>
+Works without a Substack login. Can move to R1 if the reader sends the list.
+<<<
+VERIFICATION: >>>
+Test with the reader's real list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-10
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-ACC-13
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R2
+TITLE: Use the login that is already there
+STATEMENT: >>>
+Paid Substack posts, Hacker News discussions and all other outside pages shall open in the reader's browser or in the service's own app, where the reader is already signed in.
+<<<
+RATIONALE: >>>
+This gives reading, voting and commenting without storing a login that the service does not officially offer.
+<<<
+VERIFICATION: >>>
+Device test: a paid post and a Hacker News reply on desktop and phone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+- TYPE: Parent
+  VALUE: N-10
+
+[REQUIREMENT]
+UID: R-ACC-14
+STATUS: Draft
+PRIORITY: Could
+RELEASE: Later
+TITLE: Hugging Face collection
+STATEMENT: >>>
+The reader shall be able to save a starred paper or model to a Hugging Face collection.
+<<<
+VERIFICATION: >>>
+Live test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-9
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Android app (R3)
+
+[REQUIREMENT]
+UID: R-APP-1
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Installable app
+STATEMENT: >>>
+There shall be an Android app with its own icon that shows the newsroom with all functions of the page. It shall run on the reader's phone.
+<<<
+VERIFICATION: >>>
+Device test of every Must requirement for the page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-APP-2
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Same page, same data
+STATEMENT: >>>
+The app shall use the same interface and data as the browser, and show the same views. An improvement of the page shall reach the app without a new installation.
+<<<
+VERIFICATION: >>>
+Change a text on the server, the app shows it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-APP-3
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Read without a connection
+STATEMENT: >>>
+The app shall show the last loaded lists and texts without a connection. Stars, done, hides and remarks shall be kept and sent later.
+<<<
+RATIONALE: >>>
+The phone is often out of reach of the private network.
+<<<
+VERIFICATION: >>>
+Device test in flight mode: open, star, finish, reconnect, compare.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+- TYPE: Parent
+  VALUE: N-7
+
+[REQUIREMENT]
+UID: R-APP-4
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Clear connection problem
+STATEMENT: >>>
+When the server cannot be reached, the app shall say if the network or Tailscale is the likely cause, and offer to open Tailscale.
+<<<
+RATIONALE: >>>
+Tailscale must be on. The phone was last seen there on 2026-12-02.
+<<<
+VERIFICATION: >>>
+Device test with Tailscale switched off.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-APP-5
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Open in the right app
+STATEMENT: >>>
+Links shall open in the app of the service if it is installed, otherwise in a browser tab that uses the reader's existing logins.
+<<<
+VERIFICATION: >>>
+Device test: YouTube, Substack, Hacker News, arXiv.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+- TYPE: Parent
+  VALUE: N-9
+
+[REQUIREMENT]
+UID: R-APP-6
+STATUS: Draft
+PRIORITY: Should
+RELEASE: R3
+TITLE: Share to the newsroom
+STATEMENT: >>>
+The reader shall be able to share a link from any app to the newsroom, as an item to read or as a new source.
+<<<
+VERIFICATION: >>>
+Device test from Chrome and YouTube.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-APP-7
+STATUS: Draft
+PRIORITY: Should
+RELEASE: R3
+TITLE: Touch use
+STATEMENT: >>>
+The main actions shall be reachable with one thumb. Touch areas shall be at least 48 dp. The system back gesture shall close the open item first.
+<<<
+VERIFICATION: >>>
+Device test and measurement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-APP-8
+STATUS: Draft
+PRIORITY: Could
+RELEASE: R3
+TITLE: Morning message
+STATEMENT: >>>
+The app shall be able to show one message each morning when the list is ready. It shall be off by default.
+<<<
+VERIFICATION: >>>
+Device test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+
+[REQUIREMENT]
+UID: R-APP-9
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Signed and updatable
+STATEMENT: >>>
+The app shall be signed with the reader's own key, installed without the Play Store, and updatable without loss of data. The key shall be backed up.
+<<<
+VERIFICATION: >>>
+Install version 1, update to version 2, compare the data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-APP-10
+STATUS: Draft
+PRIORITY: Must
+RELEASE: R3
+TITLE: Few permissions
+STATEMENT: >>>
+The app shall ask only for network access, and for notifications if the morning message is used. It shall contain no advertising and no tracking.
+<<<
+VERIFICATION: >>>
+Inspection of the app manifest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-8
+- TYPE: Parent
+  VALUE: N-11
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Quality (all releases)
+
+[REQUIREMENT]
+UID: R-QUA-1
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Fast
+STATEMENT: >>>
+The page shall be usable within 2 seconds in the home network and within 4 seconds on mobile data. An action shall react within 0.1 seconds.
+<<<
+VERIFICATION: >>>
+Measured on a computer and on the phone, 10 loads, slowest but one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-2
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Nothing gets lost
+STATEMENT: >>>
+An action that is confirmed on the page shall survive a crash or power cut directly after it. If saving fails, the page shall say so and try again.
+<<<
+VERIFICATION: >>>
+Automated test: stop the server during writes, then check the data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-3
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Outside content is never trusted
+STATEMENT: >>>
+Text, links and pictures from outside shall not be able to run code in the page or reach machines in the home network.
+<<<
+VERIFICATION: >>>
+Automated test with hostile feeds, links and picture addresses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-4
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Automated tests
+STATEMENT: >>>
+Each Must requirement shall have an automated test, or a written manual check if automation is not possible. The tests shall run before every update.
+<<<
+VERIFICATION: >>>
+Trace from requirement to test. No gap.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-5
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Private data stays private
+STATEMENT: >>>
+Stars, remarks and reading behaviour shall stay on the reader's machines. Only items that the reader sends to a service shall go there.
+<<<
+VERIFICATION: >>>
+Inspection of all outgoing requests during a test session.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-6
+STATUS: Approved
+PRIORITY: Should
+RELEASE: R1
+TITLE: Readable for everyone
+STATEMENT: >>>
+The page shall be fully usable with the keyboard, shall work at 200 percent zoom, and text shall have a contrast of at least 4.5 to 1.
+<<<
+VERIFICATION: >>>
+Automated accessibility check and manual keyboard test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-7
+STATUS: Approved
+PRIORITY: Must
+RELEASE: R1
+TITLE: Version and change log
+STATEMENT: >>>
+The page shall show its version. Every version shall have a short list of changes with the requirements and remarks it covers.
+<<<
+VERIFICATION: >>>
+Inspection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+
+[REQUIREMENT]
+UID: R-QUA-8
+STATUS: Approved
+PRIORITY: Should
+RELEASE: R1
+TITLE: Editable without code
+STATEMENT: >>>
+The reader shall be able to add, rate and remove sources on the page.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-11
+- TYPE: Parent
+  VALUE: N-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Not included
+
+[NON_REQUIREMENT]
+UID: X-1
+TITLE: Other readers
+STATEMENT: >>>
+The newsroom has no user accounts and no sharing.
+<<<
+RATIONALE: >>>
+It serves one reader. More readers would need rights, privacy and support.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-2
+TITLE: Copying a Substack or Hacker News session
+STATEMENT: >>>
+The newsroom does not store session cookies of services without an official sign-in.
+<<<
+RATIONALE: >>>
+A session cookie gives full access to the account, breaks without warning, and the Substack terms restrict automated access.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-3
+TITLE: iPhone app
+STATEMENT: >>>
+There is no iPhone app. The page works in a phone browser.
+<<<
+RATIONALE: >>>
+Not requested.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-4
+TITLE: Play Store
+STATEMENT: >>>
+The app is not published.
+<<<
+RATIONALE: >>>
+One reader. Publishing adds rules and reviews.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-5
+TITLE: AI summaries
+STATEMENT: >>>
+The newsroom does not summarise or rank with a language model in these releases.
+<<<
+RATIONALE: >>>
+The selection comes first. Can be added later as a labelled note.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Open decisions
+
+[DECISION]
+UID: D-1
+STATUS: Decided
+TITLE: What "save where I clicked" means
+STATEMENT: >>>
+It can mean the place that a remark belongs to, or a history of everything the reader opens. This document requires the first one.
+<<<
+RECOMMENDATION: >>>
+Decided by the reader on 2026-12-23: the place that a remark belongs to. No history of opened items.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-REM-2
+
+[DECISION]
+UID: D-2
+STATUS: Decided
+TITLE: Kind of Android app
+STATEMENT: >>>
+(a) An installed app that shows the same page and adds sharing, offline use and opening in other apps. (b) A separate native app as its own view on the same interface. (c) Only the web page on the home screen.
+<<<
+RECOMMENDATION: >>>
+Decided by the reader on 2026-12-23: (a), an installed app that shows the same views and adds sharing, offline use and opening in other apps.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-APP-1
+- TYPE: Parent
+  VALUE: R-APP-2
+- TYPE: Parent
+  VALUE: R-ARC-1
+
+[DECISION]
+UID: D-3
+STATUS: Decided
+TITLE: Order of the releases
+STATEMENT: >>>
+R1 separate layers, server and remarks, R2 accounts and NotebookLM, R3 app.
+<<<
+RECOMMENDATION: >>>
+Decided on 2026-12-23: this order. Release 1 is approved. R2 and R3 stay drafts.
+<<<
+
+[DECISION]
+UID: D-4
+STATUS: Decided
+TITLE: Data storage
+STATEMENT: >>>
+The current version uses files. The new requirements for safe writing and several devices need a database: SQLite or PostgreSQL.
+<<<
+RECOMMENDATION: >>>
+Decided by the reader on 2026-12-23: PostgreSQL. Its real strengths are used where they help: full-text search, JSONB, transactions with migrations, and LISTEN/NOTIFY to keep devices in step.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-QUA-2
+- TYPE: Parent
+  VALUE: R-HOST-10
+
+[DECISION]
+UID: D-5
+STATUS: Open
+TITLE: YouTube subscriptions
+STATEMENT: >>>
+Import all, or show the list and choose.
+<<<
+RECOMMENDATION: >>>
+Show the list and choose.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-ACC-10
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Risks
+
+[RISK]
+UID: K-1
+TITLE: Google sign-in expires every 7 days
+STATEMENT: >>>
+While a Google project is in testing state, logins expire after 7 days. https://developers.google.com/identity/protocols/oauth2
+<<<
+MITIGATION: >>>
+Set the project to production. Unverified: which review Google wants for these permissions in a private app. Try this first in R2, before the rest is built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-ACC-5
+
+[RISK]
+UID: K-2
+TITLE: The NotebookLM API is a preview
+STATEMENT: >>>
+Google can change, limit or price it. Availability in Germany is not stated on the pages that were read.
+<<<
+MITIGATION: >>>
+Test with the reader's account at the start of R2. Keep copying as the second way.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-ACC-7
+- TYPE: Parent
+  VALUE: R-ACC-9
+
+[RISK]
+UID: K-3
+TITLE: Google may not accept the private address
+STATEMENT: >>>
+Unverified: if Google accepts a Tailscale address as return address for the sign-in.
+<<<
+MITIGATION: >>>
+Test at the start of R2. Otherwise do the sign-in once on a computer, through a local address.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-ACC-1
+
+[RISK]
+UID: K-4
+TITLE: The server is a single machine
+STATEMENT: >>>
+If the server or the home internet is down, the newsroom cannot be reached. "Always" means: whenever the server is up.
+<<<
+MITIGATION: >>>
+Offline reading in the app, daily backup on a second machine.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-HOST-1
+- TYPE: Parent
+  VALUE: R-APP-3
+
+[RISK]
+UID: K-5
+TITLE: Rules for apps outside the Play Store
+STATEMENT: >>>
+Google plans developer verification for such apps worldwide from 2027, according to press reports. Installing over a cable is reported to stay possible.
+<<<
+MITIGATION: >>>
+Check the rules at the start of R3. A free account for few devices is reported to exist.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-APP-9
+
+[RISK]
+UID: K-6
+TITLE: Setup needs the administrator password
+STATEMENT: >>>
+Switching on the private address on the server can need the password, which the developer does not have.
+<<<
+MITIGATION: >>>
+The reader runs one prepared command.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-HOST-2
+
+[[/SECTION]]
