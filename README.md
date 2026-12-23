@@ -2,7 +2,6 @@
 
 **A private front page for one reader. At most ten picks a day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.**
 
-
 <p align="center">
 <img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows ten picks.">
 </p>
@@ -29,7 +28,7 @@ Newsroom is a daily paper that you own, for one reader.
 - **Rules you can read and change.** Each pick says why it is there. You set your interests in plain words.
 - **See before you open.** Each item shows its key figure and the source's own words, where there are any.
 - **Rooms for depth.** Name a topic and get the best sources of any age, in a good reading order.
-- **Answers with proof.** Claude works only when you ask, and shows quotes from the source.
+- **Answers you can check.** Claude works only when you ask. It links to the items it names, and shows quotes when it has read the source.
 - **Yours.** It runs on your own small server. No ads, no tracking.
 
 It is for people who follow a field closely and want to spend their time on reading, not on searching.
