@@ -21,11 +21,12 @@ def listen(client, audio, **k):
     return client.post(V + "/listen", json={"audio": base64.b64encode(audio).decode(), **k})
 
 
-def test_speech_becomes_text(client, claude, speech):   # noqa: F811
+def test_speech_becomes_text(client, claude, speech, monkeypatch):   # noqa: F811
     assert client.get(V + "/ask", params={"key": POST}).json()["ears"]
     assert listen(client, b"").json() == {"text": ""}
+    monkeypatch.setattr(settings, "LANGUAGES", ["en", "fr"])
     words, languages, env = json.loads(listen(client, b"short", key=POST, languages=["de-DE", "en"]).json()["text"])
-    assert words == "Post" and languages == ["de", "en"] and "NEWSROOM_PRIVATE" not in env
+    assert words == "Post" and languages == ["en", "fr", "de"] and "NEWSROOM_PRIVATE" not in env
     r = listen(client, b"bad")
     assert r.status_code == 422 and "cannot be read" in r.json()["detail"]
     assert listen(client, b"crash").status_code == 422 and listen(client, b"short").status_code == 200      # it starts again

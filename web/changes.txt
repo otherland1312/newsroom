@@ -1,3 +1,7 @@
+1.8.1, 23 December 2026
+
+Better: the microphone recognises the language of short sentences more often, also when they have English names in them.
+
 1.8.0, 23 December 2026
 
 New: speak in place of typing. In a question field, hold the space bar while you speak, or use the microphone button (also on the phone). Release, and your words stand in the field. Escape stops without writing. English, German and many other languages work.

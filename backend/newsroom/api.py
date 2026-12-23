@@ -285,7 +285,7 @@ def speech_to_text(q: Speech):
             return {"text": ""}
         with pool.connection() as c:
             r = c.execute("select title from place where item_key = %s limit 1", [q.key]).fetchone()
-        return {"text": ears.hear(q.audio, r["title"][:200] if r else "", [x[:2].lower() for x in q.languages])}
+        return {"text": ears.hear(q.audio, r["title"][:200] if r else "", list(dict.fromkeys([*settings.LANGUAGES, *(x[:2].lower() for x in q.languages)]))[:4])}
     except ears.Bad as ex:
         raise HTTPException(422, str(ex)) from None
 

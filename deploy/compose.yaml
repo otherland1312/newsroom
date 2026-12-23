@@ -24,6 +24,7 @@ services:
       NEWSROOM_INBOX_FOLDER: ${INBOX_FOLDER:-INBOX}
       NEWSROOM_AI_MODEL: ${AI_MODEL:-}
       NEWSROOM_AI_LIMIT: ${AI_LIMIT:-}
+      NEWSROOM_LANGUAGES: ${LANGUAGES:-}
     ports: ["127.0.0.1:8770:8000"]      # only this machine. Tailscale Serve is the door.
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: [pictures:/pictures]
