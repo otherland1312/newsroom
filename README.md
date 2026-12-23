@@ -2,13 +2,37 @@
 
 **A private front page for one reader. At most ten picks a day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.**
 
-The problem is not finding things to read. It is choosing, and then being finished.
 
 <p align="center">
 <img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows ten picks.">
 </p>
 
 <sub>All screenshots show the demo. Its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start it yourself with one command: `demo/run.sh`.</sub>
+
+## The problem
+
+If you want to keep up with a fast field such as AI, finding things to read is easy. Choosing is hard, and so is stopping. New papers, posts, videos and models come out every day, on many different sites. Most of them do not matter to you, and the loudest ones are often not the best.
+
+- **Too many places.** arXiv, Hugging Face, Hacker News, Substack, YouTube, blogs and newsletters each have their own page, and the same story shows up in several of them.
+- **No end.** A feed always has one more item. You never know if you have seen what matters.
+- **Hidden choices.** A feed decides what you see and does not tell you why. Often it rewards clicks, not quality.
+- **Titles say little.** You open ten tabs to find the two that are worth your time.
+- **News is not knowledge.** A daily feed shows what is new. It does not help you to understand a topic from the beginning.
+- **Summaries are hard to trust.** A model can sound sure and be wrong, and you cannot see where a claim comes from.
+
+## The idea
+
+Newsroom is a daily paper that you own, for one reader.
+
+- **One page for all sources.** The same story from several places becomes one item, with a link to the discussion.
+- **A list that ends.** At most ten picks a day. When you are done, you are done.
+- **Rules you can read and change.** Each pick says why it is there. You set your interests in plain words.
+- **See before you open.** Each item shows its key figure and the source's own words, where there are any.
+- **Rooms for depth.** Name a topic and get the best sources of any age, in a good reading order.
+- **Answers with proof.** Claude works only when you ask, and shows quotes from the source.
+- **Yours.** It runs on your own small server. No ads, no tracking.
+
+It is for people who follow a field closely and want to spend their time on reading, not on searching.
 
 ## What it does
 
