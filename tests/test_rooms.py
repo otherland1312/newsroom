@@ -170,3 +170,7 @@ def test_json_in_an_answer():
     with pytest.raises(ValueError):
         rooms.last_json("{nothing")
     assert arxiv.OWN
+
+
+def test_marks_differ():   # with five characters these two were the same
+    assert rooms.mark_of("url:example.org/290") != rooms.mark_of("url:example.org/1824")

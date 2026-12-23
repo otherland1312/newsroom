@@ -64,7 +64,7 @@ def answer(day=None):
         if i["key"] in keep or i["age"] <= 30 or i["kind"] == "model":
             i = {k: v for k, v in i.items() if not k.startswith("_") and k != "age"}
             i["talked"] = i["key"] in talked
-            i["mark"] = hashlib.sha1(i["key"].encode()).hexdigest()[:5]
+            i["mark"] = hashlib.sha1(i["key"].encode()).hexdigest()[:8]
             i["figures"] = figures.get(i["key"], [])
             i["picture"] = bool(i["figures"]) or (i["picture"] and i["key"] not in looked)
             i["figures_known"] = i["key"] in looked

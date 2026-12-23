@@ -55,7 +55,7 @@ INTRO = "4 to 6 sentences: what this is about, how it developed, the main direct
 ROOM_RULES = """
 
 This conversation is about one topic. The first document is the list of sources in the reading room of the reader. The others are the texts of the most important ones.
-- Each source has a mark such as [[a1b2c]]. When you name a source, write its mark right after its title or a short form of the title, exactly like that, and never the mark alone. The page turns it into a link. Never invent a mark, and do not explain the marks.
+- Each source has a mark such as [[a1b2c3d4]]. When you name a source, write its mark right after its title or a short form of the title, exactly like that, and never the mark alone. The page turns it into a link. Never invent a mark, and do not explain the marks.
 - Of sources that are only in the list you see the beginning or the abstract. Say so when a question needs more, and tell the reader to open that source and ask there.
 - Compare sources and show where they disagree. General knowledge is welcome here, but say clearly when something does not come from the sources."""
 FIRST = """Give me an overview of this topic in about 350 words, in this order, each part as its own paragraph that starts with the words given here:
@@ -72,7 +72,7 @@ def key_of(rid):
 
 
 def mark_of(key):
-    return hashlib.sha1(key.encode()).hexdigest()[:5]
+    return hashlib.sha1(key.encode()).hexdigest()[:8]
 
 
 # ---------- Claude ----------

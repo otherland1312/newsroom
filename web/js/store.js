@@ -178,7 +178,7 @@ export const talks = new Map();
 const talkListeners = new Set();
 export const onTalk = f => talkListeners.add(f);
 const talked = key => talkListeners.forEach(f => f(key));
-export const byMark = m => [...store.roomItems.values()].find(i => i.mark === m) || store.order.find(i => i.mark === m);
+export const byMark = m => [...store.roomItems.values()].find(i => i.mark?.startsWith(m)) || store.order.find(i => i.mark?.startsWith(m));
 export async function loadTalk(key) {
   const now = talks.get(key);
   if (now?.live) return;

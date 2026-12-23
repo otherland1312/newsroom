@@ -40,8 +40,8 @@ class Fake(BaseHTTPRequestHandler):
         send("message_start", message={"id": "msg_1", "type": "message", "role": "assistant", "model": body["model"], "content": [], "stop_reason": None, "stop_sequence": None, "usage": usage})
         n = 0
         import re
-        marks = re.findall(r"\[\[[0-9a-f]{5}\]\]", doc["source"].get("data", ""))[:2] if "marks" in q else []
-        for text, c in ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
+        marks = re.findall(r"\[\[[0-9a-f]{8}\]\]", doc["source"].get("data", ""))[:2] if "marks" in q else []
+        for text, c in ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
             send("content_block_start", index=n, content_block={"type": "text", "text": "", **({"citations": []} if c else {})})
             for k in range(0, len(text), 12):
                 send("content_block_delta", index=n, delta={"type": "text_delta", "text": text[k:k + 12]})

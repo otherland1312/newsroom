@@ -132,7 +132,7 @@ Choose your own sources in [`sources.json`](backend/config/sources.json), and yo
 tests/all.sh
 ```
 
-74 tests of the background, and about 60 checks in a real browser for each of the six looks. The first run fetches real items from the internet, later runs use the stored ones. The browser checks need a headless Chromium and Node.
+75 tests of the background, and about 60 checks in a real browser for each of the six looks. The first run fetches real items from the internet, later runs use the stored ones. The browser checks need a headless Chromium and Node.
 
 ## How it was made
 

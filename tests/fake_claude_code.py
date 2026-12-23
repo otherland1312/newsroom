@@ -26,7 +26,7 @@ if "crash" in q:
 ev = lambda **k: say(type="stream_event", event=k)
 if "research librarian" in " ".join(sys.argv):      # rooms: first the search, then the choice
     import re
-    marks = re.findall(r"^\[\[([0-9a-f]{5})\]\] (.*?) \(", q, re.M)
+    marks = re.findall(r"^\[\[([0-9a-f]{8})\]\] (.*?) \(", q, re.M)
     if "CANDIDATES" not in q:
         answer = {"searches": ["voxel worlds", "terrain noise"], "web": [{"title": "Noise maps", "url": "https://good.org/noise", "why": "clear"}, {"title": "Invented", "url": "https://good.org/gone", "why": ""}, {"title": "Shy", "url": "https://shy.org/a", "why": "a talk"}]}
     elif "unreadable" in q:

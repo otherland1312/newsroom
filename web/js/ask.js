@@ -36,12 +36,12 @@ onTalk(key => {
   if (t.unsent && !p.input.value) { p.input.value = t.unsent; t.unsent = '' }
   ps.forEach(draw);
 });
-/* Marks such as [[a1b2c]] become links to items. */
+/* Marks such as [[a1b2c3d4]] become links to items. */
 let openItem = () => {};
 export const onOpenItem = f => { openItem = f };
 function withLinks(text) {
-  return text.split(/\s?\[\[([0-9a-f]{5})\]\]/).map((x, n, all) => {
-    if (n % 2 === 0) return x.replace(/\s?\[\[[0-9a-f]{0,5}\]?$/, '');      // a mark that is still arriving
+  return text.split(/\s?\[\[([0-9a-f]{8}|[0-9a-f]{5})\]\]/).map((x, n, all) => {
+    if (n % 2 === 0) return x.replace(/\s?\[\[[0-9a-f]{0,8}\]?$/, '');      // a mark that is still arriving
     const i = byMark(x);
     const before = i && all[n - 1].slice(-160).toLowerCase(), named = i && (i.title.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []).some(t => before.includes(t));      // a mark alone gets the title as its text
     return i ? btn(!named ? i.title.split(/\s+/).slice(0, 5).join(' ') : S(i.key).done ? 'open, done' : 'open', () => openItem(i), 'ref', {title: i.title, 'aria-label': 'Open: ' + i.title}) : '';
