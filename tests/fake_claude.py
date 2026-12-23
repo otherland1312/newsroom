@@ -44,7 +44,19 @@ class Fake(BaseHTTPRequestHandler):
         try_out = """<h2>A drawing</h2><p id="r">?</p><label>Speed <input id="v" type="range" min="0" max="9" value="4"></label><svg width="300" height="80"><rect width="300" height="80" fill="var(--c1)"/></svg><img id="f" src="figure:0"><button id="b" onclick="ask('Why so fast?')">Ask</button>
 <script>const o = [], t = (n, f) => Promise.resolve().then(f).then(() => o.push(n + ' OPEN'), () => o.push(n + ' closed'));
 Promise.all([t('api', () => fetch('/api/v1/newsroom')), t('web', () => fetch('https://example.org/')), t('page', () => parent.document.body), t('store', () => localStorage.length), t('three', () => { if (!(new THREE.Vector3(1, 0, 0).length() === 1)) throw 1 })]).then(() => { document.querySelector('#r').textContent = o.join(', '); ask(o.join(', ')) })</script>"""
-        for text, c in ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
+        if "look it up" in q:
+            send("content_block_start", index=0, content_block={"type": "text", "text": ""})
+            send("content_block_delta", index=0, delta={"type": "text_delta", "text": "I will look."})
+            send("content_block_stop", index=0)
+            send("content_block_start", index=1, content_block={"type": "server_tool_use", "id": "srvtoolu_1", "name": "web_search", "input": {}})
+            for x in ('{"query": "agent ', 'benchmark"}'):
+                send("content_block_delta", index=1, delta={"type": "input_json_delta", "partial_json": x})
+            send("content_block_stop", index=1)
+            send("content_block_start", index=2, content_block={"type": "web_search_tool_result", "tool_use_id": "srvtoolu_1", "content": []})
+            send("content_block_stop", index=2)
+            n = 3
+        web = {"type": "web_search_result_location", "url": "https://www.good.org/a", "title": "Good page", "encrypted_index": "x", "cited_text": "It is new."}
+        for text, c in (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
             send("content_block_start", index=n, content_block={"type": "text", "text": "", **({"citations": []} if c else {})})
             for k in range(0, len(text), 12):
                 send("content_block_delta", index=n, delta={"type": "text_delta", "text": text[k:k + 12]})
@@ -52,7 +64,7 @@ Promise.all([t('api', () => fetch('/api/v1/newsroom')), t('web', () => fetch('ht
                 send("content_block_delta", index=n, delta={"type": "citations_delta", "citation": c})
             send("content_block_stop", index=n)
             n += 1
-        send("message_delta", delta={"stop_reason": "refusal" if "refuse" in q else "end_turn", "stop_sequence": None}, usage={**usage, "output_tokens": 500})
+        send("message_delta", delta={"stop_reason": "refusal" if "refuse" in q else "end_turn", "stop_sequence": None}, usage={**usage, "output_tokens": 500, **({"server_tool_use": {"web_search_requests": 1, "web_fetch_requests": 0}} if "look it up" in q else {})})
         send("message_stop")
 
 

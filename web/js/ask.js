@@ -1,7 +1,7 @@
 /* Summary of an item and questions about it (R-ASK). The panel stays the same element while the page is drawn again, so that typing is not disturbed. */
 import {API, S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
 import {btn, ext, h} from './parts.js';
-import {cut, fromFile} from './stage.js';
+import {cut, fromFile, linked} from './stage.js';
 
 const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?', 'Show me how it works.'];
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
@@ -46,11 +46,11 @@ let openItem = () => {};
 export const onOpenItem = f => { openItem = f };
 function withLinks(text) {
   return text.split(/\s?\[\[([0-9a-f]{8}|[0-9a-f]{5})\]\]/).map((x, n, all) => {
-    if (n % 2 === 0) return x.replace(/\s?\[\[[0-9a-f]{0,8}\]?$/, '');      // a mark that is still arriving
+    if (n % 2 === 0) return linked(x.replace(/\s?\[\[[0-9a-f]{0,8}\]?$/, ''), true);      // a mark that is still arriving
     const i = byMark(x);
     const before = i && all[n - 1].slice(-160).toLowerCase(), named = i && (i.title.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []).some(t => before.includes(t));      // a mark alone gets the title as its text
     return i ? btn(!named ? i.title.split(/\s+/).slice(0, 5).join(' ') : S(i.key).done ? 'open, done' : 'open', () => openItem(i), 'ref', {title: i.title, 'aria-label': 'Open: ' + i.title}) : '';
-  });
+  }).flat();
 }
 
 /* An answer: text with links and quotes. What belongs on the stage becomes a button. count: how many things came before. */
@@ -64,7 +64,7 @@ function answer(parts, read, key, count) {
       const q = quotes[t - 1], b = btn(t, () => {
         const open = b.nextElementSibling?.classList.contains('proof');
         if (open) b.nextElementSibling.remove();
-        else b.after(h('span', {class: 'proof'}, '“' + q.text + '”', h('span', {class: 'meta'}, [q.page && 'Page ' + q.page, read.length > 1 && read[q.source]?.title].filter(Boolean).join(', '))));
+        else b.after(h('span', {class: 'proof'}, '“' + q.text + '”', q.url ? h('span', {class: 'meta'}, ext(q.title, q.url)) : h('span', {class: 'meta'}, [q.page && 'Page ' + q.page, read.length > 1 && read[q.source]?.title].filter(Boolean).join(', '))));
         b.setAttribute('aria-expanded', String(!open));
       }, 'cite', {'aria-label': `Quote ${t}`, 'aria-expanded': 'false'});
       out.append(b);

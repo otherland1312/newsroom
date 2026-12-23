@@ -66,8 +66,9 @@ function shownPicture(s, key, item, to) {
   return h('div', {class: 'stage-in'}, h('div', {class: 'stage-scroll'}, hold, cap && h('p', {class: 'meta'}, cap)), h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Drag over a part to show it to Claude.'), btn('Show Claude all of it', async () => to.give({label: name, ...await shrink(img)}), 'link')));
 }
 
+const site = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } };
 /* The discussion on Hacker News, drawn here. A click on a name folds the comment and its answers. */
-const linked = t => t.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/).map((x, n) => n % 2 ? ext(x.length > 60 ? x.slice(0, 57) + '…' : x, x) : x);
+export const linked = (t, short) => t.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/).map((x, n) => n % 2 ? ext(short ? site(x) : x.length > 60 ? x.slice(0, 57) + '…' : x, x) : x);
 const comment = (c, depth, op) => h('details', {class: 'hn' + (depth > 7 ? ' deep' : ''), open: true, 'data-by': c.by}, h('summary', {}, h('b', {}, c.by || 'deleted'), c.by && c.by === op && h('span', {class: 'op'}, 'posted this'), h('span', {class: 'meta'}, [c.at && when(c.at), c.answers > 0 && (c.answers === 1 ? '1 answer' : c.answers + ' answers')].filter(Boolean).join(' · '))),
   c.text.map(([kind, t]) => kind === 'code' ? h('pre', {}, t) : h('p', {class: /^>/.test(t) ? 'said' : null}, linked(t))), c.below.map(x => comment(x, depth + 1, op)));
 function discussion(s, item) {

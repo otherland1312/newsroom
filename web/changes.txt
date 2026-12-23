@@ -1,3 +1,7 @@
+1.7.0, 23 December 2026
+
+New: Claude can search the web in every conversation, when you ask for it or when the sources do not have the answer. You see what it searches for, and each statement from the web has a link to its page.
+
 1.6.0, 23 December 2026
 
 New: ask Claude to put the Hacker News discussion on the stage. You see all comments with their answers, can fold threads, and can select a comment to show it to Claude. Claude can also open it at the comments of one person.

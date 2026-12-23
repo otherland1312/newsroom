@@ -700,6 +700,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-ASK-12
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Search on the web
+STATEMENT: >>>
+In every conversation Claude shall be able to search the web, when the reader asks for it or when the documents do not have the answer. The page shows what is searched for. Statements from the web are kept apart from those of the documents and have a link to their page. Claude has no other tool.
+<<<
+VERIFICATION: >>>
+Automated test, with an API key and with a plan. One real search after each change of this part.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
 [[/SECTION]]
 
 [[SECTION]]

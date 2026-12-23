@@ -1,4 +1,4 @@
-"""Ask through Claude Code, signed in with a token of the reader's Claude plan. It gets no tools, no settings and an empty folder: it can only answer."""
+"""Ask through Claude Code, signed in with a token of the reader's Claude plan. It gets no settings and an empty folder. It can answer and, when allowed, search the web, nothing else."""
 import json
 import logging
 import os

@@ -156,12 +156,12 @@ def test_plan_answers_with_quotes(client, plan):   # R-ASK-1, 2, 4, 6
     assert t["plan"] and t["used"]["percent"] == 94 and t["spent"] == 0 and len(t["messages"]) == 4 and seen == []
 
 
-def test_plan_gets_no_tools_and_no_secrets(client, plan):   # R-ASK-7
+def test_plan_gets_only_the_search_and_no_secrets(client, plan):   # R-ASK-7
     from pathlib import Path
     say(client, POST)
     s = plan()
     a = s["args"]
-    assert a[a.index("--tools") + 1] == "" and "--strict-mcp-config" in a and "SECRET-TOKEN" not in " ".join(a)
+    assert a[a.index("--tools") + 1:a.index("--tools") + 5] == ["WebSearch", "--allowedTools", "WebSearch", "--strict-mcp-config"] and "--strict-mcp-config" in a and "SECRET-TOKEN" not in " ".join(a)
     assert set(s["env"]) <= {"HOME", "PATH", "LANG", "LC_CTYPE", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "DISABLE_AUTOUPDATER"}
     assert not Path(s["cwd"]).exists()
 
@@ -173,3 +173,18 @@ def test_plan_errors_are_plain(client, plan, monkeypatch, caplog):
     assert client.get(V + "/ask", params={"key": POST}).json()["messages"] == []
     monkeypatch.setattr(settings, "AI_LIMIT", 0)      # dollars do not matter with the plan
     assert say(client, POST)[1][-1]["event"] == "done"
+
+
+def test_search_on_the_web(client, claude):   # R-ASK-12
+    _, ev = say(client, POST, "Please look it up")
+    assert [t["name"] for t in seen[0]["tools"]] == ["web_search"] and seen[0]["tools"][0]["max_uses"] == 5
+    assert "Searching the web for “agent benchmark”" in [e.get("text") for e in ev if e["event"] == "state"]
+    m = client.get(V + "/ask", params={"key": POST}).json()["messages"][-1]
+    assert "".join(p["text"] for p in m["parts"]).startswith("I will look.\n\nSomeone else") and m["cost"] > 0.01
+    assert m["parts"][-1]["quotes"][0]["url"] == "https://www.good.org/a" and m["parts"][-1]["quotes"][0]["title"] == "Good page"
+
+
+def test_plan_searches_on_the_web(client, plan):   # R-ASK-12
+    _, ev = say(client, POST, "Please look it up")
+    assert "Searching the web for “agents”" in [e.get("text") for e in ev if e["event"] == "state"] and ev[-1]["event"] == "done" and ev[-1]["stopped"] == ""
+    assert "".join(p["text"] for p in client.get(V + "/ask", params={"key": POST}).json()["messages"][-1]["parts"]) == "I will look.\n\nIt says this"
