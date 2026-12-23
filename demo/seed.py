@@ -35,11 +35,11 @@ ITEMS = [
 ]
 TODAY = ["checker", "castle", "dream", "tiles", "loop", "phone", "bridge", "tools", "tree", "rivers"]
 OLD = [      # for the room: id, kind, year, title, author, picture, facts, text
- ("r-oatmeal", "article", "2016-02-22", "Ten thousand bowls of the same soup", "", "scatter", {"hn": 780}, "Why a generator that makes a million different things can still bore its players."),
- ("r-survey", "paper", "2017-10-30", "A Survey of Generated Worlds", "", "tree", {"citations": 214}, "A map of the methods: noise, grammars, tiles, search and simulation, with the games that use them."),
- ("r-castles", "paper", "2005-01-01", "Procedural Castles on Given Ground", "", "castle", {"citations": 31}, "Finds level ground, draws the outline of the walls and puts towers where the wall bends."),
+ ("r-oatmeal", "article", "2016-02-22", "Ten thousand bowls of the same soup", "", "bowls", {"hn": 780}, "Why a generator that makes a million different things can still bore its players."),
+ ("r-survey", "paper", "2017-10-30", "A Survey of Generated Worlds", "", "methods", {"citations": 214}, "A map of the methods: noise, grammars, tiles, search and simulation, with the games that use them."),
+ ("r-castles", "paper", "2005-01-01", "Procedural Castles on Given Ground", "", "plan", {"citations": 31}, "Finds level ground, draws the outline of the walls and puts towers where the wall bends."),
  ("r-erosion", "paper", "2023-07-01", "Painting Valleys: Interactive Erosion for Artists", "", "terrain", {"citations": 46}, "Water does the detail, the artist keeps control of the large shape."),
- ("r-talk", "video", "2018-07-10", "Tiles with taste: how our island game builds its houses", "", "tiles", {}, "A talk by a developer about the rules, the exceptions and the tools around the generator."),
+ ("r-talk", "video", "2018-07-10", "Tiles with taste: how our island game builds its houses", "", "village", {}, "A talk by a developer about the rules, the exceptions and the tools around the generator."),
  ("r-critic", "article", "2022-05-03", "Endless is not a feature", "", "dusk", {"hn": 402}, "A critic asks what a player gets from the hundredth valley."),
  ("r-llm", "paper", "2025-11-20", "Let the Model Write the Generator", "", "world", {"upvotes": 74}, "A language model writes small generator programs. A second one tests if the results can be played."),
 ]
@@ -51,9 +51,11 @@ STORIES = {"world": [("Harbour bridge of Port Aurel opens after nine years", ["P
                      ("Comet Halden visible without a telescope this week", ["Where to see comet Halden tonight", "Comet Halden brightens faster than expected", "Halden comet: clear skies in the north"]),
                      ("Coastal states sign the Merrow fishing treaty", ["Merrow treaty limits deep sea fishing", "Fishing fleets protest against Merrow treaty", "What the Merrow fishing treaty means for prices"])],
            "economy": [("Copper price climbs to a record on grid demand", ["Copper record: grid builders pay any price", "Why copper is more expensive than ever, a record in charts", "Copper miners win as price sets record"]),
-                       ("Central bank of Norland holds interest rate at two percent", ["Norland holds its interest rate, for now", "Norland interest rate stays, currency falls", "No change to Norland interest rate"])],
+                       ("Central bank of Norland holds interest rate at two percent", ["Norland holds its interest rate, for now", "Norland interest rate stays, currency falls", "No change to Norland interest rate"]),
+                       ("Night trains return on twelve European routes", ["Twelve night trains return, and tickets sell out", "Night trains are back: who earns money on the routes", "Why night trains return now"])],
            "ai": [("Open model Wren runs on a phone and thinks aloud", ["Wren, an open model for the phone, tested", "Small Wren model surprises on phone benchmarks", "Wren puts a thinking model on your phone", "Open Wren model: what the phone version cannot do"]),
-                  ("Schools in Tarn try exams with AI tutors in the room", ["Tarn schools let AI tutors into the exam", "Exam with a tutor: the Tarn schools trial", "Teachers divided over AI tutors in Tarn exam"])]}
+                  ("Schools in Tarn try exams with AI tutors in the room", ["Tarn schools let AI tutors into the exam", "Exam with a tutor: the Tarn schools trial", "Teachers divided over AI tutors in Tarn exam"]),
+                  ("Museum lets visitors walk through a generated city", ["A generated city opens in the museum", "Walk through a city that no one drew: museum show", "Museum visitors get lost in a generated city"])]}
 OUTLETS = [("The Aurel Post", "GB"), ("Nordlys Daily", "NO"), ("Le Quai", "FR"), ("Lakeside Times", "US"), ("Die Brücke", "DE")]
 TRENDS = {"x-gb": ["#AurelBridge", "Halden", "Snow on Sunday", "Quiz night"], "x-us": ["Halden", "Overtime", "#Wren", "Pancakes"], "x-de": ["Halden", "#Brücke", "Zugausfall"], "bluesky": ["Comet photos", "Merrow treaty", "Small web week"], "mastodon": ["A map of every public bench", "The comet, drawn by hand"],
           "hn": ["Show HN: Rivers that carve their own valleys", "Your agent says it is done. Is it?"], "google-us": ["comet halden tonight", "copper price"], "google-de": ["komet halden", "kupferpreis"]}
@@ -134,7 +136,7 @@ def main():
                 c.execute("insert into room_item values (%s,%s,%s,%s,%s,%s)", [rid, key(i), n, k, w, Jsonb(facts)])
         for i in ("tools", "tree"):
             c.execute("insert into item_state (item_key, done) values (%s, true)", [key(i)])
-        for i in ("r-oatmeal", "tiles"):
+        for i in ("r-critic", "voxel"):
             c.execute("insert into item_state (item_key, done, star) values (%s, true, true)", [key(i)])
         # sample conversations
         say(c, chat.today_key(), "I have 20 minutes. What do I read?", f"Two things, and they belong together.\n\nYour agent says it is done. Is it? {m['checker']} Twelve minutes. It has numbers for something most people only suspect: an agent that decides itself when it is finished is wrong half of the time.\n\nThe person in the loop is tired {m['loop']} Eight minutes. The same problem from the human side. It argues that tests should refuse most work before a person sees it.\n\nIf you like the idea, keep Fork, Test, Forget {m['tree']} for tomorrow. It is a paper that turns it into a method, but at three times the cost.")
@@ -144,7 +146,7 @@ def main():
             ("That fits a game where players dig.\n\nThey disagree about who decides: in the first the program chooses the place, in the second the player does. For a building game I would start with the second. That last step is my own view, not from the sources.", [])])
         say(c, key("dream"), "Summarise this for me.", [
             ("In one sentence: a small model learns how a world behaves, and a planner uses it to try many futures before it acts.\n\nMain points:\n- It predicts a compact state, not pictures. That makes it fast.\n- It needs a tenth of the experience of a strong baseline ", [{"text": "On nine control tasks the agent needs a tenth of the experience of a strong baseline, and it runs on one ordinary graphics card.", "page": 1, "source": 0}]),
-            ("\n\nLimits: small objects that the state leaves out are lost ", [{"text": "It fails when small objects matter that the state does not keep.", "page": 1, "source": 0}]), ("\n\nWorth reading if: you care about planning, not about nice video.", [])])
+            ("\nLimits: small objects that the state leaves out are lost ", [{"text": "It fails when small objects matter that the state does not keep.", "page": 1, "source": 0}]), ("\n\nWorth reading if: you care about planning, not about nice video.", [])])
         c.execute("insert into reading (item_key, position, kind, title, url, body) values (%s, 0, 'text', 'The paper', %s, 'demo')", [key("dream"), url("dream")])
         for n, t in enumerate(("The sources in this room", "Procedural Castles on Given Ground", "I built a castle that repairs itself")):
             c.execute("insert into reading (item_key, position, kind, title, url, body) values (%s,%s,'text',%s,%s,'demo')", [rooms.key_of(rid), n, t, WEB])

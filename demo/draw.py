@@ -182,9 +182,53 @@ def tree():
     save("tree", "".join(out) + text(60, 90, "Each dot is a plan.", 26, INK, 700) + text(60, 124, "Red ones broke a test.", 23, SOFT))
 
 
+def bowls():
+    out, r = [], random.Random(6)
+    for y in range(4):
+        for x in range(7):
+            cx, cy, c = 132 + x * 156, 118 + y * 148, "#d9b27c" if (x, y) != (4, 2) else R
+            out.append(f'<path d="M{cx - 56},{cy} A56,54 0 0 0 {cx + 56},{cy} Z" fill="#8fa9c4"/><ellipse cx="{cx}" cy="{cy}" rx="56" ry="17" fill="#b9cbdd"/><ellipse cx="{cx}" cy="{cy}" rx="47" ry="12" fill="{c}"/>')
+            out += [f'<circle cx="{cx + r.uniform(-30, 30):.0f}" cy="{cy + r.uniform(-5, 5):.0f}" r="3.5" fill="#fff" fill-opacity=".75"/>' for _ in range(5)]
+    save("bowls", "".join(out), bg="#f6f1e7")
+
+
+def methods():
+    out = [text(70, 84, "Five ways to make a world", 36, INK, 700)]
+    for n, (name, use, c, a, b) in enumerate((("Noise", "hills, clouds, caves", B, 0, 9), ("Grammars", "plants, buildings", G, 1, 7), ("Tiles", "towns, dungeons", O, 3, 8), ("Search", "levels with a goal", V, 4, 9), ("Simulation", "rivers, erosion", R, 2, 9))):
+        y = 130 + n * 88
+        out.append(text(70, y + 38, name, 26, INK, 700) + f'<rect x="{270 + a * 92}" y="{y}" width="{(b - a) * 92}" height="58" rx="8" fill="{c}" fill-opacity=".85"/>' + text(290 + a * 92, y + 38, use, 22, "#fff", 600))
+    out += [text(270 + n * 184, 622, str(1985 + n * 9), 21, SOFT, 400, "middle") for n in range(5)]
+    save("methods", "".join(out))
+
+
+def plan():
+    out = [f'<path d="M{x},0 V675" stroke="#3f6d9c" stroke-width="1"/>' for x in range(0, 1201, 40)] + [f'<path d="M0,{y} H1200" stroke="#3f6d9c" stroke-width="1"/>' for y in range(0, 676, 40)]
+    out += [f'<path d="M-20,{560 - k * 62} C300,{480 - k * 80} 620,{700 - k * 62} 1220,{470 - k * 74}" fill="none" stroke="#7fa8d1" stroke-width="2.5" stroke-dasharray="9 8"/>' for k in range(7)]
+    pts = [(330, 210), (600, 130), (860, 220), (900, 440), (640, 545), (370, 460)]
+    out.append(f'<polygon points="{" ".join(f"{x},{y}" for x, y in pts)}" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="13"/>')
+    out += [f'<circle cx="{x}" cy="{y}" r="33" fill="#24507f" stroke="#fff" stroke-width="9"/>' for x, y in pts]
+    out.append('<rect x="560" y="280" width="130" height="110" fill="#24507f" stroke="#fff" stroke-width="9"/>' + text(625, 344, "keep", 24, "#fff", 600, "middle") + text(948, 226, "a tower where", 23, "#fff") + text(948, 256, "the wall bends", 23, "#fff") + text(60, 630, "dashed: height of the ground", 21, "#cfe0f1"))
+    save("plan", "".join(out), bg="#24507f")
+
+
+def village():
+    out, s, r = [], 27, random.Random(11)
+    homes = {(3, 3): ("#e9d8b4", 3), (7, 2): ("#e7b9a0", 2), (11, 4): ("#e9d8b4", 4), (4, 8): ("#c9d6c0", 2), (8, 7): ("#f0e3cc", 5), (12, 9): ("#e7b9a0", 3), (6, 12): ("#e9d8b4", 3), (10, 12): ("#c9d6c0", 2)}
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) + r.uniform(-.5, .5)
+            cx, cy = 600 + (x - y) * s * .866, 170 + (x + y) * s * .5
+            out.append(cube(cx, cy, s, "#5fa8c9" if d > 8 else "#e3cf9a" if d > 7 else "#7fb069"))
+            home = next(((c, h) for (a, b), (c, h) in homes.items() if a <= x <= a + 1 and b <= y <= b + 1), None)
+            if home and d <= 8:
+                for z in range(1, home[1] + 2):
+                    out.append(cube(cx, cy - z * s, s, home[0] if z <= home[1] else "#b5533c"))
+    save("village", "".join(out), bg="#eef5f7")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (castle, tiles, terrain, loop, chart, heat, bars, world, scatter, tree):
+    for f in (castle, tiles, terrain, loop, chart, heat, bars, world, scatter, tree, bowls, methods, plan, village):
         f()
     dusk("dusk", ("#2b3a67", "#f2a65a"), ("#8a5a6d", "#5d3f5e", "#3a2b48", "#1f1b30"), (820, 300, 70, "#ffe2a8"), 2)
     dusk("dawn", ("#8fc1d4", "#fbe7d0"), ("#9fb8ad", "#6d9488", "#3f6c66", "#1f4448"), (320, 240, 58, "#fff6de"), 7)
