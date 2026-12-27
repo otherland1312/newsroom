@@ -70,7 +70,7 @@
 .view-fit .f-foot :is(.why,.meta){font-size:14px}.view-fit .f-by{font-weight:650}
 .view-fit .f-foot .acts{gap:0 11px;margin-top:4px;font-size:13px}
 .view-fit .f-tile.done :is(.t,.f-text,.why,.f-by){color:var(--soft)}
-.view-fit .f-tile.done .f-pic{opacity:.45}
+.view-fit .f-tile.done .f-pic img{opacity:.45}
 
 /* the first item: the headline takes the full width, everything else hangs below it */
 .view-fit .f-under{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:var(--gap);margin-top:18px}

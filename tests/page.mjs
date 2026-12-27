@@ -1,0 +1,66 @@
+/* What is true for the page as a whole, checked in all views. node tests/page.mjs <page address> <debug address> <picture folder>
+   The page must run on a test database: this test changes data. */
+import {opener} from './tab.mjs';
+const [U, B, OUT] = process.argv.slice(2), API = U + '/api/v1', sl = ms => new Promise(r => setTimeout(r, ms));
+const api = async (p, o) => (await fetch(API + p, o)).json(), J = {'Content-Type': 'application/json'};
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'pass' : 'FAIL', n, v ? '' : JSON.stringify(x)) };
+const tab = opener(U, B, OUT), a = await tab(), data = await api('/newsroom'), today = data.today;
+const views = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('#view option')].map(o=>o.value))"));
+const pick = v => a.ev(`(()=>{const s=document.querySelector('#view');s.value='${v}';s.dispatchEvent(new Event('change'))})()`), looks = v => a.until(`document.body.classList.contains('view-${v}')`);
+const cur = () => a.ev("(document.querySelector('#page .cur,#page aside .det,#page .single .det')||document.querySelector('#page [data-id]')).dataset.id");
+const star = async k => !!(await api('/newsroom')).state[k]?.star;
+
+/* the look: R-CORE-7, R-ARC-8 */
+await a.key('1'); await pick(views[0]); await looks(views[0]); for (let n = 0; n < 4; n++) await a.key('j');
+const k = await cur(); ok('an item in the middle is selected', k === today[4], [k, today[4]]);
+for (const v of [...views.slice(1), views[0]]) { await pick(v); await looks(v); await sl(80); ok(v + ': the item stays selected when the look changes', await cur() === k, await cur()) }
+for (const v of views) { await pick(v); await looks(v); await a.c('Page.reload'); await sl(150); await a.until("document.querySelector('[data-id]')"); ok(v + ': a reload keeps the look', await looks(v)) }
+
+/* speed: R-QUA-1 */
+{ const times = []; for (let n = 0; n < 10; n++) { await a.c('Network.clearBrowserCache'); await a.c('Page.reload', {ignoreCache: true}); await a.until("performance.getEntriesByType('navigation')[0].loadEventEnd>0&&document.querySelector('#page [data-id]')"); times.push(await a.ev('performance.now()')) }
+  times.sort((x, y) => x - y); ok('the page can be used within 2 seconds, 10 loads, slowest but one', times[8] < 2000, times); console.log('note: slowest but one ' + Math.round(times[8]) + ' ms');
+  const act = []; for (let n = 0; n < 6; n++) act.push(await a.ev("new Promise(r=>{const t=performance.now();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'s',bubbles:true}));requestAnimationFrame(()=>setTimeout(()=>r(performance.now()-t)))})")); act.sort((x, y) => x - y);
+  ok('an action reacts within 0.1 seconds', act[4] < 100, act); console.log('note: action ' + Math.round(act[4]) + ' ms'); await sl(300) }
+
+/* saving fails: R-QUA-2 */
+{ await a.key('1'); await sl(100); const k0 = await cur(), had = await star(k0);
+  await a.c('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1}); await a.key('s');
+  ok('the page says that a star is not saved yet', await a.until("/Not saved yet/.test(document.querySelector('#toast').innerText)"), await a.ev("document.querySelector('#toast').innerText")); ok('and shows that the server is away', await a.until("/does not answer/.test(document.querySelector('.notice')?.innerText)")); ok('nothing was saved', await star(k0) === had);
+  await a.c('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
+  let there = false; for (let n = 0; n < 90 && !there; n++) { await sl(100); there = await star(k0) !== had } ok('it is saved by itself when the server is back', there); await a.key('u'); await sl(200) }
+
+/* remarks: R-REM-1, R-REM-4, R-REM-5, R-REM-6 */
+{ for (const r of await api('/remarks')) await fetch(API + '/remarks/' + r.id, {method: 'DELETE'});
+  await a.size(390, 844); await a.key('1'); await sl(150); await a.ev('scrollTo(0,0)'); await a.key('r'); const p = JSON.parse(await a.ev("(()=>{const b=document.querySelector('#page h1,#page h2,#page .t').getBoundingClientRect();return JSON.stringify({x:b.left+20,y:b.top+10})})()")); await a.click(p.x, p.y);
+  ok('phone: a remark can be made', await a.until("!!document.querySelector('#remark-form textarea')")); await a.c('Input.insertText', {text: 'from the phone'});
+  ok('kind is improvement at first', await a.ev("[...document.querySelectorAll('#remark-form [aria-pressed=true],#remark-form :checked,#remark-form .on')].some(e=>/improvement/i.test(e.value+e.innerText+(e.parentElement?.innerText||'')))"), await a.ev("document.querySelector('#remark-form').outerHTML.slice(0,900)"));
+  await a.ev("[...document.querySelectorAll('#remark-form button,#remark-form label')].find(b=>/bad pick/i.test(b.innerText)).click()"); await a.ev("[...document.querySelectorAll('#remark-form button')].find(b=>b.textContent==='Save').click()"); await sl(300);
+  let [r] = await api('/remarks'); ok('kind and width are saved', r?.kind === 'bad pick' && r.place.width === 390, r); await a.size(1440, 1000);
+  await fetch(API + '/remarks', {method: 'POST', headers: J, body: JSON.stringify({text: 'place is gone', place: {page: 'today', view: views[0], element: '.not-there > b', x: 1, y: 1}})}); await sl(200);
+  await a.key('m'); await sl(100); await a.key('7'); await sl(150); ok('a remark without its place stays in the list', await a.ev("/place is gone/.test(document.querySelector('#page').innerText)&&document.querySelectorAll('.remark').length===2")); await a.key('1'); await a.key('m'); await a.key('7'); await sl(100);
+  await a.ev("[...document.querySelectorAll('.remark')].find(x=>/from the phone/.test(x.innerText)).querySelector('.acts button').click()"); await a.until("document.querySelector('#remark-form textarea')?.value==='from the phone'"); await a.ev("document.querySelector('#remark-form textarea').value='changed'"); await a.ev("[...document.querySelectorAll('#remark-form button')].find(b=>b.textContent==='Save').click()"); await sl(300);
+  ok('a remark can be changed', (await api('/remarks')).some(x => x.text === 'changed'));
+  await a.ev("[...document.querySelectorAll('.remark')].find(x=>/changed/.test(x.innerText)).querySelectorAll('.acts button')[1].click()"); await sl(400); ok('and deleted', (await api('/remarks')).length === 1); for (const x of await api('/remarks')) await fetch(API + '/remarks/' + x.id, {method: 'DELETE'}) }
+
+/* readable: R-QUA-6 */
+const contrast = `(()=>{const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),rgb=s=>{c.clearRect(0,0,1,1);c.fillStyle=s;c.fillRect(0,0,1,1);const d=c.getImageData(0,0,1,1).data;return [d[0],d[1],d[2],d[3]/255]},
+  lum=x=>{const f=x.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]},over=(t,u)=>t.slice(0,3).map((v,i)=>v*t[3]+u[i]*(1-t[3])),out=new Map(),w=document.createTreeWalker(document.body,4);
+  for(let n;n=w.nextNode();){const e=n.parentElement;if(!n.data.trim()||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})||e.closest('option,script,style,[disabled],:disabled')||!e.getClientRects().length)continue;
+    const layers=[];let img=false;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);if(s.backgroundImage!=='none'){img=true;break}const b=rgb(s.backgroundColor);if(b[3]>0)layers.push(b);if(b[3]===1)break}if(img)continue;
+    let g=rgb(getComputedStyle(document.documentElement).getPropertyValue('--none')||'white').slice(0,3);if(!layers.length||layers.at(-1)[3]<1)g=matchMedia('(prefers-color-scheme:dark)').matches?[17,21,22]:[255,255,255];for(const l of layers.reverse())g=over(l,g);
+    const s=getComputedStyle(e);let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;const t=rgb(s.color);t[3]*=op;const f=over(t,g),[p,q]=[lum(f),lum(g)].sort((m,n)=>n-m),r=(p+.05)/(q+.05);
+    if(r<4.5)out.set(e.className+'|'+e.tagName+'|'+s.color,[+r.toFixed(2),e.tagName+'.'+e.className,n.data.trim().slice(0,30)])}return JSON.stringify([...out.values()].slice(0,8))})()`;
+const poor = async name => { const l = JSON.parse(await a.ev(contrast)); ok('contrast is at least 4.5 to 1, ' + name, !l.length, l) };
+await a.key('1'); await a.key('s'); await a.key('e'); await sl(200);      // starred and finished items have colours of their own
+for (const dk of [0, 1]) { await a.dark(dk); for (const v of views) { await a.key('1'); await pick(v); await looks(v); await sl(200); await poor(`today, ${v}, ${dk ? 'dark' : 'light'}`) }
+  for (const [n, name] of [['2', 'hot topics'], ['3', 'rooms'], ['4', 'everything'], ['5', 'starred'], ['6', 'NotebookLM'], ['7', 'remarks'], ['8', 'interests'], ['9', 'sources'], ['0', 'ideas']]) { await a.key(n); await sl(250); await poor(`${name}, ${dk ? 'dark' : 'light'}`) } }
+await a.dark(0); await a.key('1');
+/* 200 percent: a window of 1440 has 720 points then */
+await a.size(720, 500); for (const v of views) { await pick(v); await looks(v); await sl(100); ok(v + ': 200 percent zoom needs no sideways scroll', await a.ev('document.documentElement.scrollWidth<=innerWidth')) } await a.size(1440, 1000);
+/* the keyboard reaches everything that can be pressed */
+for (const v of views) { await pick(v); await looks(v); const l = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&getComputedStyle(e).cursor==='pointer'&&!e.closest('a[href],button,select,input,textarea,summary,label')&&!e.closest('[data-id]')?.querySelector('button.t,.t button')).slice(0,3).map(e=>e.tagName+'.'+e.className))")); ok(v + ': no place that only a mouse can press', !l.length, l);
+  const n = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('button,a[href],input,select,textarea')].filter(e=>e.getClientRects().length&&!(e.tabIndex<0&&e.closest('[aria-hidden=true]'))&&!(e.innerText||e.getAttribute('aria-label')||e.title||e.labels?.length||e.placeholder||e.querySelector('img[alt]:not([alt=\"\"])')||'').toString().trim()).slice(0,3).map(e=>e.outerHTML.slice(0,120)))")); ok(v + ': every button has a name', !n.length, n) }
+{ await a.ev('document.activeElement.blur();scrollTo(0,0)'); const seen = new Set(); for (let n = 0; n < 25; n++) { await a.c('Input.dispatchKeyEvent', {type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9}); await a.c('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9}); seen.add(await a.ev("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.__n??=window.__n=(window.__n||0)+1)+'|'+e.tagName+'|'+(e.innerText||e.id).slice(0,20)+'|'+(s.outlineStyle!=='none')})()")) }
+  ok('Tab goes through the page', seen.size > 12, [...seen]); ok('the place of the keyboard can be seen', [...seen].filter(x => x.endsWith('false')).length === 0, [...seen].filter(x => x.endsWith('false'))) }
+ok('no errors in the page', !a.errs.filter(x => !/ERR_INTERNET_DISCONNECTED/.test(x)).length, a.errs.slice(0, 3));
+await a.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASS'); process.exit(bad ? 1 : 0);

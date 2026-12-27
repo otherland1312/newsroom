@@ -1,0 +1,541 @@
+{
+ "DELETE /api/v1/ask": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "DELETE /api/v1/ideas/{iid}": {
+  "body": [],
+  "must": [
+   "iid"
+  ],
+  "query": [
+   "iid"
+  ]
+ },
+ "DELETE /api/v1/interests/{iid}": {
+  "body": [],
+  "must": [
+   "iid"
+  ],
+  "query": [
+   "iid"
+  ]
+ },
+ "DELETE /api/v1/remarks/{rid}": {
+  "body": [],
+  "must": [
+   "rid"
+  ],
+  "query": [
+   "rid"
+  ]
+ },
+ "DELETE /api/v1/rooms/{rid}": {
+  "body": [],
+  "must": [
+   "rid"
+  ],
+  "query": [
+   "rid"
+  ]
+ },
+ "GET /api/v1/ask": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "GET /api/v1/discussion": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "GET /api/v1/events": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/ideas": {
+  "answer": {
+   "each": {
+    "body": {},
+    "changed_at": {},
+    "created_at": {},
+    "from_key": {},
+    "from_title": {},
+    "from_url": {},
+    "goes_to": {},
+    "id": {},
+    "link": {},
+    "note": {},
+    "state": {},
+    "target": {},
+    "title": {}
+   }
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/interests": {
+  "answer": {
+   "each": {
+    "count": {},
+    "id": {},
+    "name": {},
+    "own": {},
+    "titles": {},
+    "weight": {},
+    "words": {}
+   }
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/items/text": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "GET /api/v1/newsroom": {
+  "answer": {
+   "api": {},
+   "away_days": {},
+   "catch_up": {},
+   "day": {},
+   "fetching": {},
+   "items": {
+    "each": {
+     "author": {},
+     "blocked": {},
+     "body": {},
+     "discussion": {
+      "comments": {},
+      "url": {}
+     },
+     "figures": {},
+     "figures_known": {},
+     "first_seen": {},
+     "full_url": {},
+     "key": {},
+     "kind": {},
+     "links": {
+      "each": {
+       "name": {},
+       "url": {}
+      }
+     },
+     "mark": {},
+     "model": {},
+     "more_text": {},
+     "picture": {},
+     "published": {},
+     "reasons": {
+      "each": {
+       "code": {},
+       "name": {},
+       "open": {},
+       "points": {},
+       "tier": {}
+      }
+     },
+     "score": {},
+     "source_id": {},
+     "sources": {},
+     "talked": {},
+     "title": {},
+     "title_topics": {},
+     "topics": {},
+     "url": {},
+     "words": {}
+    }
+   },
+   "kept": {},
+   "state": {},
+   "today": {},
+   "topics": {},
+   "updated": {},
+   "version": {}
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/page": {
+  "body": [],
+  "must": [
+   "key",
+   "n"
+  ],
+  "query": [
+   "key",
+   "n"
+  ]
+ },
+ "GET /api/v1/picture": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key",
+   "n"
+  ]
+ },
+ "GET /api/v1/preference": {
+  "answer": {
+   "avoid": {},
+   "picks": {}
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/remarks": {
+  "answer": {
+   "each": {
+    "app_version": {},
+    "changed_at": {},
+    "created_at": {},
+    "done_version": {},
+    "id": {},
+    "item_key": {},
+    "item_title": {},
+    "kind": {},
+    "place": {},
+    "requirement": {},
+    "state": {},
+    "text": {}
+   }
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/remarks/open.md": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/rooms": {
+  "answer": {},
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/rooms/{rid}": {
+  "body": [],
+  "must": [
+   "rid"
+  ],
+  "query": [
+   "rid"
+  ]
+ },
+ "GET /api/v1/search": {
+  "body": [],
+  "must": [
+   "q"
+  ],
+  "query": [
+   "q"
+  ]
+ },
+ "GET /api/v1/shown/{n}": {
+  "body": [],
+  "must": [
+   "n"
+  ],
+  "query": [
+   "n"
+  ]
+ },
+ "GET /api/v1/sources": {
+  "answer": {
+   "disk_free": {},
+   "disk_low": {},
+   "inbox": {
+    "connected": {},
+    "senders": {}
+   },
+   "sources": {
+    "each": {
+     "enabled": {},
+     "id": {},
+     "kind": {},
+     "last_count": {},
+     "last_error": {},
+     "last_ok": {},
+     "last_try": {},
+     "name": {},
+     "site": {},
+     "stored": {},
+     "tier": {}
+    }
+   }
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "GET /api/v1/topics": {
+  "answer": {
+   "countries": {},
+   "failing": {},
+   "groups": {
+    "each": {
+     "id": {},
+     "name": {},
+     "stories": {}
+    }
+   },
+   "headlines": {},
+   "key": {},
+   "names": {},
+   "outlets": {},
+   "trends": {
+    "each": {
+     "at": {},
+     "id": {},
+     "items": {},
+     "name": {}
+    }
+   },
+   "updated": {}
+  },
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "PATCH /api/v1/ideas/{iid}": {
+  "body": [
+   "body",
+   "goes_to",
+   "link",
+   "note",
+   "state",
+   "target",
+   "title"
+  ],
+  "must": [
+   "iid"
+  ],
+  "query": [
+   "iid"
+  ]
+ },
+ "PATCH /api/v1/interests/{iid}": {
+  "body": [
+   "name",
+   "weight",
+   "words"
+  ],
+  "must": [
+   "iid"
+  ],
+  "query": [
+   "iid"
+  ]
+ },
+ "PATCH /api/v1/preference": {
+  "body": [
+   "avoid",
+   "picks"
+  ],
+  "must": [],
+  "query": []
+ },
+ "PATCH /api/v1/remarks/{rid}": {
+  "body": [
+   "done_version",
+   "kind",
+   "requirement",
+   "state",
+   "text"
+  ],
+  "must": [
+   "rid"
+  ],
+  "query": [
+   "rid"
+  ]
+ },
+ "PATCH /api/v1/sources/{sid}": {
+  "body": [
+   "enabled",
+   "name",
+   "tier"
+  ],
+  "must": [
+   "sid"
+  ],
+  "query": [
+   "sid"
+  ]
+ },
+ "PATCH /api/v1/state": {
+  "body": [
+   "changes",
+   "client"
+  ],
+  "must": [
+   "changes"
+  ],
+  "query": []
+ },
+ "POST /api/v1/ask": {
+  "body": [
+   "selected",
+   "shown",
+   "text"
+  ],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "POST /api/v1/figures": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
+ "POST /api/v1/ideas": {
+  "body": [
+   "body",
+   "key",
+   "title"
+  ],
+  "must": [
+   "title"
+  ],
+  "query": []
+ },
+ "POST /api/v1/interests": {
+  "body": [
+   "name",
+   "weight",
+   "words"
+  ],
+  "must": [
+   "name",
+   "words"
+  ],
+  "query": []
+ },
+ "POST /api/v1/interests/preview": {
+  "body": [
+   "words"
+  ],
+  "must": [
+   "words"
+  ],
+  "query": []
+ },
+ "POST /api/v1/listen": {
+  "body": [
+   "audio",
+   "key",
+   "languages"
+  ],
+  "must": [
+   "audio"
+  ],
+  "query": []
+ },
+ "POST /api/v1/refresh": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "POST /api/v1/remarks": {
+  "body": [
+   "item_key",
+   "item_title",
+   "kind",
+   "place",
+   "text"
+  ],
+  "must": [
+   "text"
+  ],
+  "query": []
+ },
+ "POST /api/v1/rooms": {
+  "body": [
+   "goal",
+   "name"
+  ],
+  "must": [
+   "name"
+  ],
+  "query": []
+ },
+ "POST /api/v1/rooms/{rid}/more": {
+  "body": [
+   "text"
+  ],
+  "must": [
+   "rid"
+  ],
+  "query": [
+   "rid"
+  ]
+ },
+ "POST /api/v1/sources": {
+  "body": [
+   "kind",
+   "name",
+   "tier",
+   "url"
+  ],
+  "must": [
+   "url"
+  ],
+  "query": []
+ },
+ "POST /api/v1/today/rebuild": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "POST /api/v1/visit": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
+ "PUT /api/v1/inbox/{address}": {
+  "body": [
+   "decision"
+  ],
+  "must": [
+   "address",
+   "decision"
+  ],
+  "query": [
+   "address"
+  ]
+ }
+}

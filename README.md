@@ -122,7 +122,7 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **Background and views are separate.** The [background](backend/newsroom) does not know how things look. A new file in [`web/views`](web/views) is a new look.
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources).
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
-- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet.
+- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [This table](docs/requirements/TESTS.md) shows the tests for each one.
 
 ## Try it
 
@@ -195,6 +195,10 @@ tests/all.sh
 ```
 
 Tests of the background, and checks in a real browser for each of the six looks. They use the invented items of the demo, so the news of the day does not change the result. They need Docker, uv, Node and a headless Chromium (`npx playwright install chromium-headless-shell`). GitHub runs them for each change.
+
+- **Requirements:** each test names the requirement it checks. The run stops when something that is built has no test and no written manual check. The result is [this table](docs/requirements/TESTS.md), open manual checks included.
+- **No steps back:** `tests/interface.json` records what the looks rely on. A change that takes something away fails.
+- **On your server:** `tests/server.sh` checks the address, that there is no other door, the restart, and that a backup can be read back.
 
 ## How it was made
 

@@ -2246,7 +2246,7 @@ STATEMENT: >>>
 Each Must requirement shall have an automated test, or a written manual check if automation is not possible. The tests shall run before every update.
 <<<
 VERIFICATION: >>>
-Trace from requirement to test. No gap.
+`tests/trace.py`: trace from requirement to test. No gap.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2365,12 +2365,12 @@ One reader. Publishing adds rules and reviews.
 
 [NON_REQUIREMENT]
 UID: X-5
-TITLE: AI summaries
+TITLE: List of the day chosen by a model
 STATEMENT: >>>
-The newsroom does not summarise or rank with a language model in these releases.
+No language model chooses or orders the list of the day. Summaries, answers and the choice for a room come from a model, only when the reader asks for them.
 <<<
 RATIONALE: >>>
-The selection comes first. Can be added later as a labelled note.
+The reader can see and change the rules that choose.
 <<<
 
 [[/SECTION]]

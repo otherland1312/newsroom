@@ -21,7 +21,7 @@ def listen(client, audio, **k):
     return client.post(V + "/listen", json={"audio": base64.b64encode(audio).decode(), **k})
 
 
-def test_speech_becomes_text(client, claude, speech, monkeypatch):   # noqa: F811
+def test_speech_becomes_text(client, claude, speech, monkeypatch):   # R-ASK-13   # noqa: F811
     assert client.get(V + "/ask", params={"key": POST}).json()["ears"]
     assert listen(client, b"").json() == {"text": ""}
     monkeypatch.setattr(settings, "LANGUAGES", ["en", "fr"])
@@ -33,6 +33,6 @@ def test_speech_becomes_text(client, claude, speech, monkeypatch):   # noqa: F81
     assert client.post(V + "/listen", json={"audio": "<x>"}).status_code == 422
 
 
-def test_without_the_program(client, claude, monkeypatch):   # noqa: F811
+def test_without_the_program(client, claude, monkeypatch):   # R-ASK-13   # noqa: F811
     monkeypatch.setattr(settings, "EARS", "")
     assert not client.get(V + "/ask", params={"key": POST}).json()["ears"] and listen(client, b"x").status_code == 503

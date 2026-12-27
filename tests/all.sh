@@ -9,7 +9,12 @@ fi
 (cd backend && uv sync -q --frozen)
 docker exec newsroom-test-db dropdb -U newsroom --if-exists --force demo 2>/dev/null; docker exec newsroom-test-db createdb -U newsroom demo
 (cd backend && NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/demo NEWSROOM_CACHE=$PICTURES NEWSROOM_OFFLINE=1 .venv/bin/python ../demo/seed.py) || exit 1
-(cd backend && .venv/bin/python -m pytest -q > "$out/pytest.txt" 2>&1; r=$?; tail -1 "$out/pytest.txt"; exit $r) & a=$!
+python3 tests/trace.py || exit 1      # does each requirement have a test?
+some="../tests/test_system.py ../tests/test_sources.py ../tests/test_rooms.py ../tests/test_topics.py ../tests/test_figures.py"      # two groups, each with its own database
+docker exec newsroom-test-db createdb -U newsroom newsroom2 2>/dev/null
+background() { n=$1; shift; (cd backend && NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/newsroom$n .venv/bin/python -m pytest -q "$@" > "$out/pytest$n.txt" 2>&1; r=$?; tail -1 "$out/pytest$n.txt"; exit $r); }
+background "" $(printf -- '--ignore=%s ' $some) & a=$!
+background 2 $some & c=$!
 tests/browser.sh "$out" & b=$!
-bad=0; wait $a || bad=1; wait $b || bad=1
+bad=0; wait $a || bad=1; wait $c || bad=1; wait $b || bad=1
 [ $bad = 0 ] && echo "All tests pass." || echo "TESTS FAILED, see $out"; exit $bad

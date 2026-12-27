@@ -18,13 +18,13 @@ def many(kinds=("hf", "arxiv", "model", "article", "substack", "video", "hn"), n
 
 
 @pytest.mark.parametrize("n", [5, 10, 15, 20, 40])
-def test_the_number_is_exact(n):
+def test_the_number_is_exact(n):   # R-CORE-2
     assert sum(s["n"] for s in choose.shares(SLOTS, n)) == n
     assert len(choose.pick(many(), SLOTS, set(), AGE, 5, (), n)) == n
 
 
 @pytest.mark.parametrize("n", [5, 15])
-def test_strong_interests_replace_the_weakest(n):
+def test_strong_interests_replace_the_weakest(n):   # R-CORE-2, R-INT-3
     """More interests than places left must not make the list longer."""
     strong = [f"strong {k}" for k in range(4)]
     items = many(score=8) + [item(90 + k, score=5, topics=[t]) for k, t in enumerate(strong)]
