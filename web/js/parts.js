@@ -70,11 +70,11 @@ export function readable(text) {
 const texts = new Map(), loading = new Set();
 /* big: the large window. It loads the full text by itself. */
 export function detail(i, ctx, big) {
-  if (big && (i.more_text || /^(article|substack|hn)$/.test(i.kind)) && !texts.has(i.key) && !loading.has(i.key)) { loading.add(i.key); fullText(i).then(t => { texts.set(i.key, t); const e = document.querySelector('#story .txt'); if (e?.closest('.det').dataset.id === i.key) { e.replaceChildren(...readable(t)); e.nextElementSibling?.matches('.link') && e.nextElementSibling.remove() } }, () => {}) }
+  if (big && (i.more_text || /^(article|substack|hn)$/.test(i.kind)) && !texts.has(i.key) && !loading.has(i.key)) { loading.add(i.key); fullText(i).then(t => { texts.set(i.key, t); const e = document.querySelector('#story .det>.txt'); if (e?.closest('.det').dataset.id === i.key) { e.replaceChildren(...readable(t)); e.nextElementSibling?.matches('.link') && e.nextElementSibling.remove() } }, () => {}) }
   const text = h('div', {class: 'txt'}, readable(texts.get(i.key) || i.body || 'The source sends only the title.'));
   return h('div', {class: 'det', 'data-id': i.key},
     h('p', {class: 'meta'}, w.KIND[i.kind] + ' · ' + w.meta(i)), h('h2', {}, i.title), i.author && h('p', {class: 'by'}, i.author),
-    actions(i, ctx, 'button'), gallery(i, ctx), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
+    actions(i, ctx, 'button'), big && ctx.takeaway?.(i), gallery(i, ctx), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
     h('h3', {}, w.textLabel(i)), text,
     i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.replaceChildren(...readable(texts.get(i.key))); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
     h('h3', {}, i.room ? 'Why it is in this room' : 'Why it was picked'),

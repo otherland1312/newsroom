@@ -22,7 +22,7 @@ const side = () => view.detail === 'side' && !narrow();
 export const where = () => ({page, view: view.id, view_version: view.version});
 
 /* What a view gets. A view needs nothing else. */
-const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, point: $('#story') ? (i, f) => { if (!isDocked()) { dockChat($('#story'), i); fillStory() } mine = {id: 'mine', kind: 'figure', n: f.position, title: 'Figure ' + (f.position + 1), whole: true, of: i.key}; put('mine') } : null, title: '', summary: '', notice: null, end: null, sections: [],
+const ctx = () => ({current, takeaway, asking: $('#story.with-chat') ? current : null, point: $('#story') ? (i, f) => { if (!isDocked()) { dockChat($('#story'), i); fillStory() } mine = {id: 'mine', kind: 'figure', n: f.position, title: 'Figure ' + (f.position + 1), whole: true, of: i.key}; put('mine') } : null, title: '', summary: '', notice: null, end: null, sections: [],
   show: i => { const again = current === i.key && open; current = i.key; open = view.detail === 'side' && narrow() ? !again : true; render(); if (view.detail === 'dialog') story(i) },
   read: i => { act.open(i); current = i.key; open = true; render(); if (!side() && view.detail === 'dialog') story(i) },
   select: i => { current = i.key; open = false; render() },
@@ -138,7 +138,7 @@ function fillStory() {
   const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
   if (d.dataset.of !== i.key) { d.dataset.of = i.key; if (onIt === 'poster') onIt = null; waits = i.key; clearTimeout(soon); st.loadPoster(i.key); soon = setTimeout(() => { if ($('#story') && current === i.key) st.posterAlone(i) }, 3000) }
   const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
-  m.replaceChildren(h('div', {class: 'top'}), h('div', {class: 'det'}, takeaway(i)), detail(i, ctx(), true)); m.scrollTop = y;
+  m.replaceChildren(h('div', {class: 'top'}), detail(i, ctx(), true)); m.scrollTop = y;
   fillStage(true);
 }
 /* The stage (R-ASK-10) takes the place of the item while something is shown. It is drawn again only when it changes, so that a simulation keeps running. */

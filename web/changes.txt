@@ -1,3 +1,8 @@
+1.13.1, 27 December 2026
+
+Better: "What to take away" stands below the title.
+Fixed: with it, the full text of an article could stay short.
+
 1.13.0, 27 December 2026
 
 New: posters come in stages. A quick first version, then the full poster that builds on it. What you ask Claude to change in between is put into the full one too (R-POST-8).
