@@ -13,7 +13,7 @@ one() {
   .venv/bin/uvicorn newsroom.api:app --port $port --log-level warning > "$out/server-$v.log" 2>&1 & s=$!
   "$chrome" $CHROME_ARGS --use-fake-ui-for-media-stream --use-fake-device-for-media-stream ${VOICE:+--use-file-for-fake-audio-capture=$VOICE} --remote-debugging-port=$((port + 100)) --user-data-dir="$prof" about:blank > /dev/null 2>&1 & c=$!
   for _ in $(seq 80); do curl -s -o /dev/null http://localhost:$port/health && break; sleep 0.1; done
-  script=browser.mjs; [ $v = page ] && script=page.mjs
+  script=browser.mjs; [[ $v = page || $v = speed ]] && script=page.mjs
   timeout 90 node ../tests/$script http://localhost:$port http://127.0.0.1:$((port + 100)) "$out" $v > "$out/result-$v.txt" 2>&1; r=$?
   kill $s $c $k; wait $s $c $k 2>/dev/null; rm -rf "$prof"; pg dropdb -U newsroom --force $db
   return $r

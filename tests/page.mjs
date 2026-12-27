@@ -1,7 +1,7 @@
 /* What is true for the page as a whole, checked in all views. node tests/page.mjs <page address> <debug address> <picture folder>
    The page must run on a test database: this test changes data. */
 import {opener} from './tab.mjs';
-const [U, B, OUT] = process.argv.slice(2), API = U + '/api/v1', sl = ms => new Promise(r => setTimeout(r, ms));
+const [U, B, OUT, only] = process.argv.slice(2), API = U + '/api/v1', sl = ms => new Promise(r => setTimeout(r, ms));
 const api = async (p, o) => (await fetch(API + p, o)).json(), J = {'Content-Type': 'application/json'};
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'pass' : 'FAIL', n, v ? '' : JSON.stringify(x)) };
 const tab = opener(U, B, OUT), a = await tab(), data = await api('/newsroom'), today = data.today;
@@ -10,17 +10,18 @@ const pick = v => a.ev(`(()=>{const s=document.querySelector('#view');s.value='$
 const cur = () => a.ev("(document.querySelector('#page .cur,#page aside .det,#page .single .det')||document.querySelector('#page [data-id]')).dataset.id");
 const star = async k => !!(await api('/newsroom')).state[k]?.star;
 
+/* speed: R-QUA-1. Alone, after all others: beside seven other browsers it would measure the computer, not the page */
+if (only === 'speed') { const times = []; for (let n = 0; n < 10; n++) { await a.c('Network.clearBrowserCache'); await a.c('Page.reload', {ignoreCache: true}); await a.until("performance.getEntriesByType('navigation')[0].loadEventEnd>0&&document.querySelector('#page [data-id]')"); times.push(await a.ev('performance.now()')) }
+  times.sort((x, y) => x - y); ok('the page can be used within 2 seconds, 10 loads, slowest but one', times[8] < 2000, times); console.log('note: slowest but one ' + Math.round(times[8]) + ' ms');
+  const act = []; for (let n = 0; n < 6; n++) act.push(await a.ev("new Promise(r=>{const t=performance.now();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'s',bubbles:true}));requestAnimationFrame(()=>setTimeout(()=>r(performance.now()-t)))})")); act.sort((x, y) => x - y);
+  ok('an action reacts within 0.1 seconds', act[4] < 100, act); console.log('note: action ' + Math.round(act[4]) + ' ms'); await sl(300)
+  await a.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASS'); process.exit(bad ? 1 : 0) }
+
 /* the look: R-CORE-7, R-ARC-8 */
 await a.key('1'); await pick(views[0]); await looks(views[0]); for (let n = 0; n < 4; n++) await a.key('j');
 const k = await cur(); ok('an item in the middle is selected', k === today[4], [k, today[4]]);
 for (const v of [...views.slice(1), views[0]]) { await pick(v); await looks(v); await sl(80); ok(v + ': the item stays selected when the look changes', await cur() === k, await cur()) }
 for (const v of views) { await pick(v); await looks(v); await a.c('Page.reload'); await sl(150); await a.until("document.querySelector('[data-id]')"); ok(v + ': a reload keeps the look', await looks(v)) }
-
-/* speed: R-QUA-1 */
-{ const times = []; for (let n = 0; n < 10; n++) { await a.c('Network.clearBrowserCache'); await a.c('Page.reload', {ignoreCache: true}); await a.until("performance.getEntriesByType('navigation')[0].loadEventEnd>0&&document.querySelector('#page [data-id]')"); times.push(await a.ev('performance.now()')) }
-  times.sort((x, y) => x - y); ok('the page can be used within 2 seconds, 10 loads, slowest but one', times[8] < 2000, times); console.log('note: slowest but one ' + Math.round(times[8]) + ' ms');
-  const act = []; for (let n = 0; n < 6; n++) act.push(await a.ev("new Promise(r=>{const t=performance.now();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'s',bubbles:true}));requestAnimationFrame(()=>setTimeout(()=>r(performance.now()-t)))})")); act.sort((x, y) => x - y);
-  ok('an action reacts within 0.1 seconds', act[4] < 100, act); console.log('note: action ' + Math.round(act[4]) + ' ms'); await sl(300) }
 
 /* saving fails: R-QUA-2 */
 { await a.key('1'); await sl(100); const k0 = await cur(), had = await star(k0);

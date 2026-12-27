@@ -17,4 +17,5 @@ background "" $(printf -- '--ignore=%s ' $some) & a=$!
 background 2 $some & c=$!
 tests/browser.sh "$out" & b=$!
 bad=0; wait $a || bad=1; wait $c || bad=1; wait $b || bad=1
+tests/browser.sh "$out" speed || bad=1      # alone, so that it measures the page
 [ $bad = 0 ] && echo "All tests pass." || echo "TESTS FAILED, see $out"; exit $bad

@@ -85,7 +85,7 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-HOST-8 | Update and go back | `test_background.py` migration down and up | Go back one version on the server, then forward again. open: Not done with this version. |
 | R-HOST-9 | Message when it fails | `test_system.py` one message when something is wrong | A message when a login has expired. open: Not built yet. Only the message for 24 hours without news, and for a full disk, exists. |
 | R-HOST-10 | Accounts and logins (R2) | `test_background.py` two devices<br>`test_background.py` change is announced<br>`browser.mjs` other device sees it |  |
-| R-QUA-1 | Fast | `page.mjs` speed | Ten loads on a phone with mobile data. open: Not done. The automated test measures on a computer. |
+| R-QUA-1 | Fast | `page.mjs` speed. Alone, after all others: beside seven other browsers it would measure the computer, not the page | Ten loads on a phone with mobile data. open: Not done. The automated test measures on a computer. |
 | R-QUA-2 | Nothing gets lost | `test_background.py` two devices<br>`test_system.py` confirmed changes survive a crash<br>`page.mjs` saving fails |  |
 | R-QUA-3 | Outside content is never trusted | `test_background.py` hostile feed<br>`test_background.py` home network is out of reach<br>`browser.mjs` answer is text, not HTML |  |
 | R-QUA-4 | Automated tests | none | `tests/trace.py` stops the tests when a built requirement has neither a test nor a line here. 2026-12-27: It runs before each update and on GitHub. |
