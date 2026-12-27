@@ -1,4 +1,4 @@
-1.10.1, 27 December 2026
+1.10.2, 27 December 2026
 
 Better: the top bar keeps its shape on computers with wider letters.
 
