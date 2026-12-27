@@ -1,0 +1,95 @@
+"""Posters that teach the topic of an item (R-POST), and texts that can be read (R-READ)."""
+import time
+
+from fake_claude import seen
+from newsroom import db, fetch, poster, reading, settings
+from test_ask import KEY, POST, claude, plan   # noqa: F401
+from test_background import V, by_key
+
+
+def ready(client, key=POST):
+    for _ in range(200):
+        p = client.get(V + "/poster", params={"key": key}).json()
+        if p["state"] != "working":
+            return p
+        time.sleep(0.02)
+    raise AssertionError(p)
+
+
+def make(client, key=POST, wish=""):
+    r = client.post(V + "/poster", params={"key": key}, json={"wish": wish})
+    return r.status_code, ready(client, key)
+
+
+def test_poster_is_made_from_the_whole_source(client, claude):   # R-POST-1, R-POST-2   # noqa: F811
+    assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none" and seen == []      # nothing without the reader
+    code, p = make(client)
+    assert code == 202 and p["state"] == "ready" and p["title"] == "How a tested agent works" and p["html"].startswith("<style>") and p["cost"] > 0
+    m = seen[-1]
+    assert "The agent passed the test." in m["messages"][0]["content"][0]["source"]["data"] and "Weak evidence" in str(m["messages"]) and m["output_config"]["effort"] == "high" and m["max_tokens"] > 30000 and not m.get("tools")
+    assert by_key(client)[POST]["poster"] and client.get(V + "/ask", params={"key": POST}).json()["messages"] == []      # beside the chat
+    make(client, "arxiv:2612.00001")
+    assert seen[-1]["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
+
+
+def test_poster_is_changed_and_an_old_one_stays_when_that_fails(client, claude):   # R-POST-3   # noqa: F811
+    make(client)
+    _, p = make(client, wish="to be about checks")
+    assert "check itself" in p["html"] and "test itself" in str(seen[-1]["messages"]) and "to be about checks" in str(seen[-1]["messages"])
+    _, q = make(client, wish="only half of it")
+    assert q["state"] == "ready" and q["html"] == p["html"] and "did not finish" in q["error"]
+    client.delete(V + "/poster", params={"key": POST})
+    assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none"
+
+
+def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # R-POST-3   # noqa: F811
+    del claude["https://arxiv.org/pdf/2612.00001"]
+    _, p = make(client, "arxiv:2612.00001")
+    assert p["state"] == "failed" and "could not be read" in p["error"]
+    for key, status in (("url:nowhere", 404), ("news:2026-01-01", 422)):
+        assert client.post(V + "/poster", params={"key": key}, json={}).status_code == status
+    monkeypatch.setattr(settings, "AI_LIMIT", 0)
+    assert client.post(V + "/poster", params={"key": POST}, json={}).status_code == 402
+    with db.pool.connection() as c:
+        c.execute("insert into poster (item_key) values (%s)", [POST])
+    monkeypatch.setattr(settings, "AI_LIMIT", 20)
+    assert client.post(V + "/poster", params={"key": POST}, json={}).status_code == 409      # one at a time
+    poster.wake()
+    assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "failed"
+    assert KEY not in caplog.text
+
+
+def test_poster_with_the_plan(client, plan, monkeypatch):   # R-POST-1   # noqa: F811
+    _, p = make(client)
+    s = plan()
+    a = s["args"]
+    assert "did not finish" in p["error"]      # this simulated program answers something else
+    assert a[a.index("--effort") + 1] == "high" and a[a.index("--tools") + 1] == "" and s["env"]["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "60000" and "learning posters" in " ".join(a)
+
+
+def test_item_with_a_poster_is_kept(client, claude, net):   # R-POST-3   # noqa: F811
+    make(client)
+    with db.pool.connection() as c:
+        c.execute("update item set first_seen = current_date - 90")
+    net.clear()
+    fetch.fetch_all()
+    with db.pool.connection() as c:
+        assert [r["key"] for r in c.execute("select key from item")] == [POST]
+
+
+def test_steps_are_told():   # R-POST-2
+    assert poster.step_of("thinking") == "" and poster.step_of("<poster title='x'><h1>One") == "Drawing the poster"
+    assert poster.step_of("<poster><h1>One</h1><h2>The <b>second</b></h2><h2>Th") == "Drawing “The second”"
+
+
+PAGE = b"<html><body><nav>Menu</nav><article><h1>T</h1><p>First part, long enough to be read.</p><h2>What we did</h2><p>We tested.</p><ul><li><p>one thing</p></li><li>two things</li><li></li></ul><p>" + b"More words here. " * 60 + b"</p></article></body></html>"
+
+
+def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa: F811
+    claude["https://hamel.dev/1"] = PAGE
+    t = client.get(V + "/items/text", params={"key": POST, "nice": True}).json()["body"].split("\n\n")
+    assert t[1:6] == ["First part, long enough to be read.", "## What we did", "We tested.", "- one thing", "- two things"] and "Menu" not in str(t)
+    claude.pop("https://hamel.dev/1")
+    assert "## What we did" in client.get(V + "/items/text", params={"key": POST, "nice": True}).json()["body"]      # loaded once
+    assert client.get(V + "/items/text", params={"key": POST}).json()["body"] == "Only the teaser."
+    assert reading.readable("arxiv:2612.00001") is None

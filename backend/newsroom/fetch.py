@@ -118,6 +118,7 @@ def fetch_all(only=None):
                 c.execute("""delete from item i where first_seen < current_date - %s
                     and not exists (select 1 from item_state s where s.item_key = i.key and (s.star or s.queued))
                     and not exists (select 1 from message m where m.item_key = i.key)
+                    and not exists (select 1 from poster p where p.item_key = i.key and p.html <> '')
                     and not exists (select 1 from room_item r where r.item_key = i.key) and key not like 'room:%%'""", [settings.KEEP_DAYS])
                 c.execute("""select pg_notify('newsroom', '{"table": "items"}')""")
             return True

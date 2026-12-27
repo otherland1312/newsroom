@@ -273,6 +273,14 @@ When I want to know more about a topic, I get the best articles and papers about
 SOURCE: User, 2026-12-23
 
 [NEED]
+UID: N-20
+TITLE: Learn a topic from a poster
+STATEMENT: >>>
+Instead of some pictures and an abstract, I get a poster about the topic of an item, wider than the window of today, so that I can really get into the topic and learn it.
+<<<
+SOURCE: User, 2026-12-27
+
+[NEED]
 UID: N-11
 TITLE: Good software
 STATEMENT: >>>
@@ -997,6 +1005,97 @@ Automated tests of the background, the command and the page.
 RELATIONS:
 - TYPE: Parent
   VALUE: N-19
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Posters and readable texts (R1)
+
+[REQUIREMENT]
+UID: R-POST-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Poster about the topic
+STATEMENT: >>>
+When the reader asks for it, a Claude of its own shall read the whole source of an item and make a poster that teaches its topic: the question, what one must know before, the central idea as a picture, how it works, something to try, the evidence, the limits, and questions to check oneself.
+<<<
+RATIONALE: >>>
+Reader, 27 December 2026: a poster for the specific topic, to get really into the topic and learn it.
+<<<
+VERIFICATION: >>>
+Automated tests. Reading of real posters.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Made in the background
+STATEMENT: >>>
+The page shall show what is being done. The reader can go on reading and chatting, and gets a message when the poster is ready.
+<<<
+VERIFICATION: >>>
+Automated tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Kept and changeable
+STATEMENT: >>>
+The poster shall stay with its item and be shown first when the item is opened. The reader shall be able to have it changed and to delete it. An older poster stays when a change fails.
+<<<
+VERIFICATION: >>>
+Automated tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Large
+STATEMENT: >>>
+The poster shall use the whole width and height of the browser window, with or without Claude at the side. It runs in the closed frame of R-ASK-11.
+<<<
+VERIFICATION: >>>
+Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-READ-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Text that can be read
+STATEMENT: >>>
+The full text of an article and the answers of Claude shall have paragraphs, lists and headings where the source has them.
+<<<
+RATIONALE: >>>
+Remarks 2, 3 and 4 of the reader.
+<<<
+VERIFICATION: >>>
+Automated tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
 
 [[/SECTION]]
 

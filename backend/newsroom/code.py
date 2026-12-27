@@ -76,16 +76,16 @@ def reason(text):
     return "Claude Code could not answer. The log on the server says more."
 
 
-def stream(system, talk, search=False):
+def stream(system, talk, search=False, effort="medium", most=None, wait=WAIT):
     """search: Claude may search the web, and nothing else."""
     from .ask import key
     with tempfile.TemporaryDirectory(prefix="ask-") as home:
-        env = {"HOME": home, "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8", "CLAUDE_CODE_OAUTH_TOKEN": key(), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1"}
+        env = {"HOME": home, "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8", "CLAUDE_CODE_OAUTH_TOKEN": key(), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", **({"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(most)} if most else {})}
         errors = tempfile.TemporaryFile()
-        p = subprocess.Popen([program(), "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose", "--model", settings.AI_MODEL, "--effort", "medium",
+        p = subprocess.Popen([program(), "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose", "--model", settings.AI_MODEL, "--effort", effort,
                               "--system-prompt", system, "--tools", *(["WebSearch", "--allowedTools", "WebSearch"] if search else [""]), "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence"],
                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, cwd=home, env=env)
-        clock = threading.Timer(WAIT, p.kill)
+        clock = threading.Timer(wait, p.kill)
         clock.start()
         try:
             try:

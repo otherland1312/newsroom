@@ -80,12 +80,12 @@ THE WEB. You can search the web. Do it when the reader asks for it, or when a go
 SEARCHES = 5
 
 
-def stream(system, talk, search=False):
+def stream(system, talk, search=False, effort="medium", most=16000, wait=300):
     """Ask through the programming interface, with a key. Paid by use."""
     tools = {"tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": SEARCHES, "allowed_callers": ["direct"]}]} if search else {}
     dollars = 0
     for _ in range(4):      # a long search can pause, and goes on when it is sent back
-        m = yield from one_request(system, talk, tools)
+        m = yield from one_request(system, talk, tools, effort, most, wait)
         dollars += cost(m.model, m.usage)
         if m.stop_reason != "pause_turn":
             break
@@ -93,9 +93,9 @@ def stream(system, talk, search=False):
     yield End(m.model, m.stop_reason, dollars)
 
 
-def one_request(system, talk, tools):
-    with client().beta.messages.stream(model=settings.AI_MODEL, max_tokens=16000, system=system, messages=talk, cache_control={"type": "ephemeral"},
-                                       output_config={"effort": "medium"}, betas=["server-side-fallback-2026-07-01"], fallbacks="default", **tools) as s:
+def one_request(system, talk, tools, effort, most, wait):
+    with client().with_options(timeout=wait).beta.messages.stream(model=settings.AI_MODEL, max_tokens=most, system=system, messages=talk, cache_control={"type": "ephemeral"},
+                                       output_config={"effort": effort}, betas=["server-side-fallback-2026-07-01"], fallbacks="default", **tools) as s:
         yield from s
         return s.get_final_message()
 

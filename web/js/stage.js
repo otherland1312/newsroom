@@ -39,11 +39,11 @@ export function onStage(s, key, item, to) {
   frame = now = null;
   if (s.kind === 'discussion') return discussion(s, s.n ? byMark(s.n) : item);
   if (s.kind !== 'made') return shownPicture(s, key, item, to);
-  if (!s.whole) return h('div', {class: 'stage-in'}, h('p', {class: 'stage-wait working'}, s.live ? `Claude is making “${s.title}”…` : `“${s.title}” was not finished. Ask Claude to show it again.`));
+  if (!s.whole) return h('div', {class: 'stage-in'}, s.wait || h('p', {class: 'stage-wait working'}, s.live ? `Claude is making “${s.title}”…` : `“${s.title}” was not finished. Ask Claude to show it again.`));
   const fault = h('p', {class: 'stage-foot neg', role: 'alert', hidden: true});
   frame = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: s.title, referrerpolicy: 'no-referrer'});
   now = {s, key, to, fault, frame};
-  return h('div', {class: 'stage-in'}, frame, fault, h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Made by Claude.'), btn('Show Claude what I see', () => frame?.contentWindow.postMessage({look: true}, '*'), 'link'), btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
+  return h('div', {class: 'stage-in'}, frame, fault, h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Made by Claude.'), btn('Show Claude what I see', () => frame?.contentWindow.postMessage({look: true}, '*'), 'link'), s.more, btn(s.more ? 'Start it again' : 'Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
 }
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;

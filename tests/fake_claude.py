@@ -7,6 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 seen = []
 IDEA = 'A card. <idea title="A checker for handovers">\n## Idea\nTest handovers, see https://example.org/x.\n## Smallest first step\nTen of them.\n</idea> Save it if you like it.'
 
+POSTER = '''<poster title="How a tested agent works"><style>.g{display:grid;grid-template-columns:repeat(12,1fr);gap:32px}.g>*{min-width:0}h1{font-size:clamp(34px,5vw,84px)}@media(max-width:900px){.g{display:block}}</style><h1>Can an agent test itself?</h1><div class="g"><section style="grid-column:span 8"><h2>The test comes last</h2><svg viewBox="0 0 800 300" width="100%"><rect width="500" height="120" fill="var(--c1)"/><text x="10" y="200" font-size="20" fill="var(--ink)">illustration, invented values</text></svg><img id="f" src="figure:0" alt="From the source"></section><section style="grid-column:span 4"><h2>Try it</h2><label>Steps <input id="n" type="range" max="9" value="3"></label><p id="r"></p><button id="b">Ask Claude</button><details><summary>Why last?</summary>Because of this.</details></section></div>
+<script>document.querySelector('#b').onclick = () => ask('Why does the test come last?'); fetch('/api/v1/newsroom').then(() => 'OPEN', () => 'closed').then(x => document.querySelector('#r').textContent = 'newsroom ' + x)</script></poster>'''
+
 
 class Fake(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -57,7 +60,7 @@ Promise.all([t('api', () => fetch('/api/v1/newsroom')), t('web', () => fetch('ht
             send("content_block_stop", index=2)
             n = 3
         web = {"type": "web_search_result_location", "url": "https://www.good.org/a", "title": "Good page", "encrypted_index": "x", "cited_text": "It is new."}
-        for text, c in ((IDEA, None),) if "an idea" in q else (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
+        for text, c in ((POSTER if "to be different" not in q else POSTER.replace("test itself", "check itself"), None),) if "the poster" in q and "half" not in q else (('<poster title="x"><h2>One</h2>', None),) if "the poster" in q else ((IDEA, None),) if "an idea" in q else (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
             send("content_block_start", index=n, content_block={"type": "text", "text": "", **({"citations": []} if c else {})})
             for k in range(0, len(text), 12):
                 send("content_block_delta", index=n, delta={"type": "text_delta", "text": text[k:k + 12]})

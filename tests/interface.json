@@ -26,6 +26,15 @@
    "iid"
   ]
  },
+ "DELETE /api/v1/poster": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
  "DELETE /api/v1/remarks/{rid}": {
   "body": [],
   "must": [
@@ -111,7 +120,8 @@
    "key"
   ],
   "query": [
-   "key"
+   "key",
+   "nice"
   ]
  },
  "GET /api/v1/newsroom": {
@@ -146,6 +156,7 @@
      "model": {},
      "more_text": {},
      "picture": {},
+     "poster": {},
      "published": {},
      "reasons": {
       "each": {
@@ -197,6 +208,15 @@
   "query": [
    "key",
    "n"
+  ]
+ },
+ "GET /api/v1/poster": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
   ]
  },
  "GET /api/v1/preference": {
@@ -464,6 +484,17 @@
    "audio"
   ],
   "query": []
+ },
+ "POST /api/v1/poster": {
+  "body": [
+   "wish"
+  ],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
  },
  "POST /api/v1/refresh": {
   "body": [],

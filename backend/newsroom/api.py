@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, pictures, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -51,6 +51,7 @@ async def life(app):
     pool.open()
     fetch.seed()
     rooms.wake()
+    poster.wake()
     stop.clear()
     ear = asyncio.create_task(listen())
     if settings.FETCH_EVERY:
@@ -162,11 +163,14 @@ def newsroom():
 
 
 @app.get(V + "/items/text")
-def full_text(key: str):
+def full_text(key: str, nice: bool = False):
+    """nice: with headings, lists and paragraphs, read from the page of the source when it allows that."""
     with pool.connection() as c:
         r = c.execute("select body from place where item_key = %s order by length(body) desc limit 1", [key]).fetchone()
     if not r:
         raise HTTPException(404)
+    if nice and (t := reading.readable(key)):
+        return {"key": key, "body": t}
     return {"key": key, "body": r["body"]}
 
 
@@ -324,6 +328,32 @@ def pdf_page(key: str, n: int):
 @app.delete(V + "/ask", status_code=204)
 def forget(key: str):
     ask.forget(key)
+
+
+# ---------- posters ----------
+
+class Wish(Strict):
+    wish: str = Field("", max_length=2000)      # what should be different from the poster that is there
+
+
+@app.get(V + "/poster")
+def get_poster(key: str):
+    return poster.get(key)
+
+
+@app.post(V + "/poster", status_code=202)
+def make_poster(key: str, w: Wish):
+    """The event "poster" tells each step and when it is ready."""
+    try:
+        poster.start(key, w.wish.strip())
+    except ask.Refused as ex:
+        raise HTTPException(ex.status, str(ex)) from None
+    return {"ok": True}
+
+
+@app.delete(V + "/poster", status_code=204)
+def delete_poster(key: str):
+    poster.delete(key)
 
 
 # ---------- remarks ----------

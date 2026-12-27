@@ -73,12 +73,14 @@ def answer(day=None):
         updated = c.execute("select max(last_ok) as t from source").fetchone()["t"]
         fetching = c.execute("select exists (select 1 from pg_locks where locktype = 'advisory' and objid = 7702 and granted) as f").fetchone()["f"]
         talked = {r["item_key"] for r in c.execute("select distinct item_key from message")}
-    keep = talked | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"]}
+        posters = {r["item_key"] for r in c.execute("select item_key from poster where html <> ''")}
+    keep = talked | posters | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"]}
     out = []
     for i in built:
         if i["key"] in keep or i["age"] <= 30 or i["kind"] == "model":
             i = {k: v for k, v in i.items() if not k.startswith("_") and k != "age"}
             i["talked"] = i["key"] in talked
+            i["poster"] = i["key"] in posters
             i["mark"] = hashlib.sha1(i["key"].encode()).hexdigest()[:8]
             i["figures"] = figures.get(i["key"], [])
             i["picture"] = bool(i["figures"]) or (i["picture"] and i["key"] not in looked)

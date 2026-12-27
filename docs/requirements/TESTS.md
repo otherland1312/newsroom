@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-87 requirements are built. 85 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+92 requirements are built. 90 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Automated tests | Manual checks |
 |---|---|---|---|
@@ -46,7 +46,12 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-IDEA-1 | Handover from a conversation | `test_ideas.py` claude knows the ideas and saves nothing<br>`browser.mjs` idea comes as a card, nothing is saved yet |  |
 | R-IDEA-2 | Management of ideas | `test_ideas.py` life of an idea<br>`browser.mjs` no approval without a destination<br>`browser.mjs` idea is approved with the changes |  |
 | R-IDEA-3 | No start by the newsroom | `test_ideas.py` command |  |
-| R-IDEA-4 | Deep dive rooms (R1) | `test_ideas.py` command |  |
+| R-IDEA-4 | Posters and readable texts (R1) | `test_ideas.py` command |  |
+| R-POST-1 | Poster about the topic | `test_poster.py` poster is made from the whole source<br>`test_poster.py` poster with the plan<br>`browser.mjs` poster is made and shown |  |
+| R-POST-2 | Made in the background | `test_poster.py` poster is made from the whole source<br>`test_poster.py` steps are told<br>`browser.mjs` poster is made and shown |  |
+| R-POST-3 | Kept and changeable | `test_poster.py` poster is changed and an old one stays when that fails<br>`test_poster.py` poster errors are plain<br>`test_poster.py` item with a poster is kept |  |
+| R-POST-4 | Large | `browser.mjs` poster uses the whole width |  |
+| R-READ-1 | Deep dive rooms (R1) | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
 | R-ROOM-1 | A room for a topic | `test_rooms.py` room is built and grows<br>`browser.mjs` room shows its parts |  |
 | R-ROOM-2 | Sources by topic, from all years | `test_rooms.py` search by topic |  |
 | R-ROOM-3 | A choice with an order and reasons | `test_rooms.py` room is built and grows<br>`browser.mjs` reason of the room is shown |  |

@@ -29,6 +29,7 @@ export function actions(i, ctx, style = 'text') {
     flip('star', s.star, s.star ? 'Starred' : 'Star', 's'),
     i.full_url && flip('queue', s.queued, s.queued ? 'In NotebookLM' : 'NotebookLM', 'n'),
     ctx.asking !== i.key && btn([i.talked ? 'Investigate further' : 'Investigate', k('a')], () => ctx.ask(i), b ? 'b' : null, {title: 'Large, with Claude at the side'}),
+    b && ctx.poster && btn([i.poster ? 'Poster' : 'Make a poster', k('p')], () => ctx.poster(i), 'b', {title: 'A large poster that teaches the topic, made by Claude from the whole source'}),
     flip('done', s.done, 'Done', 'e'),
     b && btn(['Hide', k('x')], () => ctx.act('hide', i), 'b'),
     b && ctx.dive && btn('Deep dive', () => ctx.dive(i), 'b', {title: 'Open a room about this topic'}));
@@ -54,16 +55,28 @@ function zoom(i, f) {
   d.addEventListener('close', () => { const t = d.querySelector('#toast'); if (t) document.body.append(t); d.remove() });
   document.body.append(d); d.showModal();
 }
+/* Text of a source or of Claude as headings, lists and paragraphs. A text that comes in one piece is cut after every few sentences, so that it can be read. */
+export function readable(text) {
+  const out = [];
+  let parts = text.split(/\n{2,}/);
+  if (parts.length === 1 && text.length > 700) { parts = ['']; for (const s of text.split(/(?<=[.!?][”"’)]?)\s+(?=[\p{Lu}“"‘(])/u)) { if (parts.at(-1).length > 420) parts.push(''); parts.push((parts.pop() + ' ' + s).trim()) } }
+  for (const p of parts.map(x => x.trim()).filter(Boolean)) {
+    if (p.startsWith('## ')) out.push(h('h4', {}, p.slice(3)));
+    else if (/^- /.test(p)) { const l = p.split(/\n(?=- )/).map(x => h('li', {}, x.slice(2))); out.at(-1)?.tagName === 'UL' ? out.at(-1).append(...l) : out.push(h('ul', {}, l)) }
+    else out.push(h('p', {}, p));
+  }
+  return out;
+}
 const texts = new Map(), loading = new Set();
 /* big: the large window. It loads the full text by itself. */
 export function detail(i, ctx, big) {
-  if (big && i.more_text && !texts.has(i.key) && !loading.has(i.key)) { loading.add(i.key); fullText(i).then(t => { texts.set(i.key, t); const e = document.querySelector('#story .txt'); if (e?.closest('.det').dataset.id === i.key) { e.textContent = t; e.nextElementSibling?.matches('.link') && e.nextElementSibling.remove() } }, () => {}) }
-  const text = h('p', {class: 'txt'}, texts.get(i.key) || i.body || 'The source sends only the title.');
+  if (big && (i.more_text || /^(article|substack|hn)$/.test(i.kind)) && !texts.has(i.key) && !loading.has(i.key)) { loading.add(i.key); fullText(i).then(t => { texts.set(i.key, t); const e = document.querySelector('#story .txt'); if (e?.closest('.det').dataset.id === i.key) { e.replaceChildren(...readable(t)); e.nextElementSibling?.matches('.link') && e.nextElementSibling.remove() } }, () => {}) }
+  const text = h('div', {class: 'txt'}, readable(texts.get(i.key) || i.body || 'The source sends only the title.'));
   return h('div', {class: 'det', 'data-id': i.key},
     h('p', {class: 'meta'}, w.KIND[i.kind] + ' · ' + w.meta(i)), h('h2', {}, i.title), i.author && h('p', {class: 'by'}, i.author),
     actions(i, ctx, 'button'), gallery(i, ctx), i.model && h('p', {class: 'meta facts'}, w.facts(i)),
     h('h3', {}, w.textLabel(i)), text,
-    i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.textContent = texts.get(i.key); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
+    i.more_text && !texts.has(i.key) && btn('Show the full text', async e => { const b = e.currentTarget; try { texts.set(i.key, await fullText(i)); text.replaceChildren(...readable(texts.get(i.key))); b.remove() } catch { message('The text could not be loaded.') } }, 'link'),
     h('h3', {}, i.room ? 'Why it is in this room' : 'Why it was picked'),
     i.room ? h('p', {}, [i.room.why, i.room.facts.length > 0 && i.room.facts.join(', ') + '.'].filter(Boolean).join(' ') || 'Chosen by its numbers.') : h('table', {class: 'pts'}, h('tbody', {}, i.reasons.map(r => h('tr', {}, h('td', {}, w.reason(r)), h('td', {class: r.points < 0 ? 'neg' : null}, (r.points > 0 ? '+' : r.points < 0 ? '−' : '') + Math.abs(r.points)))),
       h('tr', {}, h('td', {}, 'Total, out of 10'), h('td', {}, String(i.score))))),

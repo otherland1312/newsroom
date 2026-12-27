@@ -73,6 +73,21 @@ function answer(parts, read, key, count) {
       out.append(b);
     });
   }
+  return inBlocks(out);
+}
+/* Paragraphs and lists of an answer. The words, links and quotes stay the same nodes. */
+function inBlocks(from) {
+  const out = h('div', {class: 'answer'}); let box = null, list = null;
+  const begin = item => { if (item) { list ||= out.appendChild(h('ul')); box = list.appendChild(h('li')) } else { list = null; box = out.appendChild(h('p')) } };
+  for (const n of [...from.childNodes]) {
+    if (n.nodeType !== 3) { if (n.matches('.shown,.idea-in')) { box = list = null; out.append(n) } else { if (!box) begin(false); box.append(n) } continue }
+    n.data.split(/(\n+)/).forEach((t, k) => {
+      if (k % 2) { box = null; return }
+      if (!t || !box && !t.trim()) return;
+      if (!box) { const item = /^\s*[-•] /.test(t); begin(item); t = t.replace(item ? /^\s*[-•] / : /^\s+/, ''); const lead = !item && /^\p{Lu}[^.:!?]{2,30}:(?=\s|$)/u.exec(t)?.[0]; if (lead) { box.append(h('strong', {}, lead)); t = t.slice(lead.length) } }
+      box.append(t);
+    });
+  }
   return out;
 }
 /* An idea in an answer (R-IDEA-1). Only the reader saves it. */

@@ -28,6 +28,7 @@ const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, poi
   select: i => { current = i.key; open = false; render() },
   act: (name, i) => run(name, i),
   ask: i => { current = i.key; open = true; render(); story(); dockChat($('#story'), i); fillStory() },
+  poster: i => { current = i.key; open = true; render(); story(); poster(i) },
   openInline: i => view.detail === 'side' && narrow() && open && current === i.key ? detail(i, ctx()) : null,
   dive: i => { closeStory(); go('rooms'); prefill(i.title) },
   seeAll: kinds => { st.filter.kind = new Set(kinds); st.filter.topic.clear(); st.search(''); go('all') }});
@@ -135,26 +136,37 @@ function story(about) {
 }
 function fillStory() {
   const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
+  if (d.dataset.of !== i.key) { d.dataset.of = i.key; if (onIt === 'poster') onIt = null; first = true; st.loadPoster(i.key) }
   const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
   m.replaceChildren(h('div', {class: 'top'}), detail(i, ctx(), true)); m.scrollTop = y;
   fillStage(true);
 }
 /* The stage (R-ASK-10) takes the place of the item while something is shown. It is drawn again only when it changes, so that a simulation keeps running. */
-let onIt = null, mine = null, drawnStage = '';
-const put = id => { onIt = id; fillStage() };
+let onIt = null, mine = null, drawnStage = '', first = false;      // first: this item was just opened and shows its poster, when it has one
+/* The poster of an item (R-POST), as a thing on the stage. */
+function posterOf(i) {
+  const p = st.posters.get(i.key); if (!p || p.state === 'none') return null;
+  const made = p.state === 'ready', again = () => { const t = prompt('What should be different? Claude makes the poster again.'); if (t?.trim()) st.makePoster(i.key, t.trim()) };
+  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, step: p.step + p.state + p.error + p.made_at, more: made && [btn('Change it', again, 'link'), btn('Delete it', () => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }, 'link')],
+    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, p.state === 'working' ? [h('p', {class: 'working'}, p.step + '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
+}
+async function poster(i) { first = false; await st.loadPoster(i.key); if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); if ($('#story') && current === i.key && posterOf(i)) put('poster') }
+const put = id => { first = false; onIt = id; fillStage() };
 function fillStage(anew) {
   const d = $('#story'), i = st.item(current); if (!d || !i) return;
-  const key = isDocked() ? chatKey() : i.key, all = [...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], s = all.find(x => x.id === onIt); if (!s) onIt = null;
-  const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, newest.map(x => [x.id, x.title])]);
+  const key = isDocked() ? chatKey() : i.key, p = posterOf(i), all = [...(p ? [p] : []), ...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], _ = first && p?.whole && (onIt = 'poster'), s = all.find(x => x.id === onIt); if (!s) onIt = null; if (p?.whole || st.posters.has(i.key)) first = false;
+  d.classList.toggle('wide', onIt === 'poster');
+  const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, s?.step, newest.map(x => [x.id, x.title])]);
   if (!anew && mark === drawnStage && (!s || d.querySelector('.stage'))) return;
-  const old = d.querySelector('.stage'), id = JSON.stringify([key, onIt, s?.whole, s?.live && !s.whole]); drawnStage = mark;
+  const old = d.querySelector('.stage'), id = JSON.stringify([key, onIt, s?.whole, s?.live && !s.whole, s?.step]); drawnStage = mark;
   const top = h('div', {class: 'top'}, newest.length > 0 && h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'On the stage'}, btn('The item', () => put(null), onIt ? null : 'on', {'aria-pressed': String(!onIt)}), newest.map(x => btn(x.title, () => put(x.id), x.id === onIt ? 'on' : null, {'aria-pressed': String(x.id === onIt), title: x.title}))), btn('Close', () => d.close(), 'link'));
   d.querySelector('.story-main').hidden = !!s;
   if (!s) { old?.remove(); d.querySelector('.story-main .top').replaceWith(top); return }
   if (old?.dataset.shown === id) return old.querySelector('.top').replaceWith(top);
-  const to = {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, key, i, to)); box.dataset.shown = id;
+  const to = onIt === 'poster' ? {give: x => talkAbout(i, () => giveClaude(chatKey(), x)), ask: t => talkAbout(i, () => prepareQuestion(chatKey(), t)), repair: t => st.makePoster(i.key, t)} : {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, onIt === 'poster' ? i.key : key, i, to)); box.dataset.shown = id;
   old ? old.replaceWith(box) : d.querySelector('.story-main').after(box);
 }
+function talkAbout(i, then) { if (!isDocked()) { dockChat($('#story'), i); fillStory() } then() }
 onOpenIdea(id => { closeStory(); if (matchMedia('(max-width:640px)').matches) toggleChat(false); openIdea(id); go('ideas') });
 const seen = new Set();
 onStageNews({open: (key, id) => {
@@ -191,7 +203,7 @@ async function setView(id) {
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
 
-const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
+const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['p', 'poster: learn the topic of the item'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
 function help() { box('Keys', h('dl', {}, KEYS.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))) }
 async function changes() { box('What changed', h('p', {class: 'pre'}, await (await fetch('/changes.txt')).text())) }
 function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), content, btn('Close', () => d.close(), 'b')); d.addEventListener('close', () => { rescueToast(); d.remove() }); body.append(d); d.showModal() }
@@ -203,7 +215,7 @@ addEventListener('keydown', async e => {
   const i = st.item(current) && page !== 'remarks' && page !== 'sources' && page !== 'hot' && page !== 'interests' && st.item(current);
   const any = {j: () => move(1), k: () => move(-1), '/': () => { go('all'); $('#q').focus() }, '?': help, u: st.undo, b: () => st.send(st.queue(), true), r: startRemark, t: () => $('#story:not(.with-chat)') ? ctx().ask(st.item(current)) : toggleChat(), m: togglePins, v: () => setView(views[(views.indexOf(view) + 1) % views.length].id)};
   const one = {o: () => { if (i.url) { window.open(i.url, '_blank', 'noopener'); act.open(i) } else ctx().read(i) }, d: () => { open = true; render(); if (!side()) view.detail === 'dialog' ? story(i) : find() }, h: () => i.discussion ? window.open(i.discussion.url, '_blank', 'noopener') : st.message('No Hacker News discussion known for this item.'),
-    e: () => { run('done', i); find() }, a: () => ctx().ask(i), s: () => act.star(i), n: () => i.full_url ? act.queue(i) : st.message('This mail has no public address. NotebookLM cannot load it.'), x: () => { run('hide', i); find() }, c: async () => { if (i.url && await st.copy(i.url)) st.message('Link copied.') }};
+    e: () => { run('done', i); find() }, a: () => ctx().ask(i), p: () => ctx().poster(i), s: () => act.star(i), n: () => i.full_url ? act.queue(i) : st.message('This mail has no public address. NotebookLM cannot load it.'), x: () => { run('hide', i); find() }, c: async () => { if (i.url && await st.copy(i.url)) st.message('Link copied.') }};
   one.Enter = one.o;
   const f = /^[0-9]$/.test(k) ? () => go(PAGES[(+k || 10) - 1][0]) : any[k] || (i && one[k]);
   if (f) { e.preventDefault(); f() }

@@ -1,3 +1,8 @@
+1.11.0, 27 December 2026
+
+New: posters. "Make a poster" on an item (key p): a second Claude reads the whole source and makes a large poster that teaches the topic, with drawings, something to try, the evidence, the limits and questions to check yourself. It takes some minutes and you can go on reading. The poster stays with the item and is shown first when you open it. "Change it" makes it again with your wish (R-POST).
+Better: the full text of an article and the answers of Claude have paragraphs, lists and headings (R-READ-1, remarks 2, 3 and 4).
+
 1.10.3, 27 December 2026
 
 Better: in the look Fit, the text under the picture of a finished item can be read again (R-QUA-6).

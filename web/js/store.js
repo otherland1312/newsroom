@@ -134,7 +134,7 @@ export async function send(list, go) {
   change(l.map(i => i.key), {queued: false, sent: true, done: true}, `${l.length} ${l.length > 1 ? 'links' : 'link'} copied. In NotebookLM: Add source, Website, paste.` + (l.length < list.length ? ' Mails without a public address were left out.' : ''));
   if (go) window.open('https://notebooklm.google.com/', '_blank', 'noopener');
 }
-export const fullText = async i => (await call('GET', '/items/text?key=' + encodeURIComponent(i.key))).body;
+export const fullText = async i => (await call('GET', '/items/text?nice=true&key=' + encodeURIComponent(i.key))).body;
 export const pictureOf = (i, n = 0) => `${API}/picture?key=${encodeURIComponent(i.key)}&n=${n}`;
 /* Figures of an item that nobody has looked at yet. Asked once, when the reader opens the item. */
 const asked = new Set();
@@ -143,6 +143,20 @@ export async function wantFigures(i) {
   asked.add(i.key);
   try { await call('POST', '/figures?key=' + encodeURIComponent(i.key), {}) } catch {}   // the event "items" brings them
 }
+
+/* ---------- posters ---------- */
+export const posters = new Map();
+export async function loadPoster(key) {
+  const old = posters.get(key);
+  try { posters.set(key, await call('GET', '/poster?key=' + encodeURIComponent(key))) } catch { return }
+  const p = posters.get(key);
+  if (old?.state === 'working' && p.state === 'ready' && !p.error) { message('The poster “' + p.title + '” is ready.'); load() }
+  else if (old?.state === 'working' && p.error) message(p.error);
+  changed();
+}
+/* wish: what should be different from the poster that is there */
+export async function makePoster(key, wish = '') { try { await call('POST', '/poster?key=' + encodeURIComponent(key), {wish}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
+export async function deletePoster(key) { try { await call('DELETE', '/poster?key=' + encodeURIComponent(key)) } catch { message('Not deleted: the server does not answer.') } await loadPoster(key); load() }
 
 /* ---------- ideas ---------- */
 export async function loadIdeas() { try { store.ideas = await call('GET', '/ideas'); changed() } catch { store.offline = true; changed() } }
@@ -257,9 +271,10 @@ export function live() {
     if (d.table === 'topics' && store.hot) loadTopics();
     if (d.table === 'remark') loadRemarks();
     if (d.table === 'idea' && store.ideas) loadIdeas();
+    if (d.table === 'poster' && posters.has(d.key)) loadPoster(d.key);
     if (d.table === 'message' && talks.has(d.key)) loadTalk(d.key);
   };
   e.onerror = () => { lost = true };
-  e.onopen = () => { if (lost || store.offline) { lost = false; load(); if (wantedRoom !== null) openRoom(wantedRoom); flush() } };
+  e.onopen = () => { if (lost || store.offline) { lost = false; load(); if (wantedRoom !== null) openRoom(wantedRoom); for (const [k, p] of posters) if (p.state === 'working') loadPoster(k); flush() } };
   addEventListener('focus', () => { if (Date.now() - (store.at || 0) > 3e5) load() });
 }
