@@ -84,7 +84,7 @@ def content(text, things):
 
 def pdf_of(item_key):
     with db.pool.connection() as c:
-        r = c.execute("select url from reading where item_key = %s and kind = 'pdf' order by position limit 1", [item_key]).fetchone()
+        r = c.execute("select url from reading where item_key = %s and (kind = 'pdf' or note like 'The PDF is very large%%') order by position limit 1", [item_key]).fetchone()
     return r and r["url"]
 
 

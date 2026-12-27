@@ -351,6 +351,16 @@ def make_poster(key: str, w: Wish):
     return {"ok": True}
 
 
+@app.post(V + "/poster/back")
+def poster_back(key: str):
+    """The poster before its last change."""
+    try:
+        poster.back(key)
+    except ask.Refused as ex:
+        raise HTTPException(ex.status, str(ex)) from None
+    return {"ok": True}
+
+
 @app.delete(V + "/poster", status_code=204)
 def delete_poster(key: str):
     poster.delete(key)

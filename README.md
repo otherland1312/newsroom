@@ -55,6 +55,7 @@ The rest is there when you want more.
 | | |
 |---|---|
 | **Investigate** | One item, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
+| **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
@@ -79,6 +80,14 @@ The chat knows all sources of the room and has read the most important ones in f
 <p align="center">
 <img src="docs/img/item.webp" width="900" alt="One paper, large, with its diagram. At its side Claude has summarised it and shows a quote from page 1.">
 </p>
+
+### Learn a topic from a poster
+
+<p align="center">
+<img src="docs/img/poster.webp" width="900" alt="A poster that fills the window: To change a generated world, edit its memory. At the right, two rows of drawings show a cabin that comes back when only the screen was edited, and a cottage that stays when the memory was edited.">
+</p>
+
+A real poster, made from a [paper of 24 December 2026](https://arxiv.org/abs/2612.41455). It goes on below with the steps, a small simulation and the results.
 
 ### Show each other things
 

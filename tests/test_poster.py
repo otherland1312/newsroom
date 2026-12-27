@@ -93,3 +93,39 @@ def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa
     assert "## What we did" in client.get(V + "/items/text", params={"key": POST, "nice": True}).json()["body"]      # loaded once
     assert client.get(V + "/items/text", params={"key": POST}).json()["body"] == "Only the teaser."
     assert reading.readable("arxiv:2612.00001") is None
+
+
+def test_pages_of_a_very_large_pdf_are_seen(client, claude, monkeypatch):   # R-POST-1   # noqa: F811
+    monkeypatch.setattr(reading, "PDF_MOST", 10)
+    monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1]\nWe show a method. " * 20)
+    _, p = make(client, "arxiv:2612.00001")
+    m = seen[-1]["messages"][0]["content"]
+    assert p["state"] == "ready" and m[0]["source"]["media_type"] == "text/plain" and sum(b["type"] == "image" for b in m) >= 1 and "pages that you can show" in str(m)
+    assert client.get(V + "/page", params={"key": "arxiv:2612.00001", "n": 1}).status_code == 200
+
+
+def ask_it(client, text):
+    r = client.post(V + "/ask", params={"key": POST}, json={"text": text})
+    assert r.status_code == 200 and '"done"' in r.text
+    return ready(client)
+
+
+def test_claude_changes_the_poster_in_the_chat(client, claude):   # R-POST-6   # noqa: F811
+    ask_it(client, "What is it about?")
+    assert "present_poster" not in str(seen[-1]["messages"]) and "<poster wish=" in str(seen[-1]["system"])
+    _, first = make(client)
+    p = ask_it(client, "Please rearrange it")
+    assert "Can an agent test itself?" in str(seen[-1]["messages"][-1]) and "Try it first" in p["html"] and p["can_go_back"] and len(p["html"]) == len(first["html"]) + 6
+    client.post(V + "/poster/back", params={"key": POST}, json={})
+    assert client.get(V + "/poster", params={"key": POST}).json()["html"] == first["html"]
+    n = len(seen)
+    p = ask_it(client, "to be different, a misfit")      # the piece is not there: made anew with the wish
+    assert len(seen) == n + 2 and "a misfit" in str(seen[-1]["messages"]) and p["state"] == "ready" and p["html"] != first["html"]
+    client.delete(V + "/poster", params={"key": POST})
+    assert client.post(V + "/poster/back", params={"key": POST}, json={}).status_code == 409
+
+
+def test_a_change_must_fit_exactly():   # R-POST-6
+    one = "<replace><old>{}</old><new>{}</new></replace>"
+    assert poster.changed("<a><b><b>", one.format("<a>", "<c>") + one.format("<c>", "<d>")) == "<d><b><b>"
+    assert poster.changed("<a><b><b>", one.format("<b>", "x")) is None and poster.changed("<a>", one.format("", "x")) is None and poster.changed("<a>", one.format("<a>", "")) == ""

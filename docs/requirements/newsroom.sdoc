@@ -1079,6 +1079,41 @@ RELATIONS:
   VALUE: N-20
 
 [REQUIREMENT]
+UID: R-POST-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: From the poster into the topic
+STATEMENT: >>>
+From a claim, a number or a picture on the poster the reader shall get to the same place in the original with one click: the page of the PDF, the words in the article, the figure, the discussion. From each main section a question shall lead into the chat with Claude. The poster can only open addresses of the item itself.
+<<<
+RATIONALE: >>>
+Reader, 27 December 2026: a curated overview, and at the same time the opportunity to dive deeper, to the original source or with the assistant.
+<<<
+VERIFICATION: >>>
+Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-6
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Claude changes the poster in the chat
+STATEMENT: >>>
+In the conversation beside the poster, Claude shall know the poster as it is now, and shall be able to rearrange and change it when the reader asks. The reader shall be able to undo the last change. When a change does not fit, the poster is made anew with the wish of the reader, and the present one stays until then.
+<<<
+VERIFICATION: >>>
+Automated tests. Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
 UID: R-READ-1
 STATUS: Implemented
 PRIORITY: Must

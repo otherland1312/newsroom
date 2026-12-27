@@ -156,6 +156,7 @@ export async function loadPoster(key) {
 }
 /* wish: what should be different from the poster that is there */
 export async function makePoster(key, wish = '') { try { await call('POST', '/poster?key=' + encodeURIComponent(key), {wish}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
+export async function posterBack(key) { try { await call('POST', '/poster/back?key=' + encodeURIComponent(key), {}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
 export async function deletePoster(key) { try { await call('DELETE', '/poster?key=' + encodeURIComponent(key)) } catch { message('Not deleted: the server does not answer.') } await loadPoster(key); load() }
 
 /* ---------- ideas ---------- */

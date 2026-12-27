@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-92 requirements are built. 90 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+94 requirements are built. 92 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Automated tests | Manual checks |
 |---|---|---|---|
@@ -47,10 +47,12 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-IDEA-2 | Management of ideas | `test_ideas.py` life of an idea<br>`browser.mjs` no approval without a destination<br>`browser.mjs` idea is approved with the changes |  |
 | R-IDEA-3 | No start by the newsroom | `test_ideas.py` command |  |
 | R-IDEA-4 | Posters and readable texts (R1) | `test_ideas.py` command |  |
-| R-POST-1 | Poster about the topic | `test_poster.py` poster is made from the whole source<br>`test_poster.py` poster with the plan<br>`browser.mjs` poster is made and shown |  |
+| R-POST-1 | Poster about the topic | `test_poster.py` poster is made from the whole source<br>`test_poster.py` poster with the plan<br>`test_poster.py` pages of a very large pdf are seen<br>`browser.mjs` poster is made and shown |  |
 | R-POST-2 | Made in the background | `test_poster.py` poster is made from the whole source<br>`test_poster.py` steps are told<br>`browser.mjs` poster is made and shown |  |
 | R-POST-3 | Kept and changeable | `test_poster.py` poster is changed and an old one stays when that fails<br>`test_poster.py` poster errors are plain<br>`test_poster.py` item with a poster is kept |  |
 | R-POST-4 | Large | `browser.mjs` poster uses the whole width |  |
+| R-POST-5 | From the poster into the topic | `browser.mjs` from the poster to the place in the original |  |
+| R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`browser.mjs` Claude rearranges the poster in the chat |  |
 | R-READ-1 | Deep dive rooms (R1) | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
 | R-ROOM-1 | A room for a topic | `test_rooms.py` room is built and grows<br>`browser.mjs` room shows its parts |  |
 | R-ROOM-2 | Sources by topic, from all years | `test_rooms.py` search by topic |  |

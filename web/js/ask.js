@@ -61,6 +61,7 @@ function answer(parts, read, key, count) {
   const text = parts.map(x => x.text + x.quotes.map(q => `\uE000${quotes.push(q)}\uE001`).join('')).join('');
   for (const x of cut(text, count.n)) {
     if (x.show) { count.n++; out.append(btn(x.show.whole ? x.show.title : `Making “${x.show.title}”…`, () => stage.open(key, x.show.id), 'shown', {title: 'Show it on the stage'})); continue }
+    if (x.poster) { out.append(h('span', {class: 'shown', role: 'status'}, x.poster.again ? 'The poster is being made anew' : x.poster.whole ? 'Changed the poster' : 'Changing the poster…')); continue }
     if (x.idea) { out.append(ideaCard(x.idea, key)); continue }
     x.text.split(/\uE000(\d+)\uE001/).forEach((t, k) => {
       if (k % 2 === 0) return out.append(...withLinks(t));

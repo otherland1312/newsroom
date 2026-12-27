@@ -197,6 +197,7 @@ def start(item_key, question, selected="", shown=()):
 
 
 def work(item_key, question, out, selected="", things=()):
+    from . import poster
     try:
         out.put({"event": "state", "text": "Reading the sources. The first time takes a minute" if item_key.startswith("room:") else "Reading the source"})
         docs = documents(item_key)
@@ -212,12 +213,16 @@ def work(item_key, question, out, selected="", things=()):
         prompt, shown = opening(item_key)
         talk = [{"role": "user" if m["role"] == "reader" else "assistant", "content": prompt if (t := "".join(p["text"] for p in m["parts"])) == shown else stage.content(t, m["parts"][0].get("shown"))} for m in old]
         words = (question + (selected_item(selected) if item_key.startswith(("news:", "room:")) else "") if question else prompt)
-        talk.append({"role": "user", "content": stage.content(words, things)})
+        one = not item_key.startswith(("news:", "room:", "topics:"))
+        last = stage.content(words, things)
+        if one and question and (p := poster.shown_to_claude(item_key)):
+            last = p + ([{"type": "text", "text": last}] if isinstance(last, str) else last)
+        talk.append({"role": "user", "content": last})
         first = talk[0]["content"]
         talk[0] = {"role": "user", "content": blocks + stage.offer(item_key) + ([{"type": "text", "text": first}] if isinstance(first, str) else first)}
         out.put({"event": "state", "text": "Thinking"})
         parts, end, asked, gap = [], None, None, False
-        for e in (code.stream if code.is_token(key()) else stream)(SYSTEM + (chat.RULES if news else rules) + ("" if item_key.startswith("topics:") else stage.RULES + about_ideas) + WEB, talk, search=True):
+        for e in (code.stream if code.is_token(key()) else stream)(SYSTEM + (chat.RULES if news else rules) + ("" if item_key.startswith("topics:") else stage.RULES + about_ideas) + (poster.RULES if one else "") + WEB, talk, search=True):
             if isinstance(e, End):
                 end = e
             elif e.type == "content_block_start" and e.content_block.type == "text":
@@ -255,6 +260,8 @@ def work(item_key, question, out, selected="", things=()):
                 for role, p, by, d, st in (("reader", [{"text": question or shown, "quotes": [], **({"shown": things} if things else {})}], "", 0, ""), ("model", parts, end.model, dollars, stopped)):
                     c.execute("insert into message (item_key, role, parts, model, cost, stopped, created_at) values (%s,%s,%s,%s,%s,%s,%s)", [item_key, role, Jsonb(p), by, d, st, now])
             c.execute("select pg_notify('newsroom', json_build_object('table', 'message', 'key', %s::text)::text)", [item_key])
+        if one and question and not stopped:
+            poster.from_answer(item_key, "".join(p["text"] for p in parts), question)
         out.put({"event": "done", "stopped": stopped, "cost": dollars, "spent": status()["spent"]})
     except code.Failed as ex:
         out.put({"event": "error", "text": str(ex)})

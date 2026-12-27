@@ -4,17 +4,18 @@ import {API, byMark, pictureOf} from './store.js';
 import {when} from './words.js';
 
 /* ---------- what is in an answer ---------- */
-const TAG = /<(show|idea)\b([^>]*?)(\/>|>([\s\S]*?)(<\/\1\s*>|$))/g, SIGN = /\uE000\d+\uE001/g;
+const TAG = /<(show|idea|poster)\b([^>]*?)(\/>|>([\s\S]*?)(<\/\1\s*>|$))/g, SIGN = /\uE000\d+\uE001/g;
 /* Cuts an answer into text and things for the stage. n: how many things came before in this conversation. */
 export function cut(text, n = 0) {
   const out = []; let at = 0;
   for (const m of text.matchAll(TAG)) {
     out.push({text: (at ? text.slice(at, m.index).trimStart() : text.slice(at, m.index)).trimEnd()}); at = m.index + m[0].length;
     const a = Object.fromEntries([...m[2].matchAll(/(\w+)\s*=\s*"([^"]*)"/g)].map(x => [x[1], x[2]])), talk = 'discussion' in a, kind = talk ? 'discussion' : ['figure', 'page', 'picture'].find(k => /^\d+$/.test(a[k] || ''));
+    if (m[1] === 'poster') { out.push({poster: {whole: !!m[5] || m[3] === '/>', again: 'wish' in a}}); continue }
     if (m[1] === 'idea') { out.push({idea: {title: (a.title || 'Idea').slice(0, 200), body: (m[4] || '').replace(SIGN, '').trim(), whole: !!m[5]}}); continue }
     out.push({show: {id: 's' + n++, title: (a.title || (talk ? 'Hacker News' + (a.by ? ': ' + a.by : '') : kind ? kind + ' ' + a[kind] : 'Drawing')).slice(0, 80), kind: kind || 'made', n: talk ? /[0-9a-f]{8}/.exec(a.discussion)?.[0] || null : kind ? +a[kind] : null, by: a.by || '', whole: !!kind || !!m[5], html: kind ? '' : (m[4] || '').replace(SIGN, '').replace(/^\s*```\w*\n|\n```\s*$/g, '')}});
   }
-  out.push({text: (at ? text.slice(at).trimStart() : text.slice(at)).replace(/<(s(h(o(w[^>]*)?)?)?|i(d(e(a[^>]*)?)?)?)?$/, '')});      // a tag that is still arriving
+  out.push({text: (at ? text.slice(at).trimStart() : text.slice(at)).replace(/<(s(h(o(w[^>]*)?)?)?|i(d(e(a[^>]*)?)?)?|p(o(s(t(e(r[^>]*)?)?)?)?)?)?$/, '')});      // a tag that is still arriving
   return out;
 }
 
@@ -33,6 +34,7 @@ const fromData = async d => { const [, type, b] = /^data:(image\/(?:png|webp));b
 
 /* ---------- on the stage ---------- */
 const src = (s, key) => s.kind === 'figure' ? pictureOf({key}, s.n) : s.kind === 'page' ? `${API}/page?key=${encodeURIComponent(key)}&n=${s.n}` : s.url || `${API}/shown/${s.n}`;
+const places = new Map();      // how far the reader has scrolled a poster. It stays there when the poster changes.
 let frame = null, now = null;      // the frame of what Claude made, and what belongs to it
 /* to: {give(thing) for Claude, ask(text), repair(text)} */
 export function onStage(s, key, item, to) {
@@ -43,7 +45,7 @@ export function onStage(s, key, item, to) {
   const fault = h('p', {class: 'stage-foot neg', role: 'alert', hidden: true});
   frame = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: s.title, referrerpolicy: 'no-referrer'});
   now = {s, key, to, fault, frame};
-  return h('div', {class: 'stage-in'}, frame, fault, h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Made by Claude.'), btn('Show Claude what I see', () => frame?.contentWindow.postMessage({look: true}, '*'), 'link'), s.more, btn(s.more ? 'Start it again' : 'Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
+  return h('div', {class: 'stage-in'}, frame, fault, h('p', {class: 'stage-foot'}, !s.more && h('span', {class: 'meta'}, 'Made by Claude.'), s.more, btn('Show Claude what I see', () => frame?.contentWindow.postMessage({look: true}, '*'), 'link'), !s.more && btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
 }
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;
@@ -51,6 +53,8 @@ addEventListener('message', async e => {
   if (d.ready && !n.sent) { n.sent = true; const html = await whole(n.s, n.key); if (now === n) n.frame.contentWindow.postMessage({html}, '*') }
   if (d.fault && n.fault.hidden) { const t = words(d.fault, 300); n.fault.hidden = false; n.fault.replaceChildren('This does not work: ' + t + ' ', btn('Ask Claude to repair it', () => n.to.repair(`“${n.s.title}” on the stage has a fault: ${t}. Repair it and show it again.`), 'link')) }
   if (d.ask) n.to.ask(words(d.ask, 500));
+  if (d.source) n.to.source?.(words(d.source, 400));
+  if (typeof d.at === 'number' && n.s.id === 'poster') places.set(n.key, d.at);
   if (d.look) { const p = await fromData(words(d.look.picture, 9e6)).catch(() => null); n.to.give({label: `“${n.s.title}” as I see it now`, text: words(d.look.text, 3500), ...p}) }
 });
 /* A figure, a page or a picture. The reader can mark a part of it for Claude. */
@@ -98,15 +102,28 @@ async function whole(s, key) {
   const vars = ['bg', 'ink', 'soft', 'rule', 'wash', 'acc', 'onacc'].map(k => { probe.style.setProperty('color', `var(--${k})`); return `--${k}:${getComputedStyle(probe).color}` }); probe.remove();
   const data = dark ? ['#7fb0ea', '#f0a35c', '#6cc79c', '#e98aa6', '#b49cf0', '#a7aeb8'] : ['#2f6fb7', '#c96f17', '#2c8a5b', '#b23f66', '#6d50b5', '#68717c'];
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>:root{color-scheme:${dark ? 'dark' : 'light'};${vars.join(';')};${data.map((x, n) => `--c${n + 1}:${x}`).join(';')}}
-*{box-sizing:border-box}body{margin:0;padding:24px 28px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1,h2,h3{line-height:1.2;margin:0 0 12px}img,svg,canvas{max-width:100%}button,input,select{font:inherit}button{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}table{border-collapse:collapse}td,th{padding:6px 12px;border-bottom:1px solid var(--rule);text-align:left}@media(max-width:500px){body{padding:14px 16px}}</style>
-<script>(${inside})()</script>${/\bTHREE\b/.test(html) ? `<script>${three}</script>` : ''}</head><body>${html}</body></html>`;
+*{box-sizing:border-box}body{margin:0;padding:24px 28px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1,h2,h3{line-height:1.2;margin:0 0 12px}img,svg,canvas{max-width:100%}button,input,select{font:inherit}button{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}a[data-source]{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc);cursor:pointer}a[data-source]:hover{color:var(--acc)}table{border-collapse:collapse}td,th{padding:6px 12px;border-bottom:1px solid var(--rule);text-align:left}@media(max-width:500px){body{padding:14px 16px}}</style>
+<script>(${inside})(${s.id === 'poster' ? JSON.stringify({at: places.get(key) || 0, pages: !!s.pdf}) : 'null'})</script>${/\bTHREE\b/.test(html) ? `<script>${three}</script>` : ''}</head><body>${html}</body></html>`;
 }
 /* Runs inside the closed frame. */
-function inside() {
+function inside(poster) {
   const tell = x => parent.postMessage(x, '*'), get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (k, o) { return get.call(this, k, /webgl/.test(k) ? {...o, preserveDrawingBuffer: true} : o) };      // so that a picture of it can be taken
   addEventListener('error', e => tell({fault: String(e.message || 'something did not load')}));
   addEventListener('unhandledrejection', e => tell({fault: String(e.reason?.message || e.reason)}));
+  document.addEventListener('click', e => { const x = e.target.closest('[data-source],[data-ask]'); if (!x) return; e.preventDefault(); tell(x.dataset.source ? {source: x.dataset.source} : {ask: x.dataset.ask}) });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('a[data-source]')) { e.preventDefault(); e.target.click() } });
+  if (poster) {
+    let wait = 0; addEventListener('scroll', () => { wait ||= setTimeout(() => { wait = 0; tell({at: scrollY}) }, 200) });
+    addEventListener('DOMContentLoaded', () => {
+      if (poster.pages) {      // a page that is only named becomes a way to it
+        const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), found = []; while (all.nextNode()) { const n = all.currentNode; if (/\bpages? \d+/i.test(n.data) && !n.parentElement.closest('svg,script,style,button,summary,label,a,h1,h2')) found.push(n) }
+        for (const n of found) n.replaceWith(...n.data.split(/(\bpages? \d+)/i).map((t, k) => { if (k % 2 === 0) return t; const a = document.createElement('a'); a.dataset.source = 'page:' + t.match(/\d+/)[0]; a.textContent = t; return a }));
+      }
+      for (const a of document.querySelectorAll('a[data-source]')) { a.tabIndex = 0; a.setAttribute('role', 'link'); a.title ||= 'Open it in the original' }
+      if (poster.at) requestAnimationFrame(() => scrollTo(0, poster.at));
+    });
+  }
   window.ask = t => tell({ask: String(t)});
   window.css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   window.orbit = (cam, el, target) => {

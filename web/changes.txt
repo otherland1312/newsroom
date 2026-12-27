@@ -1,3 +1,9 @@
+1.12.0, 27 December 2026
+
+New: the poster is a way into the topic. "Page 5" on it opens the PDF at page 5, other marks open the article at these words, a figure or the discussion. Each section has a question for Claude (R-POST-5).
+New: Claude knows the poster beside the chat and can change it. Say what you want: "move the evidence to the top", "explain this more simply", "add a drawing of it". "Undo the last change" goes back (R-POST-6).
+Better: while a poster is made anew, the present one stays. Claude also sees the pages of a very large PDF, not only its text. On a wide screen the text of a poster is larger. Two posters can be made at the same time.
+
 1.11.0, 27 December 2026
 
 New: posters. "Make a poster" on an item (key p): a second Claude reads the whole source and makes a large poster that teaches the topic, with drawings, something to try, the evidence, the limits and questions to check yourself. It takes some minutes and you can go on reading. The poster stays with the item and is shown first when you open it. "Change it" makes it again with your wish (R-POST).

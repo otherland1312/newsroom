@@ -496,6 +496,15 @@
    "key"
   ]
  },
+ "POST /api/v1/poster/back": {
+  "body": [],
+  "must": [
+   "key"
+  ],
+  "query": [
+   "key"
+  ]
+ },
  "POST /api/v1/refresh": {
   "body": [],
   "must": [],

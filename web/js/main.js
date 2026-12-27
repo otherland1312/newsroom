@@ -146,13 +146,24 @@ let onIt = null, mine = null, drawnStage = '', first = false;      // first: thi
 /* The poster of an item (R-POST), as a thing on the stage. */
 function posterOf(i) {
   const p = st.posters.get(i.key); if (!p || p.state === 'none') return null;
-  const made = p.state === 'ready', again = () => { const t = prompt('What should be different? Claude makes the poster again.'); if (t?.trim()) st.makePoster(i.key, t.trim()) };
-  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, step: p.step + p.state + p.error + p.made_at, more: made && [btn('Change it', again, 'link'), btn('Delete it', () => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }, 'link')],
-    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, p.state === 'working' ? [h('p', {class: 'working'}, p.step + '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
+  const made = !!p.html, busy = p.state === 'working';      // while a poster is made anew the present one stays
+  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, pdf: p.pdf, step: made ? [p.made_at, busy, p.can_go_back].join() : p.step + p.state + p.error,
+    more: made && [btn('Ask Claude or change it', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && btn('Open the original', () => source(i, ''), 'link'), i.discussion && btn('Discussion', () => source(i, 'discussion'), 'link'), h('span', {class: 'meta poster-note', role: 'status'}),
+      !busy && p.can_go_back && btn('Undo the last change', () => st.posterBack(i.key), 'link'), !busy && btn('Make it anew', () => { if (confirm('Make this poster anew? It takes some minutes. The present one stays until then.')) st.makePoster(i.key) }, 'link'), !busy && btn('Delete it', () => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }, 'link')],
+    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, busy ? [h('p', {class: 'working'}, p.step + '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
+}
+/* From a place on the poster to the same place in the original (R-POST-5). Only addresses of the item itself. */
+function source(i, to) {
+  const [, kind, x] = /^(page|figure|text):(.*)$/s.exec(to) || [, to, ''], pdf = st.posters.get(i.key)?.pdf, open = u => { window.open(u, '_blank', 'noopener'); if (!to) act.open(i) };
+  if (kind === 'figure' && i.figures?.some(f => f.position === +x)) { mine = {id: 'mine', kind: 'figure', n: +x, title: 'Figure', whole: true, of: i.key}; return put('mine') }
+  if (kind === 'discussion' && i.discussion) { mine = {id: 'mine', kind: 'discussion', n: null, title: 'Discussion', whole: true, of: i.key}; return put('mine') }
+  if (kind === 'page' && pdf && +x > 0) return open(pdf + '#page=' + +x);
+  if (i.url) open(kind === 'text' && x.trim() ? i.url.split('#')[0] + '#:~:text=' + encodeURIComponent(x.trim()).replace(/-/g, '%2D') : i.url);
 }
 async function poster(i) { first = false; await st.loadPoster(i.key); if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); if ($('#story') && current === i.key && posterOf(i)) put('poster') }
 const put = id => { first = false; onIt = id; fillStage() };
-function fillStage(anew) {
+function fillStage(anew) { drawStage(anew); const n = $('#story .poster-note'), p = n && st.posters.get(current); if (n) { const t = p ? p.state === 'working' ? p.step + '…' : p.error : ''; if (n.textContent !== t) n.textContent = t } }
+function drawStage(anew) {
   const d = $('#story'), i = st.item(current); if (!d || !i) return;
   const key = isDocked() ? chatKey() : i.key, p = posterOf(i), all = [...(p ? [p] : []), ...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], _ = first && p?.whole && (onIt = 'poster'), s = all.find(x => x.id === onIt); if (!s) onIt = null; if (p?.whole || st.posters.has(i.key)) first = false;
   d.classList.toggle('wide', onIt === 'poster');
@@ -163,7 +174,7 @@ function fillStage(anew) {
   d.querySelector('.story-main').hidden = !!s;
   if (!s) { old?.remove(); d.querySelector('.story-main .top').replaceWith(top); return }
   if (old?.dataset.shown === id) return old.querySelector('.top').replaceWith(top);
-  const to = onIt === 'poster' ? {give: x => talkAbout(i, () => giveClaude(chatKey(), x)), ask: t => talkAbout(i, () => prepareQuestion(chatKey(), t)), repair: t => st.makePoster(i.key, t)} : {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, onIt === 'poster' ? i.key : key, i, to)); box.dataset.shown = id;
+  const to = onIt === 'poster' ? {give: x => talkAbout(i, () => giveClaude(chatKey(), x)), ask: t => talkAbout(i, () => prepareQuestion(chatKey(), t)), repair: t => talkAbout(i, () => st.askItem(chatKey(), t.replace('on the stage', 'beside us'))), source: x => source(i, x)} : {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, onIt === 'poster' ? i.key : key, i, to)); box.dataset.shown = id;
   old ? old.replaceWith(box) : d.querySelector('.story-main').after(box);
 }
 function talkAbout(i, then) { if (!isDocked()) { dockChat($('#story'), i); fillStory() } then() }

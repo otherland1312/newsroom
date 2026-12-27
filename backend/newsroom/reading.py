@@ -163,7 +163,7 @@ def collect(item):
             pass
     for d in docs:
         if len(d["body"]) > TEXT_MOST:
-            d["body"], d["note"] = d["body"][:TEXT_MOST], "The text is very long. Only its first part was read."
+            d["body"], d["note"] = d["body"][:TEXT_MOST], (d["note"] + " The text is very long. Only its first part was read.").strip()
     docs = [d for n, d in enumerate(docs) if n or d["kind"] == "pdf" or len(d["body"].strip()) > 80]      # a discussion may be short
     if not docs:
         raise ValueError("no readable text was found for this item")
