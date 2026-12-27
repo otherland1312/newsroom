@@ -493,6 +493,32 @@ def delete_interest(iid: int, later: BackgroundTasks):
         interests_changed(c, later)
 
 
+class Preference(Strict):
+    picks: int | None = Field(None, ge=5, le=40)
+    avoid: list[Word] | None = Field(None, max_length=200)
+
+
+@app.get(V + "/preference")
+def get_preference():
+    with pool.connection() as c:
+        return interests.preference(c)
+
+
+@app.patch(V + "/preference")
+def change_preference(p: Preference):
+    f = p.model_dump(exclude_none=True)
+    if not f:
+        raise HTTPException(422, "nothing to change")
+    with pool.connection() as c:
+        interests.preference(c)
+        c.execute(f"update preference set {', '.join(f'{k} = %s' for k in f)}", list(f.values()))
+    if p.picks:
+        today.longer()
+    with pool.connection() as c:
+        c.execute("""select pg_notify('newsroom', '{"table": "items"}')""")
+        return interests.preference(c)
+
+
 @app.post(V + "/today/rebuild")
 def rebuild():
     """Choose the list of the day again, with the interests as they are now."""

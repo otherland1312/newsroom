@@ -19,11 +19,24 @@ def pattern(words):
     return r"(?<!\w)(?:" + "|".join(out) + r")(?!\w)" if out else r"(?!)"
 
 
+def first():
+    return json.loads((settings.ROOT / "config" / "interests.json").read_text())
+
+
+def preference(c):
+    """The number of picks, and the words to leave out. The first call takes the words from the file."""
+    r = c.execute("select picks, avoid from preference").fetchone()
+    if not r:
+        c.execute("insert into preference (avoid) values (%s) on conflict do nothing", [first()["avoid"]])
+        r = c.execute("select picks, avoid from preference").fetchone()
+    return r
+
+
 def seed(c):
     """Once: the first interests, and the sources that belong to them."""
     if c.execute("select 1 from interest limit 1").fetchone():
         return
-    d = json.loads((settings.ROOT / "config" / "interests.json").read_text())
+    d = first()
     for name, words, weight, own in d["interests"]:
         c.execute("insert into interest (name, words, weight, own) values (%s,%s,%s,%s)", [name, words, weight, own])
     for s in d["sources"]:
@@ -34,6 +47,8 @@ def rules(c):
     r = settings.rules()
     rows = c.execute("select * from interest where weight > 0 order by id").fetchall()
     r["topics"] = {i["name"]: pattern(i["words"]) for i in rows}
+    p = preference(c)
+    r["picks"], r["avoid"] = p["picks"], pattern(p["avoid"])
     r["strong"], r["own"] = [i["name"] for i in rows if i["weight"] == 2], [i["name"] for i in rows if i["own"]]
     r["own_words"] = [w.replace("*", "").strip(" -") for i in rows if i["own"] for w in i["words"]]
     return r

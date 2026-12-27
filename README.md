@@ -1,9 +1,11 @@
 # Newsroom
 
-**A private front page for one reader. At most ten picks a day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.**
+**A private front page for one reader. A short list every day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.**
+
+[![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 
 <p align="center">
-<img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows ten picks.">
+<img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows the picks.">
 </p>
 
 <sub>All screenshots show the demo. Its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start it yourself with one command: `demo/run.sh`.</sub>
@@ -24,30 +26,40 @@ If you want to keep up with a fast field such as AI, finding things to read is e
 Newsroom is a daily paper that you own, for one reader.
 
 - **One page for all sources.** The same story from several places becomes one item, with a link to the discussion.
-- **A list that ends.** At most ten picks a day. When you are done, you are done.
-- **Rules you can read and change.** Each pick says why it is there. You set your interests in plain words.
+- **A list that ends.** At most as many picks a day as you say, 15 to begin with. On a quiet day there are fewer. When you are done, you are done.
+- **Rules you can read and change.** Each pick says why it is there. You set your interests, and the words to leave out, in plain words.
 - **See before you open.** Each item shows its key figure and the source's own words, where there are any.
-- **Rooms for depth.** Name a topic and get the best sources of any age, in a good reading order.
 - **Answers you can check.** Claude works only when you ask. It links to the items it names, and shows quotes when it has read the source.
 - **Yours.** It runs on your own small server. No ads, no tracking.
 
-It is for people who follow a field closely and want to spend their time on reading, not on searching.
+### Why not an RSS reader?
+
+An RSS reader shows everything from the sites you follow, newest first. You still have to choose. Newsroom also looks at places you do not follow, puts the same story together, gives points by rules you can see, and stops. If you want to see every post of a few sites, an RSS reader is simpler and better.
+
+Whether its picks are better than a plain list of the most voted items has not been measured yet.
 
 ## What it does
 
+The daily page is the core. It works without Claude.
+
 | | |
 |---|---|
-| **Today** | At most ten items, fixed once a day. Each one says why it was picked. Nothing is added later, so you can finish. |
+| **Today** | The picks of the day, chosen once. Each one says why it was picked. New items wait until tomorrow, so you can finish. |
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
-| **Investigate** | One click makes an item large, with all its figures and its text, and puts Claude at its side. Claude knows the item, reads the whole source and answers. Small numbers open the exact quote. When the source is not enough, it searches the web and links what it finds. |
-| **The stage** | Claude and you show each other things. Claude can put a figure, a page of the paper or the Hacker News discussion on the large side, or make something: a chart, a comparison, a small simulation, a 3D scene. You can show Claude a passage, a marked part of a figure, or a picture of your own. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
-| **Microphone** | Hold the space bar and speak, or use the button. Your own server turns the speech into text (Whisper), so it goes to nobody else. |
-| **Chat** | A bubble on each page. Ask about the day or a whole topic. Open an item, and the chat moves to its side. |
+| **Interests** | Write plain words. You see at once which titles they match. Set how many picks you want. |
+| **Leave out** | Papers and Hacker News posts about some fields, such as medicine or law, stay out of the list at first. You see the words and each item they keep out, and you can change or empty them. |
 | **Hot topics** | What many outlets in many countries write about at the same time, and for how many days. |
+
+The rest is there when you want more.
+
+| | |
+|---|---|
+| **Investigate** | One item, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
+| **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
-| **Interests** | Write plain words. You see at once which titles they match. |
-| **Remarks** | Click a place on the page and write what should be better. |
+| **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
 | **NotebookLM list** | Collect links during the day, copy them all at once. |
+| **Remarks** | Click a place on the page and write what should be better. |
 
 ### A room for a topic
 
@@ -100,7 +112,7 @@ The sixth look, Colour, is at the top of this page.
 ## How it works
 
 <p align="center">
-<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Fixed rules choose at most ten items a day. Six looks show the same data to the reader. Claude works only when the reader asks, reads the sources and answers with quotes. The reader sets the interests that the rules use.">
+<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude works only when the reader asks, reads the sources and answers with quotes. The reader sets the interests that the rules use.">
 </p>
 
 Colours: blue = AI, amber = human, green = automatic step, plain = code and data.
@@ -109,7 +121,7 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **Background and views are separate.** The [background](backend/newsroom) does not know how things look. A new file in [`web/views`](web/views) is a new look.
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources).
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
-- **Requirements first.** 101 of them, each with a way to check it, in [StrictDoc](docs/requirements/newsroom.sdoc).
+- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet.
 
 ## Try it
 
@@ -129,18 +141,23 @@ It runs in Docker Compose on a small server that is always on. [Tailscale](https
 1. Write the SSH name of your server into `deploy/server.local`.
 2. On the server, make the folder `~/ways/newsroom` and put `private.env` there. Start from [`private.env.example`](deploy/private.env.example).
 3. On the server, run `tailscale serve --bg 8770`.
-4. Here, run `deploy/deploy.sh`.
+4. Here, run `deploy/deploy.sh`. It needs SSH and rsync here, and Docker on the server.
 
 | What | Command |
 |---|---|
-| Update: tests, backup, new version. Goes back by itself if it does not start | `deploy/deploy.sh` |
+| Install or update: backup, new version. Goes back by itself if it does not start | `deploy/deploy.sh` |
+| The same, but run all tests first | `deploy/deploy.sh test` |
 | Go back one version | `deploy/deploy.sh back` |
 | Connect Claude, with a token of your plan or an API key | on the server: `./server.sh claude` |
 | Connect a mailbox for newsletters, read only | on the server: `./server.sh inbox` |
 | Restore the last backup into a test database and compare | on the server: `./server.sh restore-test` |
 | State | on the server: `./server.sh status` |
 
-Choose your own sources in [`sources.json`](backend/config/sources.json), and your interests on the page.
+Your interests and sources are on the page. The first ones come from [`interests.json`](backend/config/interests.json) and [`sources.json`](backend/config/sources.json). These files count only for the first start. After that, change them on the page.
+
+### What it costs
+
+The newsroom itself costs nothing. Claude is optional. With a token of a Claude plan, questions use the limits of your plan. With an API key you pay for each question. The page shows the cost under each answer, and stops at a monthly limit: 20 dollars, unless you set `NEWSROOM_AI_LIMIT`.
 
 ## Privacy
 
@@ -153,6 +170,7 @@ Choose your own sources in [`sources.json`](backend/config/sources.json), and yo
 ## Limits
 
 - One reader. There are no accounts for several people.
+- To read real news you need a server, or some work of your own. The demo has invented items only.
 - Hot topics counts words in headlines. It works best in English and can join two stories that share names.
 - Claude can be wrong. The quotes help you check, they do not prove the answer.
 - Web search for rooms needs the token of a Claude plan. With an API key, a room uses only the libraries.
@@ -164,7 +182,7 @@ Choose your own sources in [`sources.json`](backend/config/sources.json), and yo
 tests/all.sh
 ```
 
-75 tests of the background, and about 60 checks in a real browser for each of the six looks. The first run fetches real items from the internet, later runs use the stored ones. The browser checks need a headless Chromium and Node.
+Tests of the background, and checks in a real browser for each of the six looks. They use the invented items of the demo, so the news of the day does not change the result. They need Docker, uv, Node and a headless Chromium (`npx playwright install chromium-headless-shell`). GitHub runs them for each change.
 
 ## How it was made
 

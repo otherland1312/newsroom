@@ -28,7 +28,7 @@ export const reason = r => ({
   topics: () => r.title.length ? 'Topics in the title: ' + r.title.join(', ') : r.text.length ? 'Topics in the text: ' + r.text.join(', ') : 'No topic match',
   readers: () => [r.hn && `${n(r.hn, 'point')} on Hacker News`, r.hf !== null && `${n(r.hf, 'upvote')} on Hugging Face`].filter(Boolean).join(' and '),
   age: () => r.days <= 4 ? 'Four days old or newer' : r.days <= 7 ? 'Up to a week old' : 'Older than a week',
-  applied_field: () => 'Applied field outside your topics',
+  applied_field: r => r.word ? `Left out because of the word “${r.word}”` : 'Left out',
   clickbait: () => 'Title looks like clickbait',
   your_choices: () => 'Your stars and hides',
 }[r.code] || (() => r.code))();

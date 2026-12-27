@@ -33,7 +33,8 @@ ITEMS = [
  ("skills", "workbench", 5, "Twelve skills I gave my coding agent, and the four I kept", "loop", "", "Most instructions made it slower. The four that stayed are short, concrete, and each one exists because something went wrong first.", {"words": 1700, "hn": (244, 131)}),
  ("noise", "tilemaker", 7, "Terrain that people remember", "terrain", "", "Noise gives you hills. It does not give you a place. Six ways to turn a procedural height map into a landscape with a reason to climb it.", {"words": 2600}),
 ]
-TODAY = ["checker", "castle", "dream", "tiles", "loop", "phone", "bridge", "tools", "tree", "rivers"]
+TODAY = ["checker", "castle", "dream", "tiles", "loop", "phone", "bridge", "tools", "tree", "rivers", "skills", "board", "judge", "garden", "memory"]
+MORE = [("checker", "bars", "The same tasks with five sizes of model.")]      # a second figure
 OLD = [      # for the room: id, kind, year, title, author, picture, facts, text
  ("r-oatmeal", "article", "2016-02-22", "Ten thousand bowls of the same soup", "", "bowls", {"hn": 780}, "Why a generator that makes a million different things can still bore its players."),
  ("r-survey", "paper", "2017-10-30", "A Survey of Generated Worlds", "", "methods", {"citations": 214}, "A map of the methods: noise, grammars, tiles, search and simulation, with the games that use them."),
@@ -69,12 +70,12 @@ def key(i):
     return "url:example.org/" + i
 
 
-def picture(c, k, name, caption):
+def picture(c, k, name, caption, n=0):
     u = f"{WEB}pictures/{name}.webp"
     shutil.copy(HERE / "pictures" / f"{name}.webp", settings.CACHE / (hashlib.sha256(u.encode()).hexdigest()[:32] + ".webp"))
     from PIL import Image
     w, h = Image.open(HERE / "pictures" / f"{name}.webp").size
-    c.execute("insert into figure (item_key, position, url, caption, width, height) values (%s,0,%s,%s,%s,%s) on conflict do nothing", [k, u, caption, w, h])
+    c.execute("insert into figure (item_key, position, url, caption, width, height) values (%s,%s,%s,%s,%s,%s) on conflict do nothing", [k, n, u, caption, w, h])
 
 
 def say(c, k, question, answer, quotes=()):
@@ -96,7 +97,7 @@ def main():
         for i, source, age, title, pic, caption, body, f in ITEMS:
             c.execute("insert into item (key, first_seen, figures_at, figures_tries) values (%s, %s, now(), 9)", [key(i), T - dt.timedelta(days=age)])
             data, hn = {k: v for k, v in f.items() if k != "hn"}, f.get("hn")
-            talk = {"votes": hn[0], "comments": hn[1], "discussion": url(i + "-discussion")} if hn else {}
+            talk = {"votes": hn[0], "comments": hn[1], "discussion": f"https://news.ycombinator.com/item?id={hn[0]}"} if hn else {}
             if source == "front-page":
                 data = talk
             elif hn:
@@ -104,6 +105,8 @@ def main():
             c.execute("insert into place (item_key, source_id, title, url, published, body, data) values (%s,%s,%s,%s,%s,%s,%s)", [key(i), source, title, url(i), T - dt.timedelta(days=age), body, Jsonb(data)])
             if pic:
                 picture(c, key(i), pic, caption)
+        for i, pic, caption in MORE:
+            picture(c, key(i), pic, caption, 1)
         for n, i in enumerate(TODAY):
             c.execute("insert into edition (day, position, item_key) values (%s,%s,%s)", [T, n, key(i)])
         # hot topics

@@ -1,3 +1,9 @@
+1.9.0, 27 December 2026
+
+New: you choose how many picks a day you want, on the page Interests. It starts at 15. The number is now a real limit: a strong interest takes the place of the weakest pick and does not make the list longer.
+New: the page Interests shows the words that keep papers and Hacker News posts out of the list, and each item they keep out. You can change or empty them. A strong interest in the title now counts more than these words.
+Better: a star or another mark no longer disappears for a moment when the page loads news at the same time. A long word in a title no longer makes the Newspaper look too wide on a small phone.
+
 1.8.1, 23 December 2026
 
 Better: the microphone recognises the language of short sentences more often, also when they have English names in them.

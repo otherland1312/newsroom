@@ -93,7 +93,7 @@ def test_slots(client, net):   # R-CORE-2
     fetch.fetch_all()
     d = client.get(V + "/newsroom").json()
     kinds = [next(i for i in d["items"] if i["key"] == k)["kind"] for k in d["today"]]
-    assert kinds.count("article") == 2 and kinds.count("hf") == 2 and "url:metr.org/1" in d["today"]
+    assert kinds.count("article") == 2 and kinds.count("hf") == 3 and "url:metr.org/1" in d["today"]
     net["interconnects"] = [P("Agent evals in the loop", "https://www.interconnects.ai/p/1")]
     fetch.fetch_all()
     assert client.get(V + "/newsroom").json()["today"] == d["today"]   # fixed for the day

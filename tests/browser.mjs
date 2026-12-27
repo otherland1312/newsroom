@@ -37,6 +37,7 @@ for (const v of only.length ? only : views) {
   const T = n => v + ': ' + n;
   await reset(); await sl(200); await a.key('1'); await pick(v); ok(T('shown'), await a.until(`document.body.classList.contains('view-${v}')`)); await sl(500);
   const cur = () => a.ev("(document.querySelector('#page .cur,#page aside .det,#page .single .det')||document.querySelector('#page [data-id]')).dataset.id");
+  const goTo = async key => { const l = data.today.length; for (let n = 0; n < l; n++) await a.key('k'); for (let n = 0; n < l && await cur() !== key; n++) await a.key('j') };
   const seen = []; for (let n = 0; n < data.today.length; n++) { seen.push(await cur()); if (n < data.today.length - 1) await a.key('j') }
   ok(T('same items for the day, same order'), JSON.stringify(seen) === JSON.stringify(data.today), seen);
   for (let n = 0; n < data.today.length; n++) await a.key('k');
@@ -47,7 +48,11 @@ for (const v of only.length ? only : views) {
   await a.key('e'); await sl(150); ok(T('done'), (await st(k)).done);
   await a.key('x'); await sl(150); ok(T('hide'), Object.values((await api('/newsroom')).state).some(s => s.hidden)); await a.key('u');
   const i = data.items.find(i => i.discussion && data.today.includes(i.key));
-  if (i) { await a.ev('__o.length=0'); for (let n = 0; n < 12; n++) await a.key('k'); for (let n = 0; n < 12 && await cur() !== i.key; n++) await a.key('j'); await a.key('h'); ok(T('discussion'), (await a.ev('__o[0]')) === i.discussion.url, await a.ev('__o')) }
+  if (i) { await a.ev('__o.length=0'); await goTo(i.key); await a.key('h'); ok(T('discussion'), (await a.ev('__o[0]')) === i.discussion.url, await a.ev('__o')) }
+  /* a slow answer from before a change does not undo the change on the page */
+  await goTo(data.today[1]); await a.ev("window.__f=window.fetch;window.fetch=async(u,o)=>{const r=await window.__f(u,o);if(/newsroom$/.test(String(u)))await new Promise(x=>setTimeout(x,700));return r}");
+  await fetch(API + '/preference', {method: 'PATCH', headers: J, body: JSON.stringify({avoid: (await api('/preference')).avoid})}); await sl(300); await a.key('s'); await sl(700);
+  ok(T('a slow answer does not undo a star'), await a.ev(`[...document.querySelectorAll('#page [data-id]')].some(e=>e.dataset.id===${JSON.stringify(data.today[1])}&&(e.classList.contains('starred')||[...e.querySelectorAll('[aria-pressed=true]')].some(b=>/Starred/.test(b.textContent))))`)); await a.ev('window.fetch=window.__f'); await a.key('u'); await sl(150);
   await a.key('n'); await a.key('b'); await sl(150); ok(T('copy for NotebookLM'), /^https:/.test(await a.ev('window.__c')) && (await a.ev('__o.at(-1)')).includes('notebooklm'));
   /* a remark: click a title, nothing opens, the place is saved */
   await a.ev('scrollTo(0,0)'); await a.ev('__o.length=0'); const before = JSON.stringify((await api('/newsroom')).state);
@@ -63,7 +68,7 @@ for (const v of only.length ? only : views) {
   ok(T('mark is at the clicked place'), pin && Math.abs(pin.x - p.x) < 12 && Math.abs(pin.y - p.y) < 12, {pin, p}); await a.key('m');
   /* figures: R-FIG-3 */
   const g = data.items.find(i => data.today.includes(i.key) && i.figures.length > 1);
-  if (g) { await a.ev('scrollTo(0,0)'); for (let n = 0; n < 12; n++) await a.key('k'); for (let n = 0; n < 12 && await cur() !== g.key; n++) await a.key('j'); if (v !== 'single') await a.key('d');
+  if (g) { await a.ev('scrollTo(0,0)'); await goTo(g.key); if (v !== 'single') await a.key('d');
     ok(T('opened item shows all figures'), await a.until(`[...document.querySelectorAll('.det')].some(d=>d.dataset.id===${JSON.stringify(g.key)}&&d.querySelectorAll('.figs figure').length===${g.figures.length})`)); await sl(500); await a.shot(v + '-figures');
     await a.ev("document.querySelector('.det .figs button').click()"); ok(T('figure opens in full size'), await a.until("document.querySelector('#zoom img')?.naturalWidth>300")); await a.key('Escape'); await a.ev("document.querySelector('#zoom')?.close();document.querySelector('#story')?.close()"); await sl(100) }
   if (v === 'forms') { await a.ev("document.querySelectorAll('.f-toc button')[3].click()"); await sl(100); ok(T('contents line selects the item'), await cur() === data.today[3] || await cur() === await a.ev("document.activeElement.closest('[data-id]')?.dataset.id"), await cur()) }
@@ -80,6 +85,10 @@ for (const v of only.length ? only : views) {
   await a.ev("document.querySelector('.interest.fresh .b.main').click()"); ok(T('interest is added'), await a.until(`[...document.querySelectorAll('.interest:not(.fresh) input')].some(x=>x.value==='Test voxel ${v}')&&document.querySelector('#int-0-n').value===''`, 5000));
   { const l = await (await fetch(API + '/interests')).json(), t = l.find(x => x.name === 'Test voxel ' + v); await a.ev(`document.querySelector('#int-${t.id}-w').value='voxel';document.querySelector('#int-${t.id}-w').dispatchEvent(new Event('input'))`); await a.ev(`document.querySelector('#int-${t.id}-w').closest('.interest').querySelector('.b.main').click()`); await sl(400);
     ok(T('interest is changed'), (await (await fetch(API + '/interests')).json()).find(x => x.id === t.id)?.words.join() === 'voxel'); await fetch(API + '/interests/' + t.id, {method: 'DELETE'}); }
+  await a.ev("(()=>{const s=document.querySelector('#picks');s.value='20';s.dispatchEvent(new Event('change'))})()"); await sl(300); ok(T('number of picks is saved'), (await api('/preference')).picks === 20 && (await api('/newsroom')).today.slice(0, data.today.length).join() === data.today.join());
+  { const old = (await api('/preference')).avoid; await a.ev("(()=>{const t=document.querySelector('#avoid');t.value='terrain, rivers';t.dispatchEvent(new Event('input'));document.querySelector('.avoid .b.main').click()})()");
+    ok(T('left out items are shown'), await a.until("/left out now/.test(document.querySelector('.avoid summary')?.innerText)&&/Rivers that carve/.test(document.querySelector('.avoid').textContent)", 3000), await a.ev("document.querySelector('.avoid').innerText")); await a.ev("document.querySelector('.avoid details').open=true;document.querySelector('.avoid').scrollIntoView()"); await a.shot(v + '-leave-out');
+    await fetch(API + '/preference', {method: 'PATCH', headers: J, body: JSON.stringify({avoid: old})}) }
   ok(T('interests fit the width'), await a.ev("document.documentElement.scrollWidth<=innerWidth")); await a.ev('document.activeElement.blur()'); await a.key('1'); await sl(100);
   /* deep dive: R-ROOM */
   await a.key('3'); ok(T('rooms are listed'), await a.until("/Agents that work/.test(document.querySelector('.rooms')?.innerText)&&!!document.querySelector('#room-name')"));
@@ -109,7 +118,7 @@ for (const v of only.length ? only : views) {
     await a.ev("document.activeElement.blur()"); if (await a.ev(open_)) await a.ev("document.querySelector('.chat-box header .icon:last-child').click()"); await sl(80); await a.ev('document.activeElement.blur()'); await a.key('1'); await sl(100) }
   /* summary and questions: R-ASK */
   const q = data.items.find(i => data.today.includes(i.key) && i.kind === 'article');
-  if (q) { await fetch(API + '/ask?key=' + encodeURIComponent(q.key), {method: 'DELETE'}); await a.ev('scrollTo(0,0)'); for (let n = 0; n < 12; n++) await a.key('k'); for (let n = 0; n < 12 && await cur() !== q.key; n++) await a.key('j');
+  if (q) { await fetch(API + '/ask?key=' + encodeURIComponent(q.key), {method: 'DELETE'}); await a.ev('scrollTo(0,0)'); await goTo(q.key);
     /* investigate: R-ASK-9 */
     const title = "document.querySelector('#story .story-main h2')?.innerText", sides = "(()=>{const m=document.querySelector('#story .story-main')?.getBoundingClientRect(),c=document.querySelector('#story #chat.docked .chat-box')?.getBoundingClientRect(),d=document.querySelector('#story')?.getBoundingClientRect();return !!c&&c.left>=m.right-2&&m.width>700&&c.width>=369&&c.right<=innerWidth&&d.height>innerHeight*.85&&c.height>d.height*.95})()";
     await a.ev(`(()=>{const e=document.querySelector('[data-id="'+CSS.escape(${JSON.stringify(q.key)})+'"]');[...e.querySelectorAll('button')].find(b=>/^Investigate/.test(b.innerText)).click()})()`); await sl(300);
@@ -120,7 +129,7 @@ for (const v of only.length ? only : views) {
     if (v !== 'list' && v !== 'single') { await a.key('t'); await sl(60); const at = JSON.parse(await a.ev("(()=>{const e=document.querySelector('#page [data-id] .t');e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return JSON.stringify({x:b.left+8,y:b.top+8})})()")); await a.click(at.x, at.y); await sl(300);
       ok(T('an open chat moves to the side of an opened item'), await a.ev(sides + `&&document.querySelector('.chat-tabs .on').innerText===${title}`)); await a.ev("document.querySelector('#story').close()"); await sl(80); ok(T('and goes back'), await a.ev("!document.querySelector('#story')&&document.querySelector('body>#chat.open:not(.docked)')!==null&&document.querySelector('.chat-tabs .on').innerText==='Newsroom'")); await a.ev("document.activeElement.blur()"); await a.key('t'); await sl(60) }
     if (v === views[0]) { await a.size(390, 844); await a.ev("document.activeElement.blur()"); await a.key('a'); await sl(300); ok(T('phone: Claude is below the item'), await a.ev("(()=>{const m=document.querySelector('#story .story-main').getBoundingClientRect(),c=document.querySelector('.chat-box').getBoundingClientRect();return c.top>=m.bottom-2&&m.height>250&&c.bottom<=innerHeight+1&&c.width<=innerWidth})()")); await a.shot(v + '-investigate-phone'); await a.ev("document.querySelector('#story').close()"); await a.size(1440, 1000); await sl(150) }
-    await a.ev('document.activeElement.blur();scrollTo(0,0)'); for (let n = 0; n < 12; n++) await a.key('k'); for (let n = 0; n < 12 && await cur() !== q.key; n++) await a.key('j');
+    await a.ev('document.activeElement.blur();scrollTo(0,0)'); await goTo(q.key);
     await a.key('a'); ok(T('question field is ready'), await a.until("document.activeElement?.tagName==='TEXTAREA'"));
     await a.ev("[...document.querySelectorAll('.ask button')].find(b=>b.textContent==='Summarise')?.click()"); ok(T('summary arrives'), await a.until("/In one sentence/.test(document.querySelector('.answer')?.innerText)&&/Cost/.test(document.querySelector('.talk').innerText)", 8000), await a.ev("document.querySelector('.ask')?.innerText"));
     ok(T('answer is text, not HTML'), await a.ev("document.querySelector('.answer').innerText.includes('<b>safely</b>')&&!document.querySelector('.answer b')"));
@@ -166,6 +175,10 @@ for (const v of only.length ? only : views) {
     for (const wd of [1920, 1440, 820, 390, 320]) { await a.size(wd, 900); await sl(70); const over = await a.ev("(()=>{const l=[...document.querySelectorAll('nav button,.tools>*,.brand')].filter(e=>e.offsetWidth).map(e=>[e.innerText.slice(0,12),e.getBoundingClientRect(),e.scrollWidth-e.clientWidth]);return l.flatMap(([n,b,o],i)=>[...(o>1&&n?[n+' cut']:[]),...l.slice(i+1).filter(([,c])=>b.left<c.right-1&&c.left<b.right-1&&b.top<c.bottom-1&&c.top<b.bottom-1).map(([m])=>n+' over '+m)])})()");
       if (over.length) ok(T(`header parts do not overlap, ${name} ${wd}`), false, over);
       if (await a.ev('document.documentElement.scrollWidth>innerWidth')) ok(T(`no sideways scroll, ${name} ${wd}`), false, await a.ev("[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,3).map(e=>e.className||e.tagName)")) } }
+  { const same = async () => fetch(API + '/preference', {method: 'PATCH', headers: J, body: JSON.stringify({avoid: (await api('/preference')).avoid})});      // makes the page load its data again
+    await a.key('1'); await goTo(data.today[0]); await a.size(320, 800); await a.ev("window.__f=window.fetch;window.fetch=async(u,o)=>{const r=await window.__f(u,o);if(!/newsroom$/.test(String(u)))return r;const d=await r.json();d.items.find(i=>i.key===d.today[0]).title='3DGameAgentBench'.repeat(3)+': a title with one long word';return new Response(JSON.stringify(d),{headers:{'content-type':'application/json'}})}");
+    await same(); await a.until("document.querySelector('#page').textContent.includes('AgentBench3DGame')"); await sl(200); ok(T('a long word in a title does not widen the page'), await a.ev("document.querySelector('#page').textContent.replace(/[\\u200b-]/g,'').includes('AgentBench3DGame')&&document.documentElement.scrollWidth<=innerWidth"), await a.ev('document.documentElement.scrollWidth'));
+    await a.shot(v + '-long-word'); await a.ev('window.fetch=window.__f'); await same(); await sl(300) }
   for (const [wd, dk] of [[1440, 0], [390, 1]]) { await a.size(wd, wd > 500 ? 1000 : 844); await a.dark(dk); await a.key('1'); await sl(700); await a.shot(`${v}-${wd}${dk ? '-dark' : ''}`); if (dk) { await a.key('2'); await sl(300); ok(T('hot topics fit a phone'), await a.ev("document.documentElement.scrollWidth<=innerWidth")); await a.shot(v + '-hot-phone'); await a.key('1'); await a.key('t'); await sl(400); ok(T('chat fills a phone'), await a.ev("document.querySelector('.chat-box').offsetWidth===document.documentElement.clientWidth&&document.querySelector('.chat-box textarea').getBoundingClientRect().bottom<=innerHeight")); await a.shot(v + '-chat-phone'); await a.ev("document.querySelector('.chat-box header .icon:last-child').click()") } }
   if (v === views[0]) { await a.size(1440, 1000); await a.dark(0); for (const [n, x] of [[7, 'remarks'], [9, 'sources']]) { await a.key(String(n)); await sl(300); await a.shot(x) } }
   await a.size(1440, 1000); await a.dark(0); await a.key('1');

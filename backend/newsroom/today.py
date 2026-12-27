@@ -19,6 +19,23 @@ def read(c):
     return sources, items, state
 
 
+def chosen(c, day, built, state, rules, have=()):
+    often = {r["item_key"] for r in c.execute("select item_key from edition where day < %s group by item_key having count(*) >= 2", [day])}
+    skip = often | {k for k, v in state.items() if v["done"] or v["hidden"]}
+    return choose.pick(built, rules["slots"], skip, rules["max_age"], rules["min_score"], rules["strong"], rules["picks"], have)
+
+
+def longer():
+    """The reader wants more picks: the list of today keeps its items and gets new ones at the end."""
+    day, have, built, _, state, rules = edition()
+    if len(have) >= rules["picks"]:
+        return
+    with pool.connection() as c:
+        more = [k for k in chosen(c, day, built, state, rules, set(have)) if k not in have]
+        for n, k in enumerate(more):
+            c.execute("insert into edition (day, position, item_key) values (%s,%s,%s) on conflict do nothing", [day, len(have) + n, k])
+
+
 def edition(day=None):
     """The list of the day. The first call of a day fixes it."""
     day = day or dt.date.today()
@@ -32,9 +49,7 @@ def edition(day=None):
             return [r["item_key"] for r in c.execute("select item_key from edition where day = %s order by position", [day])]
         keys = stored()
         if not keys and built:
-            often = {r["item_key"] for r in c.execute("select item_key from edition where day < %s group by item_key having count(*) >= 2", [day])}
-            skip = often | {k for k, v in state.items() if v["done"] or v["hidden"]}
-            for n, k in enumerate(choose.pick(built, rules["slots"], skip, rules["max_age"], rules["min_score"], rules["strong"])):
+            for n, k in enumerate(chosen(c, day, built, state, rules)):
                 c.execute("insert into edition (day, position, item_key) values (%s,%s,%s)", [day, n, k])
             keys = stored()
     return day, keys, built, sources, state, rules
@@ -44,10 +59,10 @@ def answer(day=None):
     from . import rooms
     day, today, built, sources, state, rules = edition(day)
     with pool.connection() as c:
+        looked = {r["key"] for r in c.execute("select key from item where figures_at is not null")}      # before the figures: who is in here has all of them
         figures = {}
         for f in c.execute("select item_key, position, caption, width, height from figure order by item_key, position"):
             figures.setdefault(f.pop("item_key"), []).append(f)
-        looked = {r["key"] for r in c.execute("select key from item where figures_at is not null")}
         last = c.execute("select day from visit").fetchone()
         away, caught = 0, []
         if last and (day - last["day"]).days > 3:

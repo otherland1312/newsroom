@@ -21,6 +21,7 @@ export const item = key => store.roomItems.get(key) || store.items.get(key) || s
 const visible = i => i && !S(i.key).hidden;
 
 export async function load() {
+  const before = changes;
   try {
     const d = await call('GET', '/newsroom');
     if (d.api !== 1) store.outdated = true;
@@ -28,7 +29,7 @@ export async function load() {
     const {items, state, kept, ...rest} = d;
     store.keptItems = new Map(kept.map(i => [i.key, i]));
     Object.assign(store, rest, {items: new Map(items.map(i => [i.key, i])), order: items, loaded: true, offline: false});
-    if (!waiting.size) store.state = {...store.room?.state_of, ...state};
+    if (!waiting.size && !sending && before === changes) store.state = {...store.room?.state_of, ...state};
     store.at = Date.now();
   } catch { store.offline = true }
   changed();
@@ -36,7 +37,7 @@ export async function load() {
 
 /* Changes are sent in order. What could not be sent stays here and is tried again. */
 const waiting = new Map();
-let sending = false;
+let sending = false, changes = 0;      // an answer that the server gave before a change must not undo it
 async function flush() {
   if (sending || !waiting.size) return;
   sending = true;
@@ -54,8 +55,9 @@ async function flush() {
 }
 addEventListener('beforeunload', e => { if (waiting.size) e.preventDefault() });
 
-function put(changes) {
-  for (const [k, f] of Object.entries(changes)) {
+function put(fields) {
+  changes++;
+  for (const [k, f] of Object.entries(fields)) {
     store.state[k] = {...S(k), ...f};
     waiting.set(k, {...waiting.get(k), ...f});
   }
@@ -144,11 +146,12 @@ export async function wantFigures(i) {
 
 /* ---------- interests ---------- */
 store.redraw = () => changed();
-export async function loadInterests() { try { store.interests = await call('GET', '/interests'); changed() } catch { store.offline = true; changed() } }
+export async function loadInterests() { try { [store.interests, store.preference] = await Promise.all([call('GET', '/interests'), call('GET', '/preference')]); changed() } catch { store.offline = true; changed() } }
 export const previewWords = words => call('POST', '/interests/preview', {words});
 export async function addInterest(i) { await call('POST', '/interests', i); await Promise.all([loadInterests(), load()]) }
 export async function changeInterest(id, i) { await call('PATCH', '/interests/' + id, i); await Promise.all([loadInterests(), load()]) }
 export async function deleteInterest(id) { await call('DELETE', '/interests/' + id); await Promise.all([loadInterests(), load()]) }
+export async function changePreference(p) { store.preference = await call('PATCH', '/preference', p); await load() }
 export async function rebuildToday() { await call('POST', '/today/rebuild', {}); await load() }
 
 /* ---------- deep dive rooms ---------- */
@@ -158,11 +161,12 @@ export async function openRoom(id) {
   if (wantedRoom !== id) { store.room = null; store.roomItems = new Map() }
   wantedRoom = id;
   if (id === null) return;
+  const before = changes;
   try {
     const r = await call('GET', '/rooms/' + id);
     if (wantedRoom !== id) return;
     store.room = r; store.roomItems = new Map(r.items.map(i => [i.key, i]));
-    if (!waiting.size) store.state = {...store.state, ...r.state_of};
+    if (!waiting.size && !sending && before === changes) store.state = {...store.state, ...r.state_of};
   } catch (e) { if (e.status === 404) { wantedRoom = null; store.room = null; message('This room does not exist any more.') } else store.offline = true }
   changed();
 }

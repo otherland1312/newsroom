@@ -1,6 +1,6 @@
 /* The page Interests: what counts as interesting, in plain words (R-INT). */
-import {store, addInterest, changeInterest, deleteInterest, message, previewWords, rebuildToday} from './store.js';
-import {btn, h} from './parts.js';
+import {store, addInterest, changeInterest, changePreference, deleteInterest, message, previewWords, rebuildToday} from './store.js';
+import {btn, ext, h} from './parts.js';
 import * as w from './words.js';
 
 const WEIGHT = [[2, 'Strong: at least one item a day'], [1, 'Normal'], [0, 'Off']];
@@ -32,10 +32,28 @@ function card(i) {
   show(i, false); check();
   return c.el;
 }
+/* The number of picks, and the words that keep papers and discussions out of the list. */
+let avoid = null;
+function daily() {
+  const l = [...new Set([5, 10, 15, 20, 25, 30, 40, store.preference.picks])].sort((a, b) => a - b), s = h('select', {id: 'picks'}, l.map(n => h('option', {value: n}, String(n)))); s.value = store.preference.picks;
+  s.addEventListener('change', async () => { try { await changePreference({picks: +s.value}); message(`At most ${s.value} picks a day.`) } catch { message('Not saved: the server does not answer.') } });
+  return h('p', {class: 'daily'}, h('label', {for: 'picks'}, 'At most'), s, h('span', {}, 'picks a day. More picks count at once, fewer from tomorrow.'));
+}
+function leaveOut() {
+  const now = store.preference.avoid, out = store.order.filter(i => i.reasons.some(r => r.code === 'applied_field')), stamp = JSON.stringify(now);
+  if (!avoid || avoid.stamp !== stamp && !avoid.dirty) {
+    const words = h('textarea', {rows: 4, id: 'avoid', 'aria-label': 'Words to leave out'}); words.value = now.join(', ');
+    const save = btn('Save', async () => { try { const v = split(words.value); avoid = null; await changePreference({avoid: v}); message('Saved.') } catch (e) { message(e.message || 'Not saved: the server does not answer.') } }, 'b main'), list = h('div', {class: 'out'});
+    avoid = {stamp, words, save, list, dirty: false}; save.hidden = true; words.addEventListener('input', () => { avoid.dirty = !same(split(words.value), store.preference.avoid); save.hidden = !avoid.dirty });
+  }
+  const open = avoid.list.querySelector('details')?.open;
+  avoid.list.replaceChildren(out.length ? h('details', {open}, h('summary', {}, `${w.n(out.length, 'item')} left out now`), h('ul', {}, out.slice(0, 200).map(i => h('li', {}, ext(i.title, i.url || i.full_url), ' ', h('span', {class: 'meta'}, i.reasons.find(r => r.code === 'applied_field').word))))) : h('p', {class: 'meta'}, 'Nothing is left out now.'));
+  return h('section', {class: 'interest avoid'}, h('h2', {}, 'Leave out'), h('p', {class: 'meta'}, 'A paper or a Hacker News post with one of these words in its title does not get into the list of the day. It stays in Everything. A strong interest in the title counts more than these words.'), avoid.words, avoid.list, h('div', {class: 'btns'}, avoid.save));
+}
 export function interestsPage(intro) {
   const l = store.interests;
-  if (!l) return [intro('Interests', 'Loading…')];
+  if (!l || !store.preference) return [intro('Interests', 'Loading…')];
   return [intro('Interests', 'Items that match your interests get more points and come first. Write plain words. A star at the end fits every ending: procedural* finds procedural and procedurally.'),
     h('p', {class: 'notice'}, 'Changes count at once in Everything. The list of today stays as it is until tomorrow.', btn('Choose today’s list again', async () => { try { await rebuildToday(); message('Today’s list is chosen again.') } catch { message('The server does not answer.') } }, 'link')),
-    card(NEW), h('div', {class: 'interests'}, l.map(card))];
+    daily(), card(NEW), h('div', {class: 'interests'}, l.map(card)), leaveOut()];
 }

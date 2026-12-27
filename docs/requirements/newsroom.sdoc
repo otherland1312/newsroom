@@ -300,10 +300,10 @@ PRIORITY: Must
 RELEASE: R0
 TITLE: Short list for the day
 STATEMENT: >>>
-The newsroom shall choose at most 10 items for each day and shall not change that list during the day.
+The newsroom shall choose at most the number of items that the reader set (R-INT-5) for each day. It shall not remove or replace items of that list during the day.
 <<<
 VERIFICATION: >>>
-Automated test: a second fetch leaves the list unchanged.
+Automated tests: a second fetch leaves the list unchanged. The list never has more items than the number, also with many strong interests.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -884,6 +884,38 @@ The background shall also search arXiv and Hacker News for the words of the inte
 <<<
 VERIFICATION: >>>
 Automated test. A run with the real services.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-5
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Number of picks
+STATEMENT: >>>
+The reader shall set the number of picks for a day, from 5 to 40. A higher number shall add items to the list of today. A lower number shall count from the next day.
+<<<
+VERIFICATION: >>>
+Automated test of the background, and a browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-6
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Words to leave out
+STATEMENT: >>>
+The page shall show the words that keep papers and Hacker News posts out of the list of the day, and each item that they keep out. The reader shall be able to change these words. A strong interest in the title shall count more than these words.
+<<<
+VERIFICATION: >>>
+Automated test of the background, and a browser test.
 <<<
 RELATIONS:
 - TYPE: Parent

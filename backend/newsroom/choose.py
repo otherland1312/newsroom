@@ -12,7 +12,7 @@ def reason(code, points, **data):
 def build(items, state, rules, sources, today):
     """items: {key: {first_seen, places: {source_id: place}}}. Returns items with points, best first."""
     topics = {t: re.compile(r, re.I) for t, r in rules["topics"].items()}
-    applied, bait = re.compile(rules["applied"], re.I), re.compile(rules["clickbait"])
+    avoid, bait = re.compile(rules["avoid"], re.I), re.compile(rules["clickbait"])
     out, taste, twice = [], {}, set()
     for key, it in items.items():
         places = sorted(((s, p) for s, p in it["places"].items() if s in sources),
@@ -45,8 +45,10 @@ def build(items, state, rules, sources, today):
                                   hn=hn or None, hf=votes if hf else None, trending=bool(hf and hf["trending"])))
         why.append(reason("age", 1 if age <= 4 else 0 if age <= 7 else -1, days=age))
         blocked = False
-        if kind in ("hf", "arxiv", "hn") and any(not any(topics[t].search(m[0]) for t in rules.get("own", ())) for m in applied.finditer(p["title"])):   # not if the reader asked for this field
-            why.append(reason("applied_field", -3))
+        unwanted = kind in ("hf", "arxiv", "hn") and not any(t in rules.get("strong", ()) for t in in_title) and next(      # a strong interest in the title counts more
+            (m[0] for m in avoid.finditer(p["title"]) if not any(topics[t].search(m[0]) for t in rules.get("own", ()))), None)
+        if unwanted:
+            why.append(reason("applied_field", -3, word=unwanted))
             blocked = True
         if kind != "model" and bait.search(p["title"]):
             why.append(reason("clickbait", -3))
@@ -81,26 +83,54 @@ def build(items, state, rules, sources, today):
     return out
 
 
-def pick(items, slots, skip, max_age, min_score, strong=()):
-    """Fill the slots. One item per source, and two papers of one kind get different topics if possible. A strong interest gets at least one item."""
-    picked = []
-    for slot in slots:
-        pool = [i for i in items if i["kind"] in slot["kinds"] and not i["blocked"] and i["key"] not in skip
-                and i["score"] >= min_score and i["age"] <= max_age[i["kind"]]]
-        got = []
+def shares(slots, n):
+    """The slots for n picks: the same proportions, whole numbers, and together exactly n."""
+    whole = sum(s["n"] for s in slots)
+    exact = [s["n"] * n / whole for s in slots]
+    out = [int(x) for x in exact]
+    for k in sorted(range(len(slots)), key=lambda k: out[k] - exact[k])[:n - sum(out)]:
+        out[k] += 1
+    return [{"kinds": s["kinds"], "n": x} for s, x in zip(slots, out, strict=True)]
+
+
+def pick(items, slots, skip, max_age, min_score, strong=(), n=None, have=()):
+    """At most n items. One item per source, and two papers of one kind get different topics if possible. have: keys that are in the list already and stay.
+    When a kind has too few good items, the best of the others take its places. A strong interest gets at least one item, in place of the weakest."""
+    n = sum(s["n"] for s in slots) if n is None else n
+    picked = [i for i in items if i["key"] in have]
+    good = [i for i in items if not i["blocked"] and i["key"] not in skip and i["key"] not in have and i["score"] >= min_score - 1 and i["age"] <= max_age[i["kind"]]]
+
+    def twice(i, got):
+        return i in got or (i["kind"] not in OPEN_KINDS and any(g["source_id"] == i["source_id"] for g in got))
+    for slot in shares(slots, n):
+        got = [i for i in picked if i["kind"] in slot["kinds"]]
         for strict in (True, False):
-            for i in pool:
-                if len(got) >= slot["n"]:
+            for i in good:
+                if len(got) >= slot["n"] or len(picked) >= n:
                     break
-                if i in got or (i["kind"] not in OPEN_KINDS and any(g["source_id"] == i["source_id"] for g in got)):
+                if i["kind"] not in slot["kinds"] or i["score"] < min_score or twice(i, got):
                     continue
                 if strict and i["title_topics"] and any(g["title_topics"][:1] == i["title_topics"][:1] for g in got):
                     continue
                 got.append(i)
-        picked += got
+                picked.append(i)
+    most = {k: 2 * max(1, s["n"]) for s in shares(slots, n) for k in s["kinds"]}
+    for i in good:
+        if len(picked) >= n:
+            break
+        if i["score"] >= min_score + 2 and not twice(i, picked) and sum(p["kind"] == i["kind"] for p in picked) < most[i["kind"]]:
+            picked.append(i)
     for t in strong:
-        if not any(t in i["topics"] for i in picked):
-            picked += [i for i in items if t in i["title_topics"] and not i["blocked"] and i["key"] not in skip and i["score"] >= min_score - 1 and i["age"] <= max_age[i["kind"]]][:1]
+        if any(t in i["topics"] for i in picked):
+            continue
+        more = next((i for i in good if t in i["title_topics"]), None)
+        weak = min((i for i in picked if i["key"] not in have and not any(x in i["topics"] for x in strong)), key=lambda i: (i["score"], i["published"]), default=None)
+        if more and len(picked) >= n:
+            if not weak:
+                continue
+            picked.remove(weak)
+        if more:
+            picked.append(more)
     picked.sort(key=lambda i: (i["score"], i["published"]), reverse=True)
     lead, kinds = [], set()   # the first three are of different kinds
     for i in picked:

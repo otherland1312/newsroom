@@ -21,10 +21,13 @@ const VOICE = {article: 'article', substack: 'column', newsletter: 'column', hf:
 const RANGE = {article: [56, 150, 86], column: [56, 150, 90], paper: [56, 150, 90], video: [62, 125, 88], forum: [62, 125, 96], model: [62, 125, 100], house: [50, 150, 150]};
 
 /* ---------- building ---------- */
-/* One, two, three, four: ten picks. More picks continue in fours. */
+/* One, two, three, four, and then fours. No row has only one headline, except the first. */
 function edition(items, ctx) {
   const out = [];
-  for (let i = 0, c = 1; i < items.length; i += c, c = Math.min(c + 1, 4)) out.push(row(items.slice(i, i + c), ctx, i + 1, Math.min(c, items.length - i)));
+  for (let i = 0, want = 1; i < items.length; want = Math.min(want + 1, 4)) {
+    const rest = items.length - i, c = rest - want === 1 && want > 2 ? want - 1 : Math.min(want, rest);
+    out.push(row(items.slice(i, i + c), ctx, i + 1, c)); i += c;
+  }
   return out;
 }
 const rows = (items, ctx) => Array.from({length: Math.ceil(items.length / 4)}, (_, k) => row(items.slice(k * 4, k * 4 + 4), ctx, 0, 4));
