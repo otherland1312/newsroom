@@ -184,3 +184,31 @@ def test_first_version_stays_when_the_full_one_fails(client, claude, monkeypatch
     monkeypatch.setattr(poster, "draw", draw)
     _, p = make(client)
     assert p["state"] == "ready" and p["quick"] and p["html"] and "limit" in p["error"]
+
+
+def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9, R-ASK-6   # noqa: F811
+    def get(key=POST):
+        return client.get(V + "/poster", params={"key": key}).json()
+    poster._failed.clear()
+    poster.prepare([POST])
+    assert seen == []      # without a plan
+    plan = {**poster.ask.status(), "plan": True}
+    monkeypatch.setattr(poster.ask, "status", lambda: plan)
+    monkeypatch.setattr(poster.code, "used", lambda: {"percent": 70, "window": "week"})
+    poster.prepare([POST])
+    monkeypatch.setattr(poster.code, "used", lambda: None)
+    monkeypatch.setattr(settings, "AI_PREPARE", False)
+    poster.prepare([POST])
+    assert seen == []
+    monkeypatch.setattr(settings, "AI_PREPARE", True)
+    pdf = claude.pop("https://arxiv.org/pdf/2612.00001")
+    poster.prepare(["arxiv:2612.00001", POST, POST])
+    assert get("arxiv:2612.00001")["state"] == "none" and len(seen) == 1 and seen[0]["output_config"]["effort"] == "low" and "<takeaway>" in str(seen[0]["messages"])
+    p = get()
+    assert (p["state"], p["quick"], p["error"]) == ("ready", True, "") and p["html"] and p["digest"].startswith("Prepared.")
+    assert client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code == 202      # opened: the full one grows from it
+    p = ready(client)
+    assert not p["quick"] and not p["can_go_back"] and len(seen) == 2 and seen[-1]["output_config"]["effort"] == "high" and "quick first version of the poster" in str(seen[-1]["messages"])
+    claude["https://arxiv.org/pdf/2612.00001"] = pdf
+    poster.prepare(["arxiv:2612.00001"])
+    assert get("arxiv:2612.00001")["quick"]

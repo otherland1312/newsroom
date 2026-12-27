@@ -8,7 +8,7 @@ import time
 
 from psycopg.types.json import Jsonb
 
-from . import ask, code, db, figures, pictures, reading, stage
+from . import ask, code, db, figures, pictures, reading, settings, stage
 from .ask import Refused, anthropic
 from .code import End
 from .text import plain
@@ -18,6 +18,7 @@ WAIT = 1500          # seconds for one poster
 MOST = 60_000        # tokens
 MOST_USED = 85       # percent of the plan: above it no poster starts by itself
 MOST_WAITING = 6
+PREPARE_USED = 60    # percent of the plan: above it nothing is prepared
 PAGES = 16           # of a very large PDF, as pictures
 _few = threading.Semaphore(2)      # full posters at the same time
 _quick = threading.Semaphore(3)
@@ -82,11 +83,23 @@ THIS IS THE QUICK FIRST VERSION. The reader waits for it and shall see it in abo
 - three to five things to remember, each with its way to the original,
 - the most important number, drawn, and the most important limit.
 Leave out the ground, the steps, the thing to try, the questions and the words. Do not mention that something is missing. The rules for truth, form, width and colours are the same."""
+AND_TAKEAWAY = """
+
+Before the poster write what the reader shall take away, at most 130 words of plain text in this form:
+<takeaway>
+One sentence, without a label: what it is about and what comes out.
+
+- Three or four lines that start with "- ": what to remember, the most important first, each one a full statement.
+
+Last one sentence that starts with "Be careful:" with the most important limit or doubt.
+</takeaway>"""
 FULL = """This is the quick first version of the poster that you made about this item, and the reader is looking at it now:
 
 {html}
 
 Now make the poster in full, as described. Study the documents again and correct what was too simple or wrong. Keep the title, the look, the colours and the central drawing where they are good, so that the reader finds their way again, but make them better."""
+_opened = set()      # opened by the reader while the quick poster was being prepared: the full one follows
+_failed = {}         # how often preparing an item did not work
 _wishes = {}         # what the reader asked for in the chat while the poster was being made
 AGAIN = "This is the poster that you made about this item:\n\n{html}\n\nThe reader wants it to be different: {wish}\n\nMake the poster again, completely. Keep what is good and not touched by the wish."
 
@@ -143,7 +156,10 @@ def start(key, wish="", alone=False):
     if alone and (s["used"] or {}).get("percent", 0) >= MOST_USED:
         raise Refused(429, f"{s['used']['percent']}% of your Claude plan is used. Posters do not start by themselves now.")
     with db.pool.connection() as c:
-        if alone and c.execute("select 1 from poster where item_key = %s", [key]).fetchone():
+        have = c.execute("select state, quick, error, unwanted from poster where item_key = %s", [key]).fetchone() if alone else None
+        if have and have["state"] == "working":
+            _opened.add(key)
+        if have and not (have["quick"] and have["state"] == "ready" and not have["error"]):
             raise Refused(409, "")
         if alone and c.execute("select count(*) as n from poster where state = 'working'").fetchone()["n"] >= MOST_WAITING:
             raise Refused(429, "Many posters are being made already. This one does not start by itself.")
@@ -266,6 +282,8 @@ def draw(key, content, effort, most, wait):
                 said, last = now, time.monotonic()
                 _set(key, step=now)
     spent(end)
+    if t := re.search(r"<takeaway>(.*?)</takeaway>", text, re.S):
+        _set(key, digest=t[1].strip().replace("\x00", "")[:3000])
     made = cut(text)
     if not made:
         raise code.Failed("Claude declined to make this poster." if end.stop == "refusal" else "The poster became too long and was not finished. Try again." if end.stop == "max_tokens" else "Claude did not finish the poster. Try again.")
@@ -297,7 +315,8 @@ def work(key, wish=""):
             for i in figures.due([key]):
                 figures.look(i)
         content = [*blocks, *pages(docs), *stage.offer(key)]
-        words = AGAIN.format(html=old["html"], wish=wish or "make it better") if old["html"] else FIRST
+        grows = not old["html"] or old["quick"] and not wish      # to the full poster, by way of the quick one
+        words = FIRST if not old["html"] else FULL.format(html=old["html"]) if grows else AGAIN.format(html=old["html"], wish=wish or "make it better")
         if not old["html"]:
             with _quick:
                 _set(key, step="Making a quick first version")
@@ -311,13 +330,13 @@ def work(key, wish=""):
             _set(key, step="Waiting until another poster is ready")
             _few.acquire()
         try:
-            _set(key, step="Making the full poster: thinking about how to teach it" if words is not FIRST and not old["html"] else "Thinking about how to teach it")
+            _set(key, step="Making the full poster: thinking about how to teach it" if words is not FIRST and grows else "Thinking about how to teach it")
             title, html, end = draw(key, [*content, {"type": "text", "text": words}], "high", MOST, WAIT)
             if w := _wishes.pop(key, None):
                 _set(key, step="Putting in what you asked for")
                 with contextlib.suppress(code.Failed, anthropic.APIError):
                     html = with_wishes(html, w)
-            _set(key, state="ready", step="", error="", title=title, html=html, quick=False, model=end.model, cost=end.dollars, made_at="now", before=Jsonb({"title": old["title"], "html": old["html"]}) if old["html"] else None)
+            _set(key, state="ready", step="", error="", title=title, html=html, quick=False, model=end.model, cost=end.dollars, made_at="now", before=Jsonb({"title": old["title"], "html": old["html"]}) if not grows else None)
         finally:
             _few.release()
     except Exception as ex:
@@ -328,6 +347,42 @@ def work(key, wish=""):
         log.warning("poster %s: %s", key, ex, exc_info=not isinstance(ex, (code.Failed, OSError, ValueError, anthropic.APIError)))
         _wishes.pop(key, None)
         _set(key, state="ready" if get(key)["html"] else "failed", step="", error=t)      # an older poster stays, or the quick one
+
+
+def prepare(keys):
+    """At night, after the list of the day is fixed: takeaway and quick poster, so that they are there when the reader comes (R-POST-9). One after the other."""
+    s, bad = ask.status(), 0
+    if not settings.AI_PREPARE or not s["plan"]:
+        return
+    for key in keys:
+        if bad > 1 or (code.used() or {}).get("percent", 0) >= PREPARE_USED:
+            return
+        with db.pool.connection() as c:
+            p = c.execute("select s.kind from place p join source s on s.id = p.source_id where p.item_key = %s order by (s.kind = 'hn'), s.tier limit 1", [key]).fetchone()
+            if not p or p["kind"] in ("newsletter", "video") or _failed.get(key, 0) > 1:
+                continue
+            c.execute("delete from poster where item_key = %s and state = 'failed' and html = '' and not unwanted and error like 'The server was restarted%%'", [key])
+            if not c.execute("insert into poster (item_key, step) values (%s, 'Making a quick first version') on conflict do nothing returning 1", [key]).fetchone():
+                continue
+            _tell(c, key)
+        try:
+            docs = ask.documents(key)
+            with contextlib.suppress(Exception):
+                for i in figures.due([key]):
+                    figures.look(i)
+            title, html, end = draw(key, [*[ask.block(d, False) for d in docs], *stage.offer(key), {"type": "text", "text": QUICK + AND_TAKEAWAY}], "low", 16_000, 300)
+            _set(key, state="ready", step="", title=title, html=html, quick=True, model=end.model, cost=end.dollars, made_at="now")
+            bad = 0
+            if key in _opened:
+                with contextlib.suppress(Refused):
+                    start(key, alone=True)
+        except Exception as ex:      # it is only prepared: the reader sees nothing of it, and opening the item tries again
+            log.warning("prepare %s: %s", key, ex)
+            bad, _failed[key] = bad + 1, _failed.get(key, 0) + 1
+            with db.pool.connection() as c:
+                c.execute("delete from poster where item_key = %s and html = ''", [key])
+                _tell(c, key)
+        _opened.discard(key)
 
 
 def wake():

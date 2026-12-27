@@ -25,6 +25,7 @@ AI_MODEL = os.environ.get("NEWSROOM_AI_MODEL") or "claude-opus-5-6"
 AI_LIMIT = float(os.environ.get("NEWSROOM_AI_LIMIT") or 20)      # dollars a month
 EARS = os.environ.get("NEWSROOM_EARS", "")                      # folder with the speech program: venv and model. Empty: no microphone
 LANGUAGES = [x.strip() for x in os.environ.get("NEWSROOM_LANGUAGES", "").lower().split(",") if x.strip()]      # that the reader speaks, beside those of the browser
+AI_PREPARE = os.environ.get("NEWSROOM_AI_PREPARE", "1") != "0"      # quick posters for the list of the day, only with a Claude plan
 AI_CLI = os.environ.get("NEWSROOM_AI_CLI", "")                  # only for tests: a simulated Claude Code
 AI_URL = os.environ.get("NEWSROOM_AI_URL", "")                  # only for tests: a simulated model
 

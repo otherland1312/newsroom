@@ -114,7 +114,7 @@ def stream(system, talk, search=False, effort="medium", most=None, wait=WAIT):
                 text = str((result or {}).get("result") or "") or errors.read(2000).decode("utf-8", "replace")
                 log.warning("claude code: exit %s: %s", p.returncode, text[:300].replace(key(), "***"))
                 raise Failed(reason(text))
-            log.info("claude code: %s", {k: v for k, v in (result.get("usage") or {}).items() if k.endswith("tokens")})
+            log.info("claude code: %s, worth $%.2f", {k: v for k, v in (result.get("usage") or {}).items() if k.endswith("tokens")}, result.get("total_cost_usd") or 0)
             yield End(model, stop, 0)
         finally:
             clock.cancel()

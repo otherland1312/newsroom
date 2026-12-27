@@ -136,7 +136,7 @@ def tell(title, text):
 
 def loop(stop: threading.Event):
     """Fetch when it is due, fix the list of the day, and say once when something is wrong for a day."""
-    from . import figures, topics
+    from . import figures, poster, topics
     from .today import edition
     told = False
     while not stop.is_set():
@@ -145,7 +145,9 @@ def loop(stop: threading.Event):
                 s = c.execute("select extract(epoch from now() - max(last_try)) as tried, extract(epoch from now() - max(last_ok)) as ok from source").fetchone()
             if s["tried"] is None or s["tried"] > settings.FETCH_EVERY:
                 fetch_all()
-            edition()
+            keys = edition()[1]
+            if not settings.OFFLINE and not any(t.name == "prepare" for t in threading.enumerate()):      # only what is missing
+                threading.Thread(target=poster.prepare, args=(keys,), daemon=True, name="prepare").start()
             if topics.due():
                 topics.fetch()
             figures.look_all()
