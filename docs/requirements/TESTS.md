@@ -75,12 +75,12 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-BOX-3 | The mailbox stays unchanged | `test_inbox.py` only chosen senders |  |
 | R-BOX-4 | Mailbox password | `test_inbox.py` password stays out<br>`test_system.py` backup into an empty database |  |
 | R-BOX-5 | Hosting on the home server (R1) | `test_inbox.py` only chosen senders |  |
-| R-HOST-1 | Runs as a service | `test_system.py` service settings | After a planned restart of the machine, the newsroom is there again. open: Not done, the machine was not restarted since the installation. |
-| R-HOST-2 | One private address | none | `tests/server.sh`: the HTTPS address answers. Open it on a phone with mobile data. 2026-12-27: See the line of R-HOST-1. The phone: not done. |
-| R-HOST-3 | Not on the public internet | `test_system.py` service settings |  |
+| R-HOST-1 | Runs as a service | `test_system.py` service settings | `tests/server.sh`: stop the program, it comes back. 2026-12-27: Passed with 1.10.3, back after 4 seconds.<br>After a planned restart of the machine, the newsroom is there again. open: Not done, the machine was not restarted since the installation. |
+| R-HOST-2 | One private address | none | `tests/server.sh`: the private address answers over HTTPS. 2026-12-27: Passed with 1.10.3.<br>Open the address on a phone with mobile data. open: Not done. |
+| R-HOST-3 | Not on the public internet | `test_system.py` service settings | `tests/server.sh`: not open to the internet, no direct door at the addresses of the server. 2026-12-27: Passed with 1.10.3. |
 | R-HOST-4 | Only the reader has access | `test_background.py` only the reader |  |
 | R-HOST-5 | Move without loss | `test_background.py` move from first version |  |
-| R-HOST-6 | Backup | `test_system.py` backup into an empty database |  |
+| R-HOST-6 | Backup | `test_system.py` backup into an empty database | `tests/server.sh`: read the backup into an empty database and compare with the data. 2026-12-27: Passed with 1.10.3. The copy on a second machine: not checked. |
 | R-HOST-7 | Limited disk use | `test_background.py` picture limit<br>`test_system.py` service settings<br>`test_system.py` one message when something is wrong |  |
 | R-HOST-8 | Update and go back | `test_background.py` migration down and up | Go back one version on the server, then forward again. open: Not done with this version. |
 | R-HOST-9 | Message when it fails | `test_system.py` one message when something is wrong | A message when a login has expired. open: Not built yet. Only the message for 24 hours without news, and for a full disk, exists. |

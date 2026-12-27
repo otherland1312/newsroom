@@ -5,15 +5,18 @@ set -uo pipefail
 cd "$(dirname "$0")/.."; host=${NEWSROOM_SERVER:-$(cat deploy/server.local)}; dir=${NEWSROOM_DIR:-ways/newsroom}; bad=0
 ok() { if [ "$2" = 1 ]; then echo "pass $1"; else echo "FAIL $1 ${3:-}"; bad=1; fi; }
 on() { ssh -o ConnectTimeout=10 "$host" "$@"; }
-info=$(on "tailscale serve status --json; echo; echo ==; hostname -I; echo ==; docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' newsroom-app-1 newsroom-db-1 newsroom-backup-1") || { echo "FAIL the server does not answer"; exit 1; }
+info=$(on "tailscale serve status --json; echo; echo ==; ip -4 -o addr show scope global | awk '{print \$4}' | cut -d/ -f1; echo ==; docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' newsroom-app-1 newsroom-db-1 newsroom-backup-1") || { echo "FAIL the server does not answer"; exit 1; }
 name=$(grep -o '"[a-z0-9.-]*\.ts\.net:443"' <<<"$info" | head -1 | tr -d '"' | cut -d: -f1)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)
 # R-HOST-2
 ok "the private address answers over HTTPS, version $version" "$(curl -fsS -m 10 "https://$name/health" | grep -c "\"$version\"")"
 # R-HOST-3
 ok "the address is not open to the internet" "$([ "$(grep -A9 AllowFunnel <<<"$info" | grep -c true)" = 0 ] && echo 1)"
-open=; for ip in $(sed -n '/^==/,/^==/p' <<<"$info" | grep -oE '\b[0-9]+(\.[0-9]+){3}\b'); do case $ip in 172.*) ;; *) timeout 4 bash -c "exec 3<>/dev/tcp/$ip/8770" 2>/dev/null && open+=" $ip" ;; esac; done
-ok "no direct door at the addresses of the server" "$([ -z "$open" ] && echo 1)" "$open"
+ips=$(sed -n '/^==/,/^==/p' <<<"$info" | grep -E '^[0-9]+(\.[0-9]+){3}$' | grep -v '^172\.'); open=      # 172: the inner networks of Docker
+for ip in $ips; do timeout 4 bash -c "exec 3<>/dev/tcp/$ip/8770" 2>/dev/null && open+=" $ip"; done
+ok "no direct door at the $(wc -w <<<"$ips") addresses of the server" "$([ -n "$ips" ] && [ -z "$open" ] && echo 1)" "open:$open"
+door=; for ip in $ips; do on "timeout 3 bash -c 'exec 3<>/dev/tcp/$ip/8770'" 2>/dev/null && door+=" $ip"; done      # asked on the server itself: no firewall or missing route can hide a door
+ok "and none when asked from the server itself" "$([ -n "$ips" ] && [ -z "$door" ] && echo 1)" "open:$door"
 # R-HOST-1
 ok "all three parts start again by themselves" "$(( $(grep -c '^unless-stopped$' <<<"$info") == 3 ))"
 took=$(on 'a=$(docker inspect -f "{{.State.StartedAt}}" newsroom-app-1); docker exec newsroom-app-1 python -c "import os,signal; os.kill(1, signal.SIGTERM)"; s=$(date +%s%N)
