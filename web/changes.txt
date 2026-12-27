@@ -1,3 +1,7 @@
+1.10.1, 27 December 2026
+
+Better: the top bar keeps its shape on computers with wider letters.
+
 1.10.0, 27 December 2026
 
 New: ideas. Talk with Claude about an item, ask what exists already and what is missing, then press "Make this an idea". Claude writes a handover of about one page. You save it, change it and approve it on the new page Ideas (key 0). Nothing starts by itself.
