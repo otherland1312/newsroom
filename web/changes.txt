@@ -1,3 +1,7 @@
+1.14.1, 27 December 2026
+
+Better: long papers are prepared from the text of their first part, which costs much less. The full poster still reads all pages.
+
 1.14.0, 27 December 2026
 
 New: the takeaway and the quick poster for the list of the day are prepared at night. Opening an item shows them at once, and the full poster starts then (R-POST-9).

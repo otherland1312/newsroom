@@ -212,3 +212,12 @@ def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9,
     claude["https://arxiv.org/pdf/2612.00001"] = pdf
     poster.prepare(["arxiv:2612.00001"])
     assert get("arxiv:2612.00001")["quick"]
+
+
+def test_a_long_paper_is_prepared_from_its_first_part(client, claude, monkeypatch):   # R-POST-9   # noqa: F811
+    monkeypatch.setattr(poster, "LONG", 0)
+    monkeypatch.setattr(poster, "PART", 50)
+    monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1] We show a method. " * 20)
+    d = poster.light(poster.ask.documents("arxiv:2612.00001")[0])
+    assert d["kind"] == "text" and len(d["body"]) == 50 and "first part" in d["note"]
+    assert poster.ask.documents("arxiv:2612.00001")[0]["kind"] == "pdf"      # the full poster gets all pages

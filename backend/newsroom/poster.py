@@ -18,6 +18,7 @@ WAIT = 1500          # seconds for one poster
 MOST = 60_000        # tokens
 MOST_USED = 85       # percent of the plan: above it no poster starts by itself
 MOST_WAITING = 6
+LONG, PART = 25, 100_000      # pages of a PDF, letters of a text
 PREPARE_USED = 60    # percent of the plan: above it nothing is prepared
 PAGES = 16           # of a very large PDF, as pictures
 _few = threading.Semaphore(2)      # full posters at the same time
@@ -349,6 +350,16 @@ def work(key, wish=""):
         _set(key, state="ready" if get(key)["html"] else "failed", step="", error=t)      # an older poster stays, or the quick one
 
 
+def light(d):
+    """A document for the quick poster that is prepared. Of a long PDF only the text of its first part: with all pages one paper costs more than the rest of the day."""
+    d = dict(d)
+    if d["kind"] == "pdf" and pictures.pdf_pages(b := reading.pdf_bytes(d["url"])) > LONG:
+        d |= {"kind": "text", "body": reading.pdf_text(b), "note": ""}
+    if d["kind"] == "text" and len(d["body"]) > PART:
+        d |= {"body": d["body"][:PART], "note": "Only the first part, for the quick version. The full poster reads all of it, so do not write about this on the poster."}
+    return d
+
+
 def prepare(keys):
     """At night, after the list of the day is fixed: takeaway and quick poster, so that they are there when the reader comes (R-POST-9). One after the other."""
     s, bad = ask.status(), 0
@@ -370,7 +381,7 @@ def prepare(keys):
             with contextlib.suppress(Exception):
                 for i in figures.due([key]):
                     figures.look(i)
-            title, html, end = draw(key, [*[ask.block(d, False) for d in docs], *stage.offer(key), {"type": "text", "text": QUICK + AND_TAKEAWAY}], "low", 16_000, 300)
+            title, html, end = draw(key, [*[ask.block(light(d), False) for d in docs], *stage.offer(key), {"type": "text", "text": QUICK + AND_TAKEAWAY}], "low", 16_000, 300)
             _set(key, state="ready", step="", title=title, html=html, quick=True, model=end.model, cost=end.dollars, made_at="now")
             bad = 0
             if key in _opened:
