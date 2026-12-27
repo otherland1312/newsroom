@@ -149,11 +149,18 @@ export const posters = new Map();
 export async function loadPoster(key) {
   const old = posters.get(key);
   try { posters.set(key, await call('GET', '/poster?key=' + encodeURIComponent(key))) } catch { return }
-  const p = posters.get(key);
+  const p = posters.get(key), same = x => JSON.stringify({...x, step: ''});
+  if (old && same(old) === same(p)) return stepOf(key, p.step);      // only the step is new: nothing is drawn again, so that a selection stays
   if (old?.state === 'working' && p.state === 'ready' && !p.error) { message('The poster “' + p.title + '” is ready.'); load() }
   else if (old?.state === 'working' && p.error) message(p.error);
   changed();
 }
+let stepOf = () => {};
+export const onPosterStep = f => { stepOf = f };
+/* Opening an item starts its poster (R-POST-7). Not for mail, which is private, and not for videos, of which only the description can be read. */
+export const autoPoster = on => { try { if (on === undefined) return localStorage.getItem('autoposter') !== 'off'; localStorage.setItem('autoposter', on ? 'on' : 'off'); changed() } catch { return true } };
+export const heldBack = new Map();
+export async function posterAlone(i) { const p = posters.get(i.key); if (!p || p.state !== 'none' || p.unwanted || !autoPoster() || /^(newsletter|video)$/.test(i.kind)) return; try { await call('POST', '/poster?key=' + encodeURIComponent(i.key), {alone: true}) } catch (e) { if (e.message) heldBack.set(i.key, e.message) } await loadPoster(i.key); changed() }
 /* wish: what should be different from the poster that is there */
 export async function makePoster(key, wish = '') { try { await call('POST', '/poster?key=' + encodeURIComponent(key), {wish}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
 export async function posterBack(key) { try { await call('POST', '/poster/back?key=' + encodeURIComponent(key), {}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }

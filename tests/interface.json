@@ -487,6 +487,7 @@
  },
  "POST /api/v1/poster": {
   "body": [
+   "alone",
    "wish"
   ],
   "must": [

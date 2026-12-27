@@ -16,6 +16,10 @@ def ready(client, key=POST):
     raise AssertionError(p)
 
 
+def last():
+    return [m for m in seen if "What should I take away" not in str(m["messages"][-1])][-1]
+
+
 def make(client, key=POST, wish=""):
     r = client.post(V + "/poster", params={"key": key}, json={"wish": wish})
     return r.status_code, ready(client, key)
@@ -25,17 +29,17 @@ def test_poster_is_made_from_the_whole_source(client, claude):   # R-POST-1, R-P
     assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none" and seen == []      # nothing without the reader
     code, p = make(client)
     assert code == 202 and p["state"] == "ready" and p["title"] == "How a tested agent works" and p["html"].startswith("<style>") and p["cost"] > 0
-    m = seen[-1]
+    m = last()
     assert "The agent passed the test." in m["messages"][0]["content"][0]["source"]["data"] and "Weak evidence" in str(m["messages"]) and m["output_config"]["effort"] == "high" and m["max_tokens"] > 30000 and not m.get("tools")
     assert by_key(client)[POST]["poster"] and client.get(V + "/ask", params={"key": POST}).json()["messages"] == []      # beside the chat
     make(client, "arxiv:2612.00001")
-    assert seen[-1]["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
+    assert last()["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
 
 
 def test_poster_is_changed_and_an_old_one_stays_when_that_fails(client, claude):   # R-POST-3   # noqa: F811
     make(client)
     _, p = make(client, wish="to be about checks")
-    assert "check itself" in p["html"] and "test itself" in str(seen[-1]["messages"]) and "to be about checks" in str(seen[-1]["messages"])
+    assert "check itself" in p["html"] and "test itself" in str(last()["messages"]) and "to be about checks" in str(last()["messages"])
     _, q = make(client, wish="only half of it")
     assert q["state"] == "ready" and q["html"] == p["html"] and "did not finish" in q["error"]
     client.delete(V + "/poster", params={"key": POST})
@@ -60,6 +64,7 @@ def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # R-POS
 
 
 def test_poster_with_the_plan(client, plan, monkeypatch):   # R-POST-1   # noqa: F811
+    monkeypatch.setattr(poster, "digest", lambda *a: None)
     _, p = make(client)
     s = plan()
     a = s["args"]
@@ -99,7 +104,7 @@ def test_pages_of_a_very_large_pdf_are_seen(client, claude, monkeypatch):   # R-
     monkeypatch.setattr(reading, "PDF_MOST", 10)
     monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1]\nWe show a method. " * 20)
     _, p = make(client, "arxiv:2612.00001")
-    m = seen[-1]["messages"][0]["content"]
+    m = last()["messages"][0]["content"]
     assert p["state"] == "ready" and m[0]["source"]["media_type"] == "text/plain" and sum(b["type"] == "image" for b in m) >= 1 and "pages that you can show" in str(m)
     assert client.get(V + "/page", params={"key": "arxiv:2612.00001", "n": 1}).status_code == 200
 
@@ -112,15 +117,15 @@ def ask_it(client, text):
 
 def test_claude_changes_the_poster_in_the_chat(client, claude):   # R-POST-6   # noqa: F811
     ask_it(client, "What is it about?")
-    assert "present_poster" not in str(seen[-1]["messages"]) and "<poster wish=" in str(seen[-1]["system"])
+    assert "present_poster" not in str(last()["messages"]) and "<poster wish=" in str(last()["system"])
     _, first = make(client)
     p = ask_it(client, "Please rearrange it")
-    assert "Can an agent test itself?" in str(seen[-1]["messages"][-1]) and "Try it first" in p["html"] and p["can_go_back"] and len(p["html"]) == len(first["html"]) + 6
+    assert "Can an agent test itself?" in str(last()["messages"][-1]) and "Try it first" in p["html"] and p["can_go_back"] and len(p["html"]) == len(first["html"]) + 6
     client.post(V + "/poster/back", params={"key": POST}, json={})
     assert client.get(V + "/poster", params={"key": POST}).json()["html"] == first["html"]
     n = len(seen)
     p = ask_it(client, "to be different, a misfit")      # the piece is not there: made anew with the wish
-    assert len(seen) == n + 2 and "a misfit" in str(seen[-1]["messages"]) and p["state"] == "ready" and p["html"] != first["html"]
+    assert len(seen) == n + 2 and "a misfit" in str(last()["messages"]) and p["state"] == "ready" and p["html"] != first["html"]
     client.delete(V + "/poster", params={"key": POST})
     assert client.post(V + "/poster/back", params={"key": POST}, json={}).status_code == 409
 
@@ -129,3 +134,53 @@ def test_a_change_must_fit_exactly():   # R-POST-6
     one = "<replace><old>{}</old><new>{}</new></replace>"
     assert poster.changed("<a><b><b>", one.format("<a>", "<c>") + one.format("<c>", "<d>")) == "<d><b><b>"
     assert poster.changed("<a><b><b>", one.format("<b>", "x")) is None and poster.changed("<a>", one.format("", "x")) is None and poster.changed("<a>", one.format("<a>", "")) == ""
+
+
+def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, monkeypatch):   # R-POST-7, R-ASK-6   # noqa: F811
+    def alone():
+        return client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code
+    monkeypatch.setattr(poster.code, "used", lambda: {"percent": 90, "window": "week"})
+    assert alone() == 429 and seen == []
+    monkeypatch.setattr(poster.code, "used", lambda: None)
+    monkeypatch.setattr(poster, "MOST_WAITING", 0)
+    assert alone() == 429 and seen == []
+    monkeypatch.setattr(poster, "MOST_WAITING", 6)
+    assert alone() == 202 and ready(client)["state"] == "ready"
+    for _ in range(100):
+        if d := client.get(V + "/poster", params={"key": POST}).json()["digest"]:
+            break
+        time.sleep(0.02)
+    assert "- It passed the test." in d and "Be careful:" in d and len(seen) == 3 and {m["output_config"]["effort"] for m in seen} == {"low", "high"}
+    client.delete(V + "/poster", params={"key": POST})
+    p = client.get(V + "/poster", params={"key": POST}).json()
+    assert p["state"] == "none" and p["unwanted"] and p["digest"] == d and alone() == 409      # deleted: not by itself again
+    assert make(client)[1]["state"] == "ready" and len(seen) == 5      # but with the button
+
+
+def test_quick_version_first_then_the_full_one(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
+    real, states = poster.draw, []
+
+    def draw(key, content, effort, *a):
+        if effort == "high":      # between the two: the first version is there, and the reader wants a change
+            p = client.get(V + "/poster", params={"key": key}).json()
+            states.append((p["state"], p["quick"], bool(p["html"])))
+            poster.from_answer(key, "<poster><replace><old><h2>Try it</h2></old><new><h2>Try it first</h2></new></replace></poster>", "Please rearrange it")
+            states.append("Try it first" in client.get(V + "/poster", params={"key": key}).json()["html"])
+        return real(key, content, effort, *a)
+    monkeypatch.setattr(poster, "draw", draw)
+    _, p = make(client)
+    assert states == [("working", True, True), True] and p["state"] == "ready" and not p["quick"] and not p["can_go_back"] and "Try it first" in p["html"]
+    quick, full = [m for m in seen if "learning posters" in str(m["system"])]
+    assert quick["output_config"]["effort"] == "low" and "QUICK FIRST VERSION" in str(quick["messages"]) and "Can an agent test itself?" in str(full["messages"])
+
+
+def test_first_version_stays_when_the_full_one_fails(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
+    real = poster.draw
+
+    def draw(key, content, effort, *a):
+        if effort == "high":
+            raise poster.code.Failed("The limit is reached.")
+        return real(key, content, effort, *a)
+    monkeypatch.setattr(poster, "draw", draw)
+    _, p = make(client)
+    assert p["state"] == "ready" and p["quick"] and p["html"] and "limit" in p["error"]

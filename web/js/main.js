@@ -1,7 +1,7 @@
 /* The shell: header, pages, keys. It finds the views by itself: a file in /views is a view. */
 import * as st from './store.js';
 import {store, S, act} from './store.js';
-import {btn, detail, h} from './parts.js';
+import {btn, detail, h, readable} from './parts.js';
 import * as w from './words.js';
 import {drawPins, picking, remarksPage, startRemark, togglePins} from './remarks.js';
 import {sourcesPage} from './sources.js';
@@ -11,7 +11,7 @@ import {ideasPage, openIdea} from './ideas.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
-import {onStage} from './stage.js';
+import {onStage, placeOf} from './stage.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources'], ['ideas', 'Ideas']];
@@ -136,21 +136,35 @@ function story(about) {
 }
 function fillStory() {
   const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
-  if (d.dataset.of !== i.key) { d.dataset.of = i.key; if (onIt === 'poster') onIt = null; first = true; st.loadPoster(i.key) }
+  if (d.dataset.of !== i.key) { d.dataset.of = i.key; if (onIt === 'poster') onIt = null; waits = i.key; clearTimeout(soon); st.loadPoster(i.key); soon = setTimeout(() => { if ($('#story') && current === i.key) st.posterAlone(i) }, 3000) }
   const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
-  m.replaceChildren(h('div', {class: 'top'}), detail(i, ctx(), true)); m.scrollTop = y;
+  m.replaceChildren(h('div', {class: 'top'}), h('div', {class: 'det'}, takeaway(i)), detail(i, ctx(), true)); m.scrollTop = y;
   fillStage(true);
 }
 /* The stage (R-ASK-10) takes the place of the item while something is shown. It is drawn again only when it changes, so that a simulation keeps running. */
-let onIt = null, mine = null, drawnStage = '', first = false;      // first: this item was just opened and shows its poster, when it has one
+let waits = null, soon = 0;      // waits: this item takes its poster when it is ready
+let onIt = null, mine = null, drawnStage = '';
+/* Above the item: what to take away, and how far the poster is (R-POST-7). */
+function takeaway(i) {
+  const p = st.posters.get(i.key), on = st.autoPoster(), why = st.heldBack.get(i.key), flip = btn(on ? 'Do not start posters by themselves' : 'Start posters by themselves', () => st.autoPoster(!on), 'link');
+  if (!p || i.kind === 'newsletter' && p.state === 'none') return null;
+  const state = p.html ? [btn(['The poster is ready. ', h('b', {}, 'Show it')], () => put('poster'), 'b')] : p.state === 'working' ? [h('span', {class: 'meta working'}, 'The poster is being made: ', h('span', {class: 'poster-step'}, p.step), '…'), flip] : p.state === 'failed' ? [h('span', {class: 'meta'}, p.error), btn('Try again', () => st.makePoster(i.key), 'link')] : why ? [h('span', {class: 'meta'}, why), btn('Make it now', () => { st.heldBack.delete(i.key); st.makePoster(i.key) }, 'link')] : !on ? [flip] : [];
+  if (!p.digest && !state.length) return null;
+  return h('section', {class: 'takeaway', 'aria-label': 'What to take away'}, p.digest && [h('h3', {}, 'What to take away'), h('div', {class: 'txt'}, readable(p.digest)), h('p', {class: 'meta'}, 'Written by Claude from the source.')], h('p', {class: 'poster-line', role: 'status'}, state));
+}
+st.onPosterStep((key, step) => { if (key === current) for (const e of document.querySelectorAll('#story .poster-step')) e.textContent = step });
 /* The poster of an item (R-POST), as a thing on the stage. */
+let kept = null;      // the quick poster that the reader is reading, while the full one waits (R-POST-8)
 function posterOf(i) {
-  const p = st.posters.get(i.key); if (!p || p.state === 'none') return null;
+  let p = st.posters.get(i.key); const later = kept?.key === i.key && kept.quick && p && p.html && !p.quick && onIt === 'poster' && placeOf(i.key) > 300;
+  if (later) p = {...p, html: kept.html, made_at: kept.made_at};
+  else kept = p?.html ? {key: i.key, quick: p.quick, html: p.html, made_at: p.made_at} : null;
+  if (!p || p.state === 'none') return null;
   const made = !!p.html, busy = p.state === 'working';      // while a poster is made anew the present one stays
-  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, pdf: p.pdf, step: made ? [p.made_at, busy, p.can_go_back].join() : p.step + p.state + p.error,
-    more: made && [btn('Ask Claude or change it', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && btn('Open the original', () => source(i, ''), 'link'), i.discussion && btn('Discussion', () => source(i, 'discussion'), 'link'), h('span', {class: 'meta poster-note', role: 'status'}),
+  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, pdf: p.pdf, step: made ? [p.made_at, busy, p.can_go_back, p.error, later].join() : p.state + p.error,
+    more: made && [later && btn('The full poster is ready. Show it', () => { kept = null; placeOf(i.key, 0); fillStage() }, 'b main'), btn('Ask Claude or change it', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && btn('Open the original', () => source(i, ''), 'link'), i.discussion && btn('Discussion', () => source(i, 'discussion'), 'link'), h('span', {class: 'meta', role: 'status'}, busy ? [p.quick && 'This is the first version. ', h('span', {class: 'poster-step'}, p.step), '…'] : p.error),
       !busy && p.can_go_back && btn('Undo the last change', () => st.posterBack(i.key), 'link'), !busy && btn('Make it anew', () => { if (confirm('Make this poster anew? It takes some minutes. The present one stays until then.')) st.makePoster(i.key) }, 'link'), !busy && btn('Delete it', () => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }, 'link')],
-    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, busy ? [h('p', {class: 'working'}, p.step + '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
+    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, busy ? [h('p', {class: 'working'}, h('span', {class: 'poster-step'}, p.step), '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
 }
 /* From a place on the poster to the same place in the original (R-POST-5). Only addresses of the item itself. */
 function source(i, to) {
@@ -160,12 +174,17 @@ function source(i, to) {
   if (kind === 'page' && pdf && +x > 0) return open(pdf + '#page=' + +x);
   if (i.url) open(kind === 'text' && x.trim() ? i.url.split('#')[0] + '#:~:text=' + encodeURIComponent(x.trim()).replace(/-/g, '%2D') : i.url);
 }
-async function poster(i) { first = false; await st.loadPoster(i.key); if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); if ($('#story') && current === i.key && posterOf(i)) put('poster') }
-const put = id => { first = false; onIt = id; fillStage() };
-function fillStage(anew) { drawStage(anew); const n = $('#story .poster-note'), p = n && st.posters.get(current); if (n) { const t = p ? p.state === 'working' ? p.step + '…' : p.error : ''; if (n.textContent !== t) n.textContent = t } }
+async function poster(i) { await st.loadPoster(i.key); if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); if ($('#story') && current === i.key && posterOf(i)) put('poster') }
+const put = id => { waits = null; onIt = id; fillStage() };
+/* The poster takes the place of the item when it is ready, but not while the reader is in the middle of the text or writes something. */
+function fillStage(anew) {
+  const p = st.posters.get(current), m = $('#story .story-main');
+  if (waits === current && m && p?.html) { waits = null; if (!onIt && m.scrollTop < 200 && !String(getSelection()).trim() && !$('#story textarea')?.value) onIt = 'poster' }
+  drawStage(anew);
+}
 function drawStage(anew) {
   const d = $('#story'), i = st.item(current); if (!d || !i) return;
-  const key = isDocked() ? chatKey() : i.key, p = posterOf(i), all = [...(p ? [p] : []), ...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], _ = first && p?.whole && (onIt = 'poster'), s = all.find(x => x.id === onIt); if (!s) onIt = null; if (p?.whole || st.posters.has(i.key)) first = false;
+  const key = isDocked() ? chatKey() : i.key, p = posterOf(i), all = [...(p ? [p] : []), ...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], s = all.find(x => x.id === onIt); if (!s) onIt = null;
   d.classList.toggle('wide', onIt === 'poster');
   const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, s?.step, newest.map(x => [x.id, x.title])]);
   if (!anew && mark === drawnStage && (!s || d.querySelector('.stage'))) return;

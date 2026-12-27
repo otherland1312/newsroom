@@ -35,6 +35,7 @@ const fromData = async d => { const [, type, b] = /^data:(image\/(?:png|webp));b
 /* ---------- on the stage ---------- */
 const src = (s, key) => s.kind === 'figure' ? pictureOf({key}, s.n) : s.kind === 'page' ? `${API}/page?key=${encodeURIComponent(key)}&n=${s.n}` : s.url || `${API}/shown/${s.n}`;
 const places = new Map();      // how far the reader has scrolled a poster. It stays there when the poster changes.
+export const placeOf = (key, to) => { if (to !== undefined) places.set(key, to); return places.get(key) || 0 };
 let frame = null, now = null;      // the frame of what Claude made, and what belongs to it
 /* to: {give(thing) for Claude, ask(text), repair(text)} */
 export function onStage(s, key, item, to) {
@@ -50,7 +51,7 @@ export function onStage(s, key, item, to) {
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;
   const n = now, d = e.data, words = (x, most) => typeof x === 'string' ? x.slice(0, most) : '';
-  if (d.ready && !n.sent) { n.sent = true; const html = await whole(n.s, n.key); if (now === n) n.frame.contentWindow.postMessage({html}, '*') }
+  if (d.ready && !n.sent) { n.sent = true; const html = await whole(n.s, n.key); if (now === n) n.frame.contentWindow?.postMessage({html}, '*') }
   if (d.fault && n.fault.hidden) { const t = words(d.fault, 300); n.fault.hidden = false; n.fault.replaceChildren('This does not work: ' + t + ' ', btn('Ask Claude to repair it', () => n.to.repair(`“${n.s.title}” on the stage has a fault: ${t}. Repair it and show it again.`), 'link')) }
   if (d.ask) n.to.ask(words(d.ask, 500));
   if (d.source) n.to.source?.(words(d.source, 400));

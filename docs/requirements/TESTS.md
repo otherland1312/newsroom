@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-94 requirements are built. 92 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+96 requirements are built. 94 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Automated tests | Manual checks |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-ASK-3 | Based on the source | `test_ask.py` summary and question<br>`test_ask.py` paper is read as pdf with pages<br>`test_ask.py` says when only a part was read<br>`test_ask.py` cut feed text is not preferred |  |
 | R-ASK-4 | Evidence | `test_ask.py` summary and question<br>`test_ask.py` paper is read as pdf with pages<br>`test_ask.py` plan answers with quotes<br>`browser.mjs` quote opens |  |
 | R-ASK-5 | Kept | `test_ask.py` summary and question<br>`test_ask.py` conversation keeps the item |  |
-| R-ASK-6 | Cost under control | `test_ask.py` cost and limit<br>`test_ask.py` plan answers with quotes |  |
+| R-ASK-6 | Cost under control | `test_ask.py` cost and limit<br>`test_ask.py` plan answers with quotes<br>`test_poster.py` opening starts the poster and says what to take away |  |
 | R-ASK-7 | Key stays on the server | `test_ask.py` key stays on the server<br>`test_ask.py` plan gets only the search and no secrets<br>`test_system.py` backup into an empty database |  |
 | R-ASK-8 | Chat window | `test_interests.py` chat about the newsroom<br>`browser.mjs` bubble opens the chat |  |
 | R-ASK-9 | Investigate an item | `browser.mjs` Investigate shows the item large, with Claude at the side |  |
@@ -53,6 +53,8 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-POST-4 | Large | `browser.mjs` poster uses the whole width |  |
 | R-POST-5 | From the poster into the topic | `browser.mjs` from the poster to the place in the original |  |
 | R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`browser.mjs` Claude rearranges the poster in the chat |  |
+| R-POST-7 | The poster is the default | `test_poster.py` opening starts the poster and says what to take away<br>`page.mjs` the poster is the default. The items of the day must not have one yet |  |
+| R-POST-8 | A quick version first | `test_poster.py` quick version first then the full one<br>`test_poster.py` first version stays when the full one fails |  |
 | R-READ-1 | Deep dive rooms (R1) | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
 | R-ROOM-1 | A room for a topic | `test_rooms.py` room is built and grows<br>`browser.mjs` room shows its parts |  |
 | R-ROOM-2 | Sources by topic, from all years | `test_rooms.py` search by topic |  |

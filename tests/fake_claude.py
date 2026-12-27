@@ -26,7 +26,7 @@ class Fake(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(b'{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}')
         doc = body["messages"][0]["content"][0]
-        if isinstance(doc, str):      # a question without documents: the search for a room
+        if isinstance(doc, str) or "source" not in doc:      # a question without documents: the search for a room
             doc = {"source": {"type": "text", "data": ""}, "title": ""}
         if doc["source"]["type"] == "text":
             cite = {"type": "char_location", "cited_text": doc["source"]["data"][:80], "document_index": 0, "document_title": doc["title"], "start_char_index": 0, "end_char_index": 80, "file_id": None}
@@ -60,7 +60,10 @@ Promise.all([t('api', () => fetch('/api/v1/newsroom')), t('web', () => fetch('ht
             send("content_block_stop", index=2)
             n = 3
         web = {"type": "web_search_result_location", "url": "https://www.good.org/a", "title": "Good page", "encrypted_index": "x", "cited_text": "It is new."}
-        change = 'I moved the test up. <poster><replace><old><h2>Try it</h2></old><new><h2>Try it first</h2></new></replace></poster>' if 'rearrange' in q else 'Not possible so. <poster><replace><old>nowhere</old><new></new></replace></poster>' if 'misfit' in q and 'Make the poster' not in q else ''
+        if 'take away from this' in q:
+            change = 'An agent was tested by another one.\n\n- It passed the test.\n- The test came last.\n\nBe careful: it was one test.'
+        else:
+            change = 'I moved the test up. <poster><replace><old><h2>Try it</h2></old><new><h2>Try it first</h2></new></replace></poster>' if 'rearrange' in q else 'Not possible so. <poster><replace><old>nowhere</old><new></new></replace></poster>' if 'misfit' in q and 'Make the poster' not in q else ''
         for text, c in ((change, None),) if change else ((POSTER if "to be different" not in q else POSTER.replace("test itself", "check itself"), None),) if "the poster" in q and "half" not in q else (('<poster title="x"><h2>One</h2>', None),) if "the poster" in q else ((IDEA, None),) if "an idea" in q else (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
             send("content_block_start", index=n, content_block={"type": "text", "text": "", **({"citations": []} if c else {})})
             for k in range(0, len(text), 12):

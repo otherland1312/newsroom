@@ -334,6 +334,7 @@ def forget(key: str):
 
 class Wish(Strict):
     wish: str = Field("", max_length=2000)      # what should be different from the poster that is there
+    alone: bool = False      # it starts because the item was opened
 
 
 @app.get(V + "/poster")
@@ -345,7 +346,7 @@ def get_poster(key: str):
 def make_poster(key: str, w: Wish):
     """The event "poster" tells each step and when it is ready."""
     try:
-        poster.start(key, w.wish.strip())
+        poster.start(key, w.wish.strip(), w.alone)
     except ask.Refused as ex:
         raise HTTPException(ex.status, str(ex)) from None
     return {"ok": True}

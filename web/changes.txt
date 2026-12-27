@@ -1,3 +1,8 @@
+1.13.0, 27 December 2026
+
+New: posters come in stages. A quick first version, then the full poster that builds on it. What you ask Claude to change in between is put into the full one too (R-POST-8).
+New: opening an item starts its poster by itself, and the poster takes the window when it is ready. After some seconds you see "What to take away" at the top. Mail and videos start only with the button. "Do not start posters by themselves" switches it off (R-POST-7).
+
 1.12.1, 27 December 2026
 
 Fixed: articles that you had talked about with Claude before were still shown without headings.

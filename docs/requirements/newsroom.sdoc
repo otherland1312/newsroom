@@ -624,7 +624,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Cost under control
 STATEMENT: >>>
-With an API key, the page shall show the cost of each answer and of the month, and a monthly limit shall stop new questions. With a token of the reader's Claude plan, the page shall show how much of the plan is used. Nothing shall be sent to a model without an action of the reader.
+With an API key, the page shall show the cost of each answer and of the month, and a monthly limit shall stop new questions. With a token of the reader's Claude plan, the page shall show how much of the plan is used. Nothing shall be sent to a model without an action of the reader. Opening an item is such an action for its poster (R-POST-7).
 <<<
 VERIFICATION: >>>
 Automated test with a small limit.
@@ -1108,6 +1108,44 @@ In the conversation beside the poster, Claude shall know the poster as it is now
 <<<
 VERIFICATION: >>>
 Automated tests. Browser test in every view.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: The poster is the default
+STATEMENT: >>>
+When the reader opens an item in the large window, its poster shall start by itself and take the place of the item when it is ready, but not while the reader is in the middle of the text or writes. Until then, and after, the item shall show in a few lines what to take away. It shall not start by itself for mail and videos, for a poster that was deleted, when 85% of the Claude plan is used, or when six are being made. The reader shall be able to switch it off.
+<<<
+RATIONALE: >>>
+Reader, 27 December 2026: this view should be the default. After the click I want to know what to take away. A poster takes minutes, a few lines take seconds.
+<<<
+VERIFICATION: >>>
+Automated tests. Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-8
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: A quick version first
+STATEMENT: >>>
+A new poster shall come in two stages: a quick first version, and then the full poster that builds on it. The full one shall not replace the first under the eyes of a reader who has scrolled into it. What the reader asked for in the chat in between shall be in the full poster too. When the full one fails, the first version stays.
+<<<
+RATIONALE: >>>
+Reader, 27 December 2026: make the poster in stages, a quick first version, then refinement.
+<<<
+VERIFICATION: >>>
+Automated tests. Browser test. Time measured with real items.
 <<<
 RELATIONS:
 - TYPE: Parent

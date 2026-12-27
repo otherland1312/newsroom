@@ -17,6 +17,13 @@ if (only === 'speed') { const times = []; for (let n = 0; n < 10; n++) { await a
   ok('an action reacts within 0.1 seconds', act[4] < 100, act); console.log('note: action ' + Math.round(act[4]) + ' ms'); await sl(300)
   await a.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASS'); process.exit(bad ? 1 : 0) }
 
+/* the poster is the default: R-POST-7. The items of the day must not have one yet */
+{ await a.key('1'); await pick('tiles'); await looks('tiles'); await a.ev("localStorage.setItem('autoposter','off')"); const it = data.items.find(i => today.includes(i.key) && i.kind === 'article'), P = API + '/poster?key=' + encodeURIComponent(it.key), open = () => a.ev(`(()=>{const e=document.querySelector('[data-id="'+CSS.escape(${JSON.stringify(it.key)})+'"]');(e.querySelector('button.t,.t button')||e.querySelector('.t')).click()})()`);
+  await open(); await sl(3600); ok('switched off: opening makes no poster', (await (await fetch(P)).json()).state === 'none'); ok('and it can be switched on there', await a.ev("(()=>{const b=[...document.querySelectorAll('.takeaway button')].find(b=>/by themselves/.test(b.innerText));b?.click();return !!b})()")); await a.ev("document.querySelector('#story').close()"); await sl(200);
+  await open(); ok('opening shows the item at once', await a.ev("!!document.querySelector('#story .det h2')&&!document.querySelector('.stage')")); ok('the poster comes by itself and takes the window', await a.until("document.querySelector('.stage iframe')?.title==='Poster'", 12000));
+  await a.ev("[...document.querySelectorAll('.top .chat-tabs button')].find(b=>b.innerText==='The item').click()"); ok('what to take away stands above the item', await a.until("/passed the test/.test(document.querySelector('.takeaway')?.innerText)", 4000)); await a.shot('takeaway');
+  await a.ev("localStorage.setItem('autoposter','off');document.querySelector('#story').close()"); await sl(200); await fetch(P, {method: 'DELETE'}) }
+
 /* the look: R-CORE-7, R-ARC-8 */
 await a.key('1'); await pick(views[0]); await looks(views[0]); for (let n = 0; n < 4; n++) await a.key('j');
 const k = await cur(); ok('an item in the middle is selected', k === today[4], [k, today[4]]);
@@ -63,5 +70,5 @@ for (const v of views) { await pick(v); await looks(v); const l = JSON.parse(awa
   const n = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('button,a[href],input,select,textarea')].filter(e=>e.getClientRects().length&&!(e.tabIndex<0&&e.closest('[aria-hidden=true]'))&&!(e.innerText||e.getAttribute('aria-label')||e.title||e.labels?.length||e.placeholder||e.querySelector('img[alt]:not([alt=\"\"])')||'').toString().trim()).slice(0,3).map(e=>e.outerHTML.slice(0,120)))")); ok(v + ': every button has a name', !n.length, n) }
 { await a.ev('document.activeElement.blur();scrollTo(0,0)'); const seen = new Set(); for (let n = 0; n < 25; n++) { await a.c('Input.dispatchKeyEvent', {type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9}); await a.c('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9}); seen.add(await a.ev("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.__n??=window.__n=(window.__n||0)+1)+'|'+e.tagName+'|'+(e.innerText||e.id).slice(0,20)+'|'+(s.outlineStyle!=='none')})()")) }
   ok('Tab goes through the page', seen.size > 12, [...seen]); ok('the place of the keyboard can be seen', [...seen].filter(x => x.endsWith('false')).length === 0, [...seen].filter(x => x.endsWith('false'))) }
-ok('no errors in the page', !a.errs.filter(x => !/ERR_INTERNET_DISCONNECTED/.test(x)).length, a.errs.slice(0, 3));
+ok('no errors in the page', !a.errs.filter(x => !/ERR_INTERNET_DISCONNECTED/.test(x) && !/"default-src 'none'"|Fetch API cannot load http:\/\/localhost:\d+\/api\/v1\/newsroom/.test(x)).length /* the second: the simulated poster tries to reach the newsroom, and the closed frame stops it */, a.errs.slice(0, 3));
 await a.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASS'); process.exit(bad ? 1 : 0);

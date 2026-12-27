@@ -8,6 +8,7 @@ let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'pass
 const tab = opener(U, B, OUT);
 const a = await tab(), other = await tab();
 const data = await api('/newsroom'), views = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('#view option')].map(o=>o.value))"));
+for (const t of [a, other]) await t.ev("localStorage.setItem('autoposter','off')");      // the walk opens many items. The start by itself has its own check in page.mjs
 ok('views found by themselves', views.length >= 3, views);
 const reset = async () => { const s = (await api('/newsroom')).state; await fetch(API + '/state', {method: 'PATCH', headers: J, body: JSON.stringify({changes: Object.fromEntries(Object.keys(s).map(k => [k, {star: false, done: false, hidden: false, queued: false, sent: false}]))})}); for (const r of await api('/remarks')) await fetch(API + '/remarks/' + r.id, {method: 'DELETE'}) };
 const st = async k => (await api('/newsroom')).state[k] || {};
@@ -160,9 +161,10 @@ for (const v of only.length ? only : views) {
       await fromFrame({source: 'figure:0'}); ok(T('a figure of the source from the poster'), await a.until("!!document.querySelector('.stage-pic img')", 3000)); await a.ev("[...document.querySelectorAll('.top .chat-tabs button')].find(b=>b.innerText==='Poster').click()"); await sl(300);
       await foot('Ask Claude or change it'); ok(T('the chat comes beside the poster'), await a.until("!!document.querySelector('#story #chat.docked')&&document.activeElement?.tagName==='TEXTAREA'", 3000));
       await fromFrame({ask: 'What is left out?'}); ok(T('a question from the poster waits in the chat'), await a.until("document.activeElement?.value==='What is left out?'", 2000));
+      for (let n = 0; n < 100 && (await (await fetch(API + pk)).json()).state === 'working'; n++) await sl(100);      // the full poster has come
       await a.ev("import('/js/store.js').then(m=>m.askItem(" + JSON.stringify(q.key) + ",'Please rearrange it'))"); const now = async () => (await (await fetch(API + pk)).json());
       let p1; for (let n = 0; n < 60; n++) { p1 = await now(); if (p1.can_go_back) break; await sl(100) } /* R-POST-6 */ ok(T('Claude rearranges the poster in the chat'), p1.html.includes('Try it first') && await a.until("[...document.querySelectorAll('.stage-foot button')].some(b=>b.innerText==='Undo the last change')&&[...document.querySelectorAll('.chat-box .shown')].some(b=>b.innerText==='Changed the poster')", 4000)); await a.shot(v + '-poster-chat');
-      await foot('Undo the last change'); for (let n = 0; n < 40; n++) { p1 = await now(); if (!p1.html.includes('Try it first')) break; await sl(100) } ok(T('the change is undone'), !p1.html.includes('Try it first'));
+      await foot('Undo the last change'); for (let n = 0; n < 40; n++) { p1 = await now(); if (!p1.html.includes('Try it first')) break; await sl(100) } ok(T('the change is undone'), !p1.html.includes('Try it first')); await sl(1200);      // the frame loads the poster again
       await a.ev("[...document.querySelectorAll('.stage-foot button')].find(b=>/what I see/.test(b.innerText)).click()"); ok(T('poster can be shown to Claude, who comes to the side'), await a.until("!!document.querySelector('#story #chat.docked')&&document.querySelectorAll('.things li').length===1", 5000)); await a.ev("document.querySelector('.things button').click()");
       ok(T('poster stays beside Claude'), await a.ev("document.querySelector('.stage iframe')?.title==='Poster'&&document.querySelector('.stage iframe').offsetWidth>innerWidth*.6"));
       await a.ev("[...document.querySelectorAll('.top .chat-tabs button')].find(b=>b.innerText==='The item').click()"); ok(T('from the poster back to the item'), await a.ev("!document.querySelector('.stage')&&!document.querySelector('.story-main').hidden&&!document.querySelector('#story.wide')"));
