@@ -1,5 +1,5 @@
 /* Summary of an item and questions about it (R-ASK). The panel stays the same element while the page is drawn again, so that typing is not disturbed. */
-import {API, S, byMark, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
+import {API, S, store, addIdea, byMark, changeIdea, loadIdeas, askItem, forgetTalk, loadTalk, message, onTalk, talks} from './store.js';
 import {btn, ext, h} from './parts.js';
 import {cut, fromFile, linked} from './stage.js';
 import {microphone} from './mic.js';
@@ -61,6 +61,7 @@ function answer(parts, read, key, count) {
   const text = parts.map(x => x.text + x.quotes.map(q => `\uE000${quotes.push(q)}\uE001`).join('')).join('');
   for (const x of cut(text, count.n)) {
     if (x.show) { count.n++; out.append(btn(x.show.whole ? x.show.title : `Making “${x.show.title}”…`, () => stage.open(key, x.show.id), 'shown', {title: 'Show it on the stage'})); continue }
+    if (x.idea) { out.append(ideaCard(x.idea, key)); continue }
     x.text.split(/\uE000(\d+)\uE001/).forEach((t, k) => {
       if (k % 2 === 0) return out.append(...withLinks(t));
       const q = quotes[t - 1], b = btn(t, () => {
@@ -73,6 +74,24 @@ function answer(parts, read, key, count) {
     });
   }
   return out;
+}
+/* An idea in an answer (R-IDEA-1). Only the reader saves it. */
+let showIdea = () => {};
+export const onOpenIdea = f => { showIdea = f };
+const saved = new Map();
+function ideaCard(x, key) {
+  const body = x.body.replace(/\[\[([0-9a-f]{8}|[0-9a-f]{5})\]\]/g, (all, m) => { const i = byMark(m); return i?.url ? `(${i.url})` : '' }), id = key + '\n' + x.title + '\n' + body;
+  const before = () => store.ideas?.find(i => i.from_key === key && i.title === x.title), have = () => before()?.body === body ? before().id : store.ideas?.some(i => i.id === saved.get(id)) ? saved.get(id) : null;
+  const b = btn('', async () => {
+    if (have()) return showIdea(have());
+    const old = before()?.state === 'draft' && before();
+    if (old && !confirm('A draft with this name is saved already. Replace its text?')) return;
+    b.disabled = true;
+    try { old ? await changeIdea(old.id, {body}) : saved.set(id, (await addIdea({title: x.title, body, key})).id); message(old ? 'The draft has the new text.' : 'Saved as a draft on the page Ideas.') } catch (e) { message(e.message || 'Not saved: the server does not answer.') }
+    b.disabled = false; name();
+  }, 'b'), name = () => { b.textContent = have() ? 'Open in Ideas' : before()?.state === 'draft' ? 'Replace the saved draft' : 'Save this idea' };
+  name(); if (x.whole && !store.ideas) loadIdeas().then(name);
+  return h('div', {class: 'idea-in'}, h('p', {class: 'meta'}, 'Idea'), h('b', {}, x.title), h('div', {class: 'idea-text'}, body.split(/^#+ +(.*)$\n?/m).map((t, n) => n % 2 ? h('h4', {}, t) : linked(t.trim(), false))), x.whole ? b : h('p', {class: 'meta working'}, 'Writing…'));
 }
 /* ---------- the stage ---------- */
 let stage = {open: () => {}, news: () => {}};
@@ -117,7 +136,7 @@ function draw(p) {
   const asked = new Set(t.messages.map(m => m.parts[0].text));
   p.foot.replaceChildren(...[
     t.error && h('p', {class: 'neg', role: 'alert'}, t.error),
-    !t.live && h('div', {class: 'ideas'}, !t.messages.length ? btn(p.first, () => askItem(key, ''), 'b main') : null, p.ideas.filter(x => !asked.has(x)).slice(t.messages.length ? -3 : 0).map(x => btn(x, () => askItem(key, x), 'idea'))),
+    !t.live && h('div', {class: 'ideas'}, !t.messages.length ? btn(p.first, () => askItem(key, ''), 'b main') : null, p.ideas.filter(x => !asked.has(x)).slice(t.messages.length ? -3 : 0).map(x => btn(x, () => askItem(key, x), 'idea')), t.messages.length > 1 && !key.startsWith('topics:') && btn('Make this an idea', () => askItem(key, 'Make this an idea.'), 'idea', {title: 'Claude writes a handover for a project from this conversation'})),
     key.startsWith('room:') && t.read.length > 1 && h('p', {class: 'meta'}, `Claude has read the list of sources, and ${t.read.length - 1} of them in full.`),
     t.read.length > 0 && !/^(news|room):/.test(key) && h('p', {class: 'meta'}, 'Claude has read: ', t.read.flatMap((r, n) => [n ? ', ' : '', r.url ? ext(r.kind === 'pdf' ? 'the PDF with its figures' : r.title, r.url) : r.title, r.note && ` (${r.note})`]).filter(Boolean)),
     t.messages.length > 0 && !t.live && h('p', {class: 'meta'}, t.plan ? 'Uses your Claude plan. ' + (t.used ? `${t.used.percent}% of its limit for ${t.used.window === 'week' ? 'the week' : 'these 5 hours'} is used. ` : '') : `This month: ${money(t.spent)} of $${t.limit}. `, btn('Delete this conversation', async () => { if (confirm('Delete this conversation?')) try { await forgetTalk(key) } catch { message('Not deleted: the server does not answer.') } }, 'link')),

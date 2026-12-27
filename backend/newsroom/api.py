@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, interests, pictures, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, pictures, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -420,6 +420,53 @@ def more_for_room(rid: int, m: More):
 @app.delete(V + "/rooms/{rid}", status_code=204)
 def close_room(rid: int):
     rooms.close_room(rid)
+
+
+# ---------- ideas ----------
+
+class NewIdea(Strict):
+    title: str = Field(min_length=1, max_length=200, pattern=r"\S")
+    body: str = Field("", max_length=20000)
+    key: str = Field("", max_length=600)
+
+
+class IdeaChange(Strict):
+    title: str | None = Field(None, min_length=1, max_length=200, pattern=r"\S")
+    body: str | None = Field(None, max_length=20000)
+    state: Literal["draft", "approved", "running", "done", "dropped"] | None = None
+    goes_to: Literal["new", "existing", "factory", "later"] | None = None
+    target: str | None = Field(None, max_length=100)
+    note: str | None = Field(None, max_length=1000)
+    link: str | None = Field(None, max_length=1000)
+
+
+@app.get(V + "/ideas")
+def get_ideas():
+    return ideas.all_()
+
+
+@app.post(V + "/ideas", status_code=201)
+def add_idea(i: NewIdea):
+    return ideas.add(i.title.strip(), i.body.strip(), i.key)
+
+
+@app.patch(V + "/ideas/{iid}")
+def change_idea(iid: int, i: IdeaChange):
+    f = i.model_dump(exclude_none=True)
+    if not f:
+        raise HTTPException(422, "nothing to change")
+    try:
+        r = ideas.change(iid, f)
+    except psycopg.errors.CheckViolation:
+        raise HTTPException(422, "First choose where the idea goes.") from None
+    if not r:
+        raise HTTPException(404)
+    return r
+
+
+@app.delete(V + "/ideas/{iid}", status_code=204)
+def delete_idea(iid: int):
+    ideas.delete(iid)
 
 
 # ---------- interests ----------

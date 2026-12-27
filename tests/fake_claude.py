@@ -5,6 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 seen = []
+IDEA = 'A card. <idea title="A checker for handovers">\n## Idea\nTest handovers, see https://example.org/x.\n## Smallest first step\nTen of them.\n</idea> Save it if you like it.'
 
 
 class Fake(BaseHTTPRequestHandler):
@@ -56,7 +57,7 @@ Promise.all([t('api', () => fetch('/api/v1/newsroom')), t('web', () => fetch('ht
             send("content_block_stop", index=2)
             n = 3
         web = {"type": "web_search_result_location", "url": "https://www.good.org/a", "title": "Good page", "encrypted_index": "x", "cited_text": "It is new."}
-        for text, c in (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
+        for text, c in ((IDEA, None),) if "an idea" in q else (("Someone else found it too (https://www.good.org/a).", web),) if "look it up" in q else ((f'Look here. <show title="A drawing">{try_out}</show> And a figure: <show figure="0" title="From the source"/> Move the speed.', None),) if "show me" in q else (('Here it is. <show discussion="here" by="bob"/> Look at bob.', None),) if "discussion" in q else (('<show title="Broken"><script>nothing.there()</script></show>', None),) if "broken" in q else ((f"Read this {marks[0]} and that {marks[1]}. Not this [[00000000]].", None),) if marks else ((f"In one sentence: this answers “{q[:40]}” <b>safely</b>.\n\n- It has ", None), ("a cited claim", cite), (".\n- And an end.", None)):
             send("content_block_start", index=n, content_block={"type": "text", "text": "", **({"citations": []} if c else {})})
             for k in range(0, len(text), 12):
                 send("content_block_delta", index=n, delta={"type": "text_delta", "text": text[k:k + 12]})

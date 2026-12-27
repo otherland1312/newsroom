@@ -10,7 +10,7 @@ import threading
 import anthropic
 from psycopg.types.json import Jsonb
 
-from . import chat, code, ears, reading, settings, stage, topics
+from . import chat, code, ears, ideas, reading, settings, stage, topics
 from .code import End
 from .db import pool
 
@@ -208,6 +208,7 @@ def work(item_key, question, out, selected="", things=()):
         blocks[-1]["cache_control"] = {"type": "ephemeral"}
         with pool.connection() as c:
             old = c.execute("select role, parts from message where item_key = %s order by id", [item_key]).fetchall()
+            about_ideas = ideas.rules(c)
         prompt, shown = opening(item_key)
         talk = [{"role": "user" if m["role"] == "reader" else "assistant", "content": prompt if (t := "".join(p["text"] for p in m["parts"])) == shown else stage.content(t, m["parts"][0].get("shown"))} for m in old]
         words = (question + (selected_item(selected) if item_key.startswith(("news:", "room:")) else "") if question else prompt)
@@ -216,7 +217,7 @@ def work(item_key, question, out, selected="", things=()):
         talk[0] = {"role": "user", "content": blocks + stage.offer(item_key) + ([{"type": "text", "text": first}] if isinstance(first, str) else first)}
         out.put({"event": "state", "text": "Thinking"})
         parts, end, asked, gap = [], None, None, False
-        for e in (code.stream if code.is_token(key()) else stream)(SYSTEM + (chat.RULES if news else rules) + ("" if item_key.startswith("topics:") else stage.RULES) + WEB, talk, search=True):
+        for e in (code.stream if code.is_token(key()) else stream)(SYSTEM + (chat.RULES if news else rules) + ("" if item_key.startswith("topics:") else stage.RULES + about_ideas) + WEB, talk, search=True):
             if isinstance(e, End):
                 end = e
             elif e.type == "content_block_start" and e.content_block.type == "text":

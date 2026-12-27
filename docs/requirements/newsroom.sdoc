@@ -257,6 +257,14 @@ The newsroom follows what I am interested in, also things like 3D worlds and gam
 SOURCE: User, 2026-12-23
 
 [NEED]
+UID: N-19
+TITLE: From a gap to a project
+STATEMENT: >>>
+When a conversation shows that something is missing which I could do, I can make a project of it, with a handover from that conversation, and manage these ideas.
+<<<
+SOURCE: User, 2026-12-27
+
+[NEED]
 UID: N-18
 TITLE: Dive into a topic
 STATEMENT: >>>
@@ -920,6 +928,75 @@ Automated test of the background, and a browser test.
 RELATIONS:
 - TYPE: Parent
   VALUE: N-17
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Ideas (R1)
+
+[REQUIREMENT]
+UID: R-IDEA-1
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Handover from a conversation
+STATEMENT: >>>
+When the reader asks for it, Claude shall write a handover in its answer: the idea, what exists, the gap, the smallest first step, open questions and decisions. Only the reader shall save it.
+<<<
+VERIFICATION: >>>
+Automated tests of the background, the command and the page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-19
+
+[REQUIREMENT]
+UID: R-IDEA-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Management of ideas
+STATEMENT: >>>
+The page shall show all ideas with their state. The reader shall be able to change, approve, drop and delete them. An idea without a destination shall not be approved.
+<<<
+VERIFICATION: >>>
+Automated tests of the background, the command and the page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-19
+
+[REQUIREMENT]
+UID: R-IDEA-3
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: No start by the newsroom
+STATEMENT: >>>
+The newsroom shall not start work and shall have no access to the computer where the work is done. A command on that computer shall get the ideas and report the progress.
+<<<
+VERIFICATION: >>>
+Automated tests of the background, the command and the page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-19
+
+[REQUIREMENT]
+UID: R-IDEA-4
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Ideas in every project
+STATEMENT: >>>
+The command shall show the same ideas in every project on the computer, and shall show its last copies when the newsroom does not answer.
+<<<
+VERIFICATION: >>>
+Automated tests of the background, the command and the page.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-19
 
 [[/SECTION]]
 

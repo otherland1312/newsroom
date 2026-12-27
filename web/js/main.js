@@ -7,13 +7,14 @@ import {drawPins, picking, remarksPage, startRemark, togglePins} from './remarks
 import {sourcesPage} from './sources.js';
 import {interestsPage} from './interests.js';
 import {topicsPage} from './topics.js';
+import {ideasPage, openIdea} from './ideas.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
-import {giveClaude, onStageNews, prepareQuestion, showsOf} from './ask.js';
+import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
 import {onStage} from './stage.js';
 
 const $ = s => document.querySelector(s), body = document.body;
-const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources']];
+const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources'], ['ideas', 'Ideas']];
 let views = [], view, page = 'today', current = null, open = false, limit = 30, roomId = null;
 const remember = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch {} };
 const narrow = () => matchMedia('(max-width:1000px)').matches;
@@ -103,7 +104,7 @@ function render() {
     h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'), pick,
       btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {title: store.updated ? 'Updated ' + w.when(store.updated) : null}))));
   const main = !store.loaded ? [intro(store.offline ? 'The newsroom does not answer' : 'Loading', store.offline ? 'The server or the Tailscale connection may be off. Your stars are safe.' : null), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
-    : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro)}[page]();
+    : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end)}[page]();
   const onSide = side() && vis.length > 0, i = st.item(current), y = $('.stick')?.scrollTop, same = $('.stick')?.dataset.key === current;
   $('#page').replaceChildren(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
     onSide && h('aside', {'aria-label': 'Details'}, h('div', {class: 'stick', 'data-key': current}, i ? detail(i, ctx()) : null))));
@@ -154,6 +155,7 @@ function fillStage(anew) {
   const to = {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, key, i, to)); box.dataset.shown = id;
   old ? old.replaceWith(box) : d.querySelector('.story-main').after(box);
 }
+onOpenIdea(id => { closeStory(); if (matchMedia('(max-width:640px)').matches) toggleChat(false); openIdea(id); go('ideas') });
 const seen = new Set();
 onStageNews({open: (key, id) => {
   if (!key.startsWith('news:') && !key.startsWith('room:') && st.item(key)) current = key;
@@ -179,7 +181,7 @@ function closeStory() { const d = $('#story'); if (d) { onIt = mine = null; undo
 let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
 
-function go(p) { closeStory(); page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
+function go(p) { closeStory(); page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
 function enter(id) { closeStory(); page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
 async function setView(id) {
   const v = views.find(x => x.id === id) || views[0];
@@ -189,7 +191,7 @@ async function setView(id) {
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
 
-const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9', 'change the page']];
+const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
 function help() { box('Keys', h('dl', {}, KEYS.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))) }
 async function changes() { box('What changed', h('p', {class: 'pre'}, await (await fetch('/changes.txt')).text())) }
 function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), content, btn('Close', () => d.close(), 'b')); d.addEventListener('close', () => { rescueToast(); d.remove() }); body.append(d); d.showModal() }
@@ -203,7 +205,7 @@ addEventListener('keydown', async e => {
   const one = {o: () => { if (i.url) { window.open(i.url, '_blank', 'noopener'); act.open(i) } else ctx().read(i) }, d: () => { open = true; render(); if (!side()) view.detail === 'dialog' ? story(i) : find() }, h: () => i.discussion ? window.open(i.discussion.url, '_blank', 'noopener') : st.message('No Hacker News discussion known for this item.'),
     e: () => { run('done', i); find() }, a: () => ctx().ask(i), s: () => act.star(i), n: () => i.full_url ? act.queue(i) : st.message('This mail has no public address. NotebookLM cannot load it.'), x: () => { run('hide', i); find() }, c: async () => { if (i.url && await st.copy(i.url)) st.message('Link copied.') }};
   one.Enter = one.o;
-  const f = /^[1-9]$/.test(k) ? () => go(PAGES[k - 1][0]) : any[k] || (i && one[k]);
+  const f = /^[0-9]$/.test(k) ? () => go(PAGES[(+k || 10) - 1][0]) : any[k] || (i && one[k]);
   if (f) { e.preventDefault(); f() }
 });
 let was = narrow(); addEventListener('resize', () => { if (narrow() !== was) { was = narrow(); render() } else { view?.after?.($('#page'), ctx()); drawPins(where()) } });

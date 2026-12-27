@@ -1,3 +1,8 @@
+1.10.0, 27 December 2026
+
+New: ideas. Talk with Claude about an item, ask what exists already and what is missing, then press "Make this an idea". Claude writes a handover of about one page. You save it, change it and approve it on the new page Ideas (key 0). Nothing starts by itself.
+New: in Claude Code on your computer, /ideas shows the ideas in every project and turns an approved one into a project. Its progress comes back to the page Ideas.
+
 1.9.0, 27 December 2026
 
 New: you choose how many picks a day you want, on the page Interests. It starts at 15. The number is now a real limit: a strong interest takes the place of the weakest pick and does not make the list longer.

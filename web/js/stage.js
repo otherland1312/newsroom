@@ -4,16 +4,17 @@ import {API, byMark, pictureOf} from './store.js';
 import {when} from './words.js';
 
 /* ---------- what is in an answer ---------- */
-const TAG = /<show\b([^>]*?)(\/>|>([\s\S]*?)(<\/show\s*>|$))/g;
+const TAG = /<(show|idea)\b([^>]*?)(\/>|>([\s\S]*?)(<\/\1\s*>|$))/g, SIGN = /\uE000\d+\uE001/g;
 /* Cuts an answer into text and things for the stage. n: how many things came before in this conversation. */
 export function cut(text, n = 0) {
   const out = []; let at = 0;
   for (const m of text.matchAll(TAG)) {
     out.push({text: (at ? text.slice(at, m.index).trimStart() : text.slice(at, m.index)).trimEnd()}); at = m.index + m[0].length;
-    const a = Object.fromEntries([...m[1].matchAll(/(\w+)\s*=\s*"([^"]*)"/g)].map(x => [x[1], x[2]])), talk = 'discussion' in a, kind = talk ? 'discussion' : ['figure', 'page', 'picture'].find(k => /^\d+$/.test(a[k] || ''));
-    out.push({show: {id: 's' + n++, title: (a.title || (talk ? 'Hacker News' + (a.by ? ': ' + a.by : '') : kind ? kind + ' ' + a[kind] : 'Drawing')).slice(0, 80), kind: kind || 'made', n: talk ? /[0-9a-f]{8}/.exec(a.discussion)?.[0] || null : kind ? +a[kind] : null, by: a.by || '', whole: !!kind || !!m[4], html: kind ? '' : (m[3] || '').replace(/\uE000\d+\uE001/g, '').replace(/^\s*```\w*\n|\n```\s*$/g, '')}});
+    const a = Object.fromEntries([...m[2].matchAll(/(\w+)\s*=\s*"([^"]*)"/g)].map(x => [x[1], x[2]])), talk = 'discussion' in a, kind = talk ? 'discussion' : ['figure', 'page', 'picture'].find(k => /^\d+$/.test(a[k] || ''));
+    if (m[1] === 'idea') { out.push({idea: {title: (a.title || 'Idea').slice(0, 200), body: (m[4] || '').replace(SIGN, '').trim(), whole: !!m[5]}}); continue }
+    out.push({show: {id: 's' + n++, title: (a.title || (talk ? 'Hacker News' + (a.by ? ': ' + a.by : '') : kind ? kind + ' ' + a[kind] : 'Drawing')).slice(0, 80), kind: kind || 'made', n: talk ? /[0-9a-f]{8}/.exec(a.discussion)?.[0] || null : kind ? +a[kind] : null, by: a.by || '', whole: !!kind || !!m[5], html: kind ? '' : (m[4] || '').replace(SIGN, '').replace(/^\s*```\w*\n|\n```\s*$/g, '')}});
   }
-  out.push({text: (at ? text.slice(at).trimStart() : text.slice(at)).replace(/<(s(h(o(w[^>]*)?)?)?)?$/, '')});      // a tag that is still arriving
+  out.push({text: (at ? text.slice(at).trimStart() : text.slice(at)).replace(/<(s(h(o(w[^>]*)?)?)?|i(d(e(a[^>]*)?)?)?)?$/, '')});      // a tag that is still arriving
   return out;
 }
 

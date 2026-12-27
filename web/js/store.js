@@ -144,6 +144,12 @@ export async function wantFigures(i) {
   try { await call('POST', '/figures?key=' + encodeURIComponent(i.key), {}) } catch {}   // the event "items" brings them
 }
 
+/* ---------- ideas ---------- */
+export async function loadIdeas() { try { store.ideas = await call('GET', '/ideas'); changed() } catch { store.offline = true; changed() } }
+export async function addIdea(i) { const r = await call('POST', '/ideas', i); await loadIdeas(); return r }
+export async function changeIdea(id, i) { await call('PATCH', '/ideas/' + id, i); await loadIdeas() }
+export async function deleteIdea(id) { await call('DELETE', '/ideas/' + id); await loadIdeas() }
+
 /* ---------- interests ---------- */
 store.redraw = () => changed();
 export async function loadInterests() { try { [store.interests, store.preference] = await Promise.all([call('GET', '/interests'), call('GET', '/preference')]); changed() } catch { store.offline = true; changed() } }
@@ -250,6 +256,7 @@ export function live() {
     if (d.table === 'items') { load(); if (store.interests) loadInterests() }
     if (d.table === 'topics' && store.hot) loadTopics();
     if (d.table === 'remark') loadRemarks();
+    if (d.table === 'idea' && store.ideas) loadIdeas();
     if (d.table === 'message' && talks.has(d.key)) loadTalk(d.key);
   };
   e.onerror = () => { lost = true };

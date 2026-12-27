@@ -58,6 +58,7 @@ The rest is there when you want more.
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
+| **Ideas** | Ask Claude what exists already and what is missing. When there is a gap, it writes a handover for a project, about one page. You save, change and approve it. |
 | **NotebookLM list** | Collect links during the day, copy them all at once. |
 | **Remarks** | Click a place on the page and write what should be better. |
 
@@ -154,6 +155,17 @@ It runs in Docker Compose on a small server that is always on. [Tailscale](https
 | State | on the server: `./server.sh status` |
 
 Your interests and sources are on the page. The first ones come from [`interests.json`](backend/config/interests.json) and [`sources.json`](backend/config/sources.json). These files count only for the first start. After that, change them on the page.
+
+### From an idea to a project
+
+The folder [`skill/ideas`](skill/ideas) is a command for Claude Code. It shows the ideas of your newsroom in every project on your computer, turns an approved one into a project, and reports back. The newsroom itself cannot start anything and has no access to your computer.
+
+```sh
+ln -s "$PWD/skill/ideas" ~/.claude/skills/ideas
+mkdir -p ~/.config/newsroom && echo https://your-newsroom.example > ~/.config/newsroom/url
+```
+
+Then type `/ideas` in Claude Code.
 
 ### What it costs
 
