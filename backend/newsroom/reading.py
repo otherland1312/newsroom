@@ -44,6 +44,7 @@ class Text(figures.Page):
         if sum(len(self.out[n]) for n in self.main) > 600:
             parts = self.out[self.main[0]:self.main[-1] + 1]
         t = re.sub(r"[ \t\r\f\v\u00a0]+", " ", "".join(parts))
+        t = re.sub(r"(?m)^ *(?:(?:-|##)\s+)+(?=(?:-|##)\s)", "", t)      # empty entries, such as those of a menu that was left out
         t = re.sub(r"(?m)^ *(- |## )\s+(?=\S)", r"\1", t)      # a paragraph inside of a list line or a heading
         t = re.sub(r"(?m)^ *(-|##) *$", "", t)
         return re.sub(r"\s*\n\s*(\n\s*)*", "\n\n", t).replace("\x00", "").strip()
@@ -101,14 +102,11 @@ def page(url, title, stored):
 def readable(key):
     """The text of an item for the reader, with headings (## ), lists (- ) and paragraphs. None when the stored text is all there is."""
     with db.pool.connection() as c:
-        r = c.execute("select body from reading where item_key = %s and position = 0 and kind = 'text' and url <> ''", [key]).fetchone()
         p = c.execute("""select p.title, p.url, s.kind from place p join source s on s.id = p.source_id where p.item_key = %s and s.kind in ('article', 'substack', 'hn') order by (s.kind = 'hn'), s.tier limit 1""", [key]).fetchone()
         body = c.execute("select coalesce(max(body), '') as b from (select body from place where item_key = %s order by length(body) desc limit 1) x", [key]).fetchone()["b"]
-    if r and p:
-        return r["body"]
     if not p or key.startswith(("arxiv:", "yt:")):
         return None
-    f = settings.CACHE / f"text-{hashlib.sha256(key.encode()).hexdigest()[:32]}.txt"
+    f = settings.CACHE / f"text2-{hashlib.sha256(key.encode()).hexdigest()[:32]}.txt"
     if f.exists():
         return f.read_text()
     d = page(p["url"], p["title"], "")

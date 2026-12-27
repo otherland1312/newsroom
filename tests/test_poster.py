@@ -82,7 +82,7 @@ def test_steps_are_told():   # R-POST-2
     assert poster.step_of("<poster><h1>One</h1><h2>The <b>second</b></h2><h2>Th") == "Drawing “The second”"
 
 
-PAGE = b"<html><body><nav>Menu</nav><article><h1>T</h1><p>First part, long enough to be read.</p><h2>What we did</h2><p>We tested.</p><ul><li><p>one thing</p></li><li>two things</li><li></li></ul><p>" + b"More words here. " * 60 + b"</p></article></body></html>"
+PAGE = b"<html><body><nav><h2>Menu</h2><ul><li><a>One</a></li><li>Two</li></ul></nav><article><h1>T</h1><p>First part, long enough to be read.</p><h2>What we did</h2><p>We tested.</p><ul><li><p>one thing</p></li><li>two things</li><li></li></ul><p>" + b"More words here. " * 60 + b"</p></article></body></html>"
 
 
 def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa: F811

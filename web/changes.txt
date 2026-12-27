@@ -1,3 +1,7 @@
+1.12.1, 27 December 2026
+
+Fixed: articles that you had talked about with Claude before were still shown without headings.
+
 1.12.0, 27 December 2026
 
 New: the poster is a way into the topic. "Page 5" on it opens the PDF at page 5, other marks open the article at these words, a figure or the discussion. Each section has a question for Claude (R-POST-5).
