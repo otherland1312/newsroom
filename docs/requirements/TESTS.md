@@ -80,7 +80,7 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-HOST-3 | Not on the public internet | `test_system.py` service settings | `tests/server.sh`: not open to the internet, no direct door at the addresses of the server. 2026-12-27: Passed with 1.10.3. |
 | R-HOST-4 | Only the reader has access | `test_background.py` only the reader |  |
 | R-HOST-5 | Move without loss | `test_background.py` move from first version |  |
-| R-HOST-6 | Backup | `test_system.py` backup into an empty database | `tests/server.sh`: read the backup into an empty database and compare with the data. 2026-12-27: Passed with 1.10.3. The copy on a second machine: not checked. |
+| R-HOST-6 | Backup | `test_system.py` backup into an empty database | `tests/server.sh`: read the backup into an empty database and compare with the data. 2026-12-27: Passed with 1.10.3. The copy on a second machine ran today. |
 | R-HOST-7 | Limited disk use | `test_background.py` picture limit<br>`test_system.py` service settings<br>`test_system.py` one message when something is wrong |  |
 | R-HOST-8 | Update and go back | `test_background.py` migration down and up | Go back one version on the server, then forward again. open: Not done with this version. |
 | R-HOST-9 | Message when it fails | `test_system.py` one message when something is wrong | A message when a login has expired. open: Not built yet. Only the message for 24 hours without news, and for a full disk, exists. |
