@@ -113,7 +113,7 @@ dialog dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:0 0 16
 .large .chat-box{width:min(860px,calc(100vw - 44px));height:calc(100dvh - 96px)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .chat-box header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--rule)}
-.chat-tabs{display:flex;gap:14px;flex:1;overflow:hidden}.chat-tabs button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;color:var(--soft);border-bottom:2px solid transparent;flex:0 1 auto}.chat-tabs button:first-child{flex:none}.chat-tabs .on{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.chat-tabs{display:flex;gap:14px;flex:1;overflow:hidden}.chat-tabs button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;color:var(--soft);border-bottom:2px solid transparent;flex:0 1 auto}.chat-tabs button:first-child{flex:none}.chat-tabs h2{font:inherit;margin:0;padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-tabs h2:focus{outline:0}.chat-tabs .on{color:var(--ink);font-weight:600;border-color:var(--acc)}
 .icon{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--soft)}.icon:hover{background:var(--wash);color:var(--ink)}#chat .icon svg{width:18px;height:18px}
 .chat-body{flex:1;min-height:0}.chat-body .ask{display:flex;flex-direction:column;height:100%;border:0;margin:0;padding:0}
 .chat-body .talk{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 4px}.chat-body .askrow{margin:0;padding:10px 14px;border-top:1px solid var(--rule)}.chat-body .askrow textarea{max-height:160px;overflow-y:auto}

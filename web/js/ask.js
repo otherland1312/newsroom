@@ -8,6 +8,8 @@ const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong i
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
 
 /* place: the same conversation can be on the page and in the chat window. */
+/* After it was away: at the place where the reader was. */
+export const scrollBack = box => { for (const p of panels.values()) if (p.el === box) p.talk.scrollTop = p.up ? p.at : p.talk.scrollHeight };
 export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') {
   const id = place + ' ' + i.key;
   let p = panels.get(id);
@@ -26,7 +28,7 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
     p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, mic.button, btn('Ask', send, 'b'), file, mic.note), place === 'chat' ? null : foot), end, things, mic, shown: [], talk, foot, input, i, first, ideas, row: null};
     p.row = p.el.querySelector('.askrow');
     if (place === 'chat') { p.el.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }); p.el.addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files) }) }
-    p.talk.addEventListener('scroll', () => { p.up = p.talk.scrollHeight - p.talk.scrollTop - p.talk.clientHeight > 60 });
+    p.talk.addEventListener('scroll', () => { if (!p.talk.clientHeight) return; p.at = p.talk.scrollTop; p.up = p.talk.scrollHeight - p.talk.scrollTop - p.talk.clientHeight > 60 });
     panels.set(id, p);
     loadTalk(i.key);
   }
