@@ -1,7 +1,7 @@
 /* The page Interests: what counts as interesting, in plain words (R-INT). */
 /* Requirements: R-INT-1, R-INT-2, R-INT-5, R-INT-6 */
 import {store, addInterest, changeInterest, changePreference, deleteInterest, message, previewWords, rebuildToday} from './store.js';
-import {btn, ext, h} from './parts.js';
+import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';
 
 const WEIGHT = [[2, 'Strong: at least one item a day'], [1, 'Normal'], [0, 'Off']];
@@ -53,7 +53,7 @@ function leaveOut() {
 }
 export function interestsPage(intro) {
   const l = store.interests;
-  if (!l || !store.preference) return [intro('Interests', 'Loading…')];
+  if (!l || !store.preference) return [intro('Interests'), skeleton(6, 'lines')];
   return [intro('Interests', 'Items that match your interests get more points and come first. Write plain words. A star at the end fits every ending: procedural* finds procedural and procedurally.'),
     h('p', {class: 'notice'}, 'Changes count at once in Everything. The list of today stays as it is until tomorrow.', btn('Choose today’s list again', async () => { try { await rebuildToday(); message('Today’s list is chosen again.') } catch { message('The server does not answer.') } }, 'link')),
     daily(), card(NEW), h('div', {class: 'interests'}, l.map(card)), leaveOut()];

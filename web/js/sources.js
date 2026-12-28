@@ -2,14 +2,14 @@
 /* Requirements: R-BOX-2, R-CORE-5, R-QUA-8 */
 import {store, addSource, changeSource, chooseSender, message} from './store.js';
 import {table} from './items.js';
-import {btn, ext, h} from './parts.js';
+import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';
 
 const TIER = [[1, 'Top'], [2, 'Followed'], [3, 'Open']];
 let typed = '', busy = false;
 export function sourcesPage(intro) {
   const d = store.sources;
-  if (!d) return [intro('Sources', 'Loading…')];
+  if (!d) return [intro('Sources'), skeleton(6, 'lines')];
   const url = h('input', {type: 'text', id: 'new-source', placeholder: 'Address of a blog, Substack or YouTube channel', 'aria-label': 'Address of a new source', value: typed, inputmode: 'url'});
   url.addEventListener('input', () => { typed = url.value });
   const add = async () => { if (!url.value.trim() || busy) return; busy = true; message('Looking for the feed…'); try { const r = await addSource({url: url.value}); typed = ''; message(`Added: ${r.name}, ${w.n(r.items, 'item')}.`) } catch (e) { message(e.message) } busy = false };

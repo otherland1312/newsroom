@@ -1,12 +1,12 @@
 """Deep dive rooms (R-ROOM): search by topic, Claude's choice, the page and the chat. Simulated services and a simulated Claude Code."""
 import json
 import sys
-import time
+import threading
 import urllib.error
 from pathlib import Path
 
 import pytest
-from newsroom import db, fetch, library, reading, rooms, settings, web_get
+from newsroom import db, exhibits, fetch, library, reading, rooms, settings, web_get
 from newsroom.sources import arxiv
 from test_background import P, V
 
@@ -59,7 +59,7 @@ def wait(client, rid):
         r = client.get(f"{V}/rooms/{rid}").json()
         if r["state"] != "working":
             return r
-        time.sleep(.05)
+        threading.Event().wait(.05)      # sleep is switched off in these tests
     raise AssertionError(r)
 
 
@@ -174,3 +174,75 @@ def test_json_in_an_answer():
 
 def test_marks_differ():   # with five characters these two were the same
     assert rooms.mark_of("url:example.org/290") != rooms.mark_of("url:example.org/1824")
+
+
+@pytest.fixture()
+def prices(world, monkeypatch):
+    """A service with open data. Its last value can be changed."""
+    now, old = {"close": [None, *range(500), 512.123456789], "calls": 0}, web_get.get
+
+    def get(url, **k):
+        if url == "https://data.org/price.json":
+            now["calls"] += 1
+            return json.dumps({"unit": "EUR </script>", "close": now["close"]}).encode()
+        return old(url, **k)
+    monkeypatch.setattr(web_get, "get", get)
+    return now
+
+
+def drawn(client, rid):
+    for _ in range(100):
+        r = client.get(f"{V}/rooms/{rid}").json()
+        if r["state"] != "working" and all(x["state"] != "working" for x in r["exhibits"]):
+            return r
+        threading.Event().wait(.05)
+    raise AssertionError(r)
+
+
+def test_free_form_with_an_exhibit_of_live_data(client, world, prices, monkeypatch):   # R-ROOM-3, R-ROOM-8, R-ROOM-9
+    rid = open_room(client)
+    r = drawn(client, rid)
+    p, x = r["parts"][0], r["exhibits"]
+    assert [next(iter(b)) for b in p["blocks"]] == ["text", "exhibit", "item", "item", "item"] and p["blocks"][0]["text"] == "Look at the <b>noise</b> first." and p["blocks"][1]["exhibit"] == x[0]["id"]
+    assert [d["name"] for d in r["data"]] == ["Price"] and r["data"][0]["source"] == "data.org" and len(x) == 1 and x[0]["state"] == "ready" and r["finds"] == []
+    seen = json.loads((world["dir"] / "seen-exhibit.json").read_text())["content"][-1]["text"]
+    assert "list of 400" in seen and "highest 512.123" in seen and "A line over time." in seen
+    h = client.get(f"{V}/rooms/{rid}/exhibits/{x[0]['id']}").json()["html"]
+    data = json.loads(h.split("const DATA = ")[1].split("</script>")[0])
+    assert len(data[0]["data"]["close"]) == 400 and data[0]["data"]["close"][-1] == 512.123 and data[0]["data"]["close"][0] is None and data[0]["source"] == "data.org" and h.count("</script>") == 2
+    prices["close"][-1] = 7
+    with db.pool.connection() as c:
+        c.execute("update room_data set fetched_at = now() - interval '1 day'")
+    exhibits._tried.clear()
+    client.get(f"{V}/rooms/{rid}")
+    for _ in range(100):      # old data is read again, the drawing stays
+        n = client.get(f"{V}/rooms/{rid}").json()["exhibits"][0]
+        if n["version"] != x[0]["version"]:
+            break
+        threading.Event().wait(.05)
+    assert '7]' in client.get(f"{V}/rooms/{rid}/exhibits/{n['id']}").json()["html"] and prices["calls"] == 2
+    docs = rooms.documents(rid)
+    assert "DATA, read on" in docs[0]["body"] and "last 7" in docs[0]["body"] and "- The price: A line over time." in docs[0]["body"] and "Look at the <b>noise</b> first." in docs[0]["body"]
+    monkeypatch.setattr(exhibits.llm, "ask", lambda *a, **k: iter([exhibits.llm.Text("sorry"), exhibits.llm.End("m", "", 0)]))
+    assert client.post(f"{V}/rooms/{rid}/exhibits/{n['id']}/again", json={"fault": "x is not defined"}).status_code == 202
+    assert drawn(client, rid)["exhibits"][0]["state"] == "failed" and client.get(f"{V}/rooms/{rid}/exhibits/{n['id']}").status_code == 404
+    assert client.post(f"{V}/rooms/{rid + 1}/exhibits/{n['id']}/again", json={}).status_code == 409
+
+
+def test_data_of_all_forms():   # R-ROOM-8
+    c = json.loads(exhibits.compact(b"\xef\xbb\xbfYear,Share\n2020,1.5\n2021,\n2022,3e2\n"))
+    assert c == {"columns": ["Year", "Share"], "rows": [[2020, 1.5], [2021, None], [2022, 300.0]]}
+    long = json.loads(exhibits.compact(json.dumps({"t": list(range(3000)), "v": [x * 2 for x in range(3000)]}).encode()))
+    assert len(long["t"]) == 400 and all(v == 2 * t for t, v in zip(long["t"], long["v"], strict=True)) and long["t"][-1] == 2999      # columns still belong together
+    for bad in (b"<html>no</html>", b"Not found", b"[]", b'"x"', b'{"a": NaN}'):
+        with pytest.raises(ValueError):
+            exhibits.compact(bad)
+    assert len(exhibits.services()) >= 5 and "SYMBOL" in exhibits.advice()
+
+
+def test_parts_appear_one_after_the_other():   # R-ROOM-1
+    got, at, text = [], 0, ""
+    for t in ('Well: {"intro": "a {b', '} c"}\n{"part"', ': "x", "blocks": [{"text": "}"}]}', '\n{"questions": ['):
+        text += t
+        at = rooms.pieces(text, at, got.append)
+    assert got == [{"intro": "a {b} c"}, {"part": "x", "blocks": [{"text": "}"}]}]

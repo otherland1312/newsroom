@@ -219,6 +219,8 @@ export async function openRoom(id) {
   changed();
 }
 export const newRoom = (name, goal) => call('POST', '/rooms', {name, goal});
+export const exhibitHtml = async (room, id) => (await call('GET', `/rooms/${room}/exhibits/${id}`)).html;
+export async function drawAgain(room, id, fault = '') { await call('POST', `/rooms/${room}/exhibits/${id}/again`, {fault}); await openRoom(room) }
 export async function moreForRoom(id, text) { await call('POST', `/rooms/${id}/more`, {text}); await openRoom(id) }
 export async function closeRoom(id) { await call('DELETE', '/rooms/' + id); wantedRoom = null; store.room = null; store.roomItems = new Map(); await loadRooms() }
 

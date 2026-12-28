@@ -465,6 +465,17 @@
    "rid"
   ]
  },
+ "GET /api/v1/rooms/{rid}/exhibits/{xid}": {
+  "body": [],
+  "must": [
+   "rid",
+   "xid"
+  ],
+  "query": [
+   "rid",
+   "xid"
+  ]
+ },
  "GET /api/v1/search": {
   "body": [],
   "must": [
@@ -752,6 +763,19 @@
    "name"
   ],
   "query": []
+ },
+ "POST /api/v1/rooms/{rid}/exhibits/{xid}/again": {
+  "body": [
+   "fault"
+  ],
+  "must": [
+   "rid",
+   "xid"
+  ],
+  "query": [
+   "rid",
+   "xid"
+  ]
  },
  "POST /api/v1/rooms/{rid}/more": {
   "body": [

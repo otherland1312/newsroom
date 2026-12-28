@@ -458,6 +458,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-1
 
+[REQUIREMENT]
+UID: R-CORE-11
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Waiting looks like what comes
+STATEMENT: >>>
+While something is loading, the page shall show its form in place of its content, and a line under the header while the sources are fetched. With reduced motion nothing moves. A screen reader hears that it is loading.
+<<<
+RATIONALE: >>>
+Remark 6 of the reader, 28 December 2026.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1277,7 +1296,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: A room for a topic
 STATEMENT: >>>
-The reader shall be able to open a room for a topic, and say what they want to know. The page shows each step while the room is filled. The reader can leave the page meanwhile.
+The reader shall be able to open a room for a topic, and say what they want to know. The page shows each step while the room is filled: first what the search found, then each part as soon as it is written, then each exhibit as soon as it is drawn. The reader can stay and watch, or leave the page meanwhile.
 <<<
 VERIFICATION: >>>
 Automated test. Browser test in every view.
@@ -1307,9 +1326,9 @@ UID: R-ROOM-3
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R1
-TITLE: A choice with an order and reasons
+TITLE: A choice with reasons, in a form that fits the topic
 STATEMENT: >>>
-Claude shall choose the best sources and arrange them in parts, beginning with the best way in. Each source has a reason. The room has an introduction and says what is not covered. A critical view is included if there is one.
+Claude shall choose the best sources and build the room in the form that fits the topic and the goal. There is no fixed order and no fixed number of parts. A part is a free row of texts, sources and exhibits. Each source has a reason. The room has an introduction and says what is not covered. A critical view is included if there is one.
 <<<
 VERIFICATION: >>>
 Automated test. Reading of real rooms.
@@ -1377,6 +1396,41 @@ The chat shall know all sources of the room, and read the most important ones in
 <<<
 VERIFICATION: >>>
 Automated test. One real conversation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-8
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Current data that belongs to the topic
+STATEMENT: >>>
+Claude shall ask for each room which numbers somebody who works with the topic every day would have on the desk, such as the price for a share, and name open data for them. The server shall read this data itself, without a key, and leave out what does not answer. When a room is opened and its data is older than three hours, it shall be read again. The known data services shall stand in a file that the reader can extend. The room shall name the source and the time of its data.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026: the method of a deep dive shall lead to the price being there in a room about a share, without a rule for this one case.
+<<<
+VERIFICATION: >>>
+Automated tests. A run with the real services.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-18
+
+[REQUIREMENT]
+UID: R-ROOM-9
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Exhibits
+STATEMENT: >>>
+A room can have exhibits that Claude draws: charts, key figures, timelines, comparisons, small models. An exhibit shall run in the closed frame, without internet and without access to the newsroom. It shall get the data each time it is shown, so that it shows the present values. It shall go on running when the page is drawn again. An exhibit that does not work can be drawn again. The chat about the room shall know its exhibits and their data.
+<<<
+VERIFICATION: >>>
+Automated tests and browser test in every view.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -5,6 +5,7 @@ from newsroom import db, rooms, settings
 from psycopg.types.json import Jsonb
 
 PAPER = ("arxiv", "hf")
+db.migrate()      # the template may be older than the program
 db.pool.open()
 with db.pool.connection() as c:
     for t in ("room", "message", "reading", "item_state"):
@@ -29,4 +30,10 @@ with db.pool.connection() as c:
         many = [{"id": k, "by": f"person{k}", "at": "2026-12-20T10:00:00Z", "text": [["text", "A remark that is long enough to fill a line on the page, and more. " * 4]], "below": [], "answers": 0} for k in range(12)]
         bob = {"id": 98, "by": "bob", "at": "2026-12-20T11:00:00Z", "text": [["text", "<b>No</b>, see https://example.org/proof."], ["code", "a = 1\n  b = 2"]], "below": [], "answers": 0}
         (settings.CACHE / f"talk-{n}.json").write_text(json.dumps({"url": r["url"], "title": "A discussion", "points": 10, "by": "ann", "count": 14, "cut": False, "comments": [*many, {"id": 99, "by": "ann", "at": "2026-12-20T10:00:00Z", "text": [["text", "> quoted"]], "below": [bob], "answers": 1}]}))
+with db.pool.connection() as c:
+    d = c.execute("insert into room_data (room_id, name, url, why, body) values (%s,'Tests passed','https://data.org/tests.json','how it goes',%s) returning id", [rid, json.dumps({"month": list(range(1, 13)), "passed": [3, 5, 9, 14, 18, 25, 31, 38, 44, 52, 57, 63]})]).fetchone()["id"]
+    x = c.execute("""insert into room_exhibit (room_id, title, wish, data, state, html) values (%s,'Tests passed each month','a line',%s,'ready',%s) returning id""", [rid, [d], """<svg id="s" viewBox="0 0 800 260" role="img" aria-label="A line that rises"></svg><button data-ask="Why does it rise?">Why?</button> <label>Month <input id="m" type="range" min="1" max="12"></label>
+<script>const d=DATA[0].data,X=i=>40+i*64,Y=v=>230-v*3.2;document.querySelector('#s').innerHTML='<path fill="none" stroke="var(--c1)" stroke-width="4" d="M'+d.passed.map((v,i)=>X(i)+' '+Y(v)).join('L')+'"/><text x="'+X(11)+'" y="'+(Y(63)-12)+'" text-anchor="end" fill="var(--ink)" font-size="22">'+d.passed.at(-1)+' tests</text>'</script>"""]).fetchone()["id"]
+    k = [r["item_key"] for r in c.execute("select item_key from room_item where room_id = %s and part = 0 order by position", [rid])]
+    c.execute("update room_part set blocks = %s where room_id = %s and position = 0", [Jsonb([{"text": "First see how it went. Then read the sources, the easy one first:\n- one\n- two\nThen go on."}, {"exhibit": x}, *[{"item": i} for i in k]]), rid])
 db.pool.close()

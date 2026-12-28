@@ -1,7 +1,7 @@
 /* The sign of the poster on each item, and the page Posters: what is prepared, what it needs, how far it is (R-POST-10). */
 /* Requirements: R-POST-9, R-POST-10 */
 import {store, changePosters, item, onSign, makePosters, message, named, mayPoster, stopPosters} from './store.js';
-import {btn, h} from './parts.js';
+import {btn, h, skeleton} from './parts.js';
 import * as w from './words.js';
 
 const SAY = {none: 'No poster', waiting: 'Poster waits', making: 'Making the poster', quick: 'Quick poster', full: 'Full poster', failed: 'Poster failed'};
@@ -23,7 +23,7 @@ const count = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : (Math.round(n 
 const fail = e => message(e.status ? e.message : 'The server does not answer.');
 export function postersPage(intro, open) {
   const p = store.posterPage, head = intro('Posters', named('A poster explains one item on one page. Here you see which ones exist, which are prepared in advance, and what this needs.'));
-  if (!p) return [head, h('p', {class: 'meta'}, 'Loading…')];
+  if (!p) return [head, skeleton(6, 'lines')];
   const q = p.typical['quick poster'], f = p.typical['full poster'], dollars = (a, b) => a * q.worth + b * f.worth, need = (a, b) => a * q.tokens + b * f.tokens;
   const set = async x => { try { await changePosters(x) } catch (e) { fail(e) } };
   const radio = (v, label, n) => { const x = h('input', {type: 'radio', name: 'prepare', id: 'prepare-' + v, value: v}); x.checked = p.prepare === v; x.addEventListener('change', () => set({prepare: v})); const t = need(n, p.prepare_full ? n : 0);

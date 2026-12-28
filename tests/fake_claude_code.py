@@ -11,7 +11,7 @@ def say(**k):
 
 
 m = json.loads(sys.stdin.readline())["message"]["content"]
-Path(os.environ["PATH"].split(":")[0], "seen.json").write_text(json.dumps({"args": sys.argv[1:], "env": dict(os.environ), "cwd": os.getcwd(), "content": m}))
+Path(os.environ["PATH"].split(":")[0], "seen-exhibit.json" if "one exhibit" in " ".join(sys.argv) else "seen.json").write_text(json.dumps({"args": sys.argv[1:], "env": dict(os.environ), "cwd": os.getcwd(), "content": m}))
 q = m[-1]["text"]
 say(type="system", subtype="init", tools=[])
 if "bad token" in q:
@@ -28,17 +28,26 @@ if "research librarian" in " ".join(sys.argv):      # rooms: first the search, t
     import re
     marks = re.findall(r"^\[\[([0-9a-f]{8})\]\] (.*?) \(", q, re.M)
     if "CANDIDATES" not in q:
-        answer = {"searches": ["voxel worlds", "terrain noise"], "web": [{"title": "Noise maps", "url": "https://good.org/noise", "why": "clear"}, {"title": "Invented", "url": "https://good.org/gone", "why": ""}, {"title": "Shy", "url": "https://shy.org/a", "why": "a talk"}]}
+        answer = {"searches": ["voxel worlds", "terrain noise"], "web": [{"title": "Noise maps", "url": "https://good.org/noise", "why": "clear"}, {"title": "Invented", "url": "https://good.org/gone", "why": ""}, {"title": "Shy", "url": "https://shy.org/a", "why": "a talk"}],
+                  "data": [{"name": "Price", "url": "https://data.org/price.json", "why": "what a voxel costs"}, {"name": "Gone", "url": "https://data.org/gone.csv", "why": ""}, {"name": "At home", "url": "http://192.168.1.1/x"}]}
     elif "unreadable" in q:
         answer = "no json"
     else:
-        part = "Rivers" if "Add 1 or 2 new parts" in q else "Start here"
-        answer = {"intro": "It is about worlds. <b>x</b>", "parts": [{"title": part, "why": "The way in.", "items": [{"mark": m, "why": "Because of " + t} for m, t in marks[:3]] + [{"mark": "00000", "why": "invented"}, {"mark": marks[0][0], "why": "twice"}]}, {"title": "Empty", "items": []}],
-                  "questions": ["Why noise?"], "words": ["voxel*", "terrain"], "missing": "Sound."}
+        part, seen_data = "Rivers" if "Add 1 or 2 new parts" in q else "Start here", "DATA that was read" in q
+        answer = "\n".join(json.dumps(x) for x in (
+            {"intro": "It is about worlds. <b>x</b>"},
+            {"part": part, "why": "The way in.", "blocks": [{"text": "Look at the <b>noise</b> first."}, *([{"exhibit": "The price", "show": "A line over time.", "data": [1, 9]}] if seen_data else []),
+                                                            *[{"source": m, "why": "Because of " + t} for m, t in marks[:3]], {"source": "00000", "why": "invented"}, {"source": marks[0][0], "why": "twice"}, "x"]},
+            {"part": "Empty", "blocks": []}, {"questions": ["Why noise?"], "words": ["voxel", "terrain"], "missing": "Sound."}))
     for t in ("I will search now.", "Here it is:\n```json\n" + (answer if isinstance(answer, str) else json.dumps(answer)) + "\n```"):
         ev(type="message_start", message={"model": "claude-opus-5-6"})
         ev(type="content_block_delta", index=0, delta={"type": "text_delta", "text": t})
     say(type="result", subtype="success", is_error=False, result="")
+    sys.exit()
+if "one exhibit" in " ".join(sys.argv):
+    ev(type="message_start", message={"model": "claude-opus-5-6"})
+    ev(type="content_block_delta", index=0, delta={"type": "text_delta", "text": "<exhibit><p id='p'></p><script>const d = DATA[0].data; document.querySelector('#p').textContent = 'Now ' + d.close.at(-1)</script></exhibit>"})
+    say(type="result", subtype="success", is_error=False, usage={"input_tokens": 700, "output_tokens": 300}, result="")
     sys.exit()
 if "look it up" in q:
     ev(type="message_start", message={"model": "claude-opus-5-6"})

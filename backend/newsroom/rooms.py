@@ -1,16 +1,17 @@
 """Deep dive rooms (R-ROOM): the best sources about one topic, from all years, chosen and put in order by the model."""
-# Requirements: R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-5, R-ROOM-6, R-ROOM-7
+# Requirements: R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-5, R-ROOM-6, R-ROOM-7, R-ROOM-8, R-ROOM-9
 import datetime as dt
 import hashlib
 import json
 import logging
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from psycopg.types.json import Jsonb
 
-from . import ask, figures, interests, library, llm, reading
+from . import ask, effort, exhibits, figures, interests, library, llm, reading
 from .db import pool
 from .text import plain
 from .today import FLAGS, SHORT
@@ -28,31 +29,41 @@ FIND = """Topic: {name}
 {goal}{focus}
 Search the web, 5 to 8 searches from different sides: explanations, talks by practitioners, essays, important projects, criticism, the newest developments. Then answer with
 {{"searches": [4 or 5 short English queries of 2 to 4 words for paper databases, from the core of the topic to its important parts, no filler words, and clear also for a reader from another field: "wave function collapse tiles", not "wave function collapse"],
- "web": [{{"title": "", "url": "", "why": "one sentence"}}]}}
-"web" has the 15 to 20 best articles, essays, talks, tutorials and project pages. Use only addresses that your searches returned. Leave papers on arXiv to the databases, except the few that everybody must know."""
+ "web": [{{"title": "", "url": "", "why": "one sentence"}}], "data": []}}
+"web" has the 15 to 20 best articles, essays, talks, tutorials and project pages. Use only addresses that your searches returned. Leave papers on arXiv to the databases, except the few that everybody must know.
+"data" has 0 to 4 addresses of open data, JSON or CSV without a key: [{{"name": "", "url": "complete address", "why": "what it shows"}}]. Think of what somebody who works with this topic every day has open on the screen besides texts: a price, a count, a series over years, a status. Leave it empty when numbers do not help here. Today is {today}. These services are known to work, others are allowed:
+{services}"""
 TERMS = """Topic: {name}
 {goal}{focus}
-Answer with {{"searches": [4 or 5 short English queries of 2 to 4 words for paper databases, from the core of the topic to its important parts, no filler words, and clear also for a reader from another field: "wave function collapse tiles", not "wave function collapse"], "web": []}}"""
+Answer with {{"searches": [4 or 5 short English queries of 2 to 4 words for paper databases, from the core of the topic to its important parts, no filler words, and clear also for a reader from another field: "wave function collapse tiles", not "wave function collapse"], "web": [], "data": []}}
+"data" has 0 to 4 addresses of open data, JSON or CSV without a key: [{{"name": "", "url": "complete address", "why": "what it shows"}}]. Think of what somebody who works with this topic every day has open on the screen besides texts: a price, a count, a series over years, a status. Leave it empty when numbers do not help here. Today is {today}. These services are known to work, others are allowed:
+{services}"""
 CHOOSE = """Topic: {name}
 {goal}{focus}
-Below are {n} candidates that searches found. Choose the best and build a reading room for me.
+Below are {n} candidates that searches found{and_data}. Build a reading room for me.
 {task}
-Rules:
-- Choose for quality and fit, not for numbers alone. Citations favour old papers, points favour popular ones. A candidate that only shares words with the topic stays out. When few are good, choose few.
-- Mix papers, articles and talks where the candidates allow it. Include at least one critical or opposing view if there is one.
-- Order each part so that each source prepares the next one.
-- "why" says in one or two short sentences what I get from this source and why it is here. Do not repeat its title. Do not claim more than the candidate text shows.
-- Plain, simple English. Do not write marks into texts.
-Answer only with one JSON object:
-{{"intro": "{intro}", "parts": [{{"title": "short", "why": "one sentence: the question of this part", "items": [{{"mark": "a1b2c", "why": ""}}]}}],
- "questions": [4 good questions that I could ask about this topic, each under 90 characters], "words": [6 to 14 plain words or terms of 1 to 3 words that a title about this topic contains, not general ones],
- "missing": "one or two sentences: what important side the candidates do not cover, or empty"}}
 
-CANDIDATES
+THE FORM IS YOURS. Before you write, think: what would somebody who knows this topic very well put on the table for me and my goal, and in which order? Every topic asks for something else. A share or a market: where it stands today, what moves it, the case for and against. A technique: the idea, how it works, where it breaks, what to try. A debate: the positions side by side. A person or a period: the course of events. Do not follow a pattern from habit, and do not call a part "Start here" unless a way in is really needed.
+A part is a row of blocks in any order and number:
+- {{"text": "..."}} your own words, 1 to 6 sentences or "- " lines: explain, connect, compare, say what to look for. Only what is well known or what candidates and data show. Never write a value that changes, such as a price of today: an exhibit shows it.
+- {{"source": "a1b2c3d4", "why": "..."}} a candidate, by its mark. "why": one or two short sentences, what I get from it and why it is here. Do not repeat its title, do not claim more than its text shows.
+- {{"exhibit": "short title", "show": "...", "data": [1]}} something to see: a chart, key figures, a timeline, a comparison, a small model with controls. Another person draws it who knows only this text: say exactly what it shows, how, with which facts, and what I shall notice. "data": numbers of the sets below, or empty. When there is data that matters for the topic, show it early. 1 to 4 exhibits, only where seeing is better than reading.
+Rules:
+- Choose sources for quality and fit, not for numbers alone. Citations favour old papers, points favour popular ones. A candidate that only shares words with the topic stays out. When few are good, choose few. Most rooms have 8 to 20. A source appears once.
+- Mix papers, articles and talks where the candidates allow it. Include at least one critical or opposing view if there is one.
+- Plain, simple English. Do not write marks into texts.
+
+Answer only with JSON objects, one after the other, each on its own line, because I see each part as soon as it is there:
+{{"intro": "{intro}"}}
+{{"part": "short title", "why": "one sentence, or empty", "blocks": [...]}}
+... one line for each part
+{{"questions": [4 good questions that I could ask about this topic, each under 90 characters], "words": [6 to 14 plain words or terms of 1 to 3 words that a title about this topic contains, not general ones], "missing": "one or two sentences: what important side the candidates do not cover, or empty"}}
+
+{data}CANDIDATES
 {list}"""
-NEW_ROOM = 'The first part is called "Start here" and has the 3 sources that give the best way in. Then 3 to 5 parts, one for each important question or side of the topic, with 3 to 6 sources each. A source appears once.'
-MORE = 'I have this room already, with these parts and sources:\n{have}\nAdd 1 or 2 new parts, with 3 to 6 sources each, only about what I ask for now: "{focus}". Do not choose sources that are in the room.'
-INTRO = "4 to 6 sentences: what this is about, how it developed, the main directions, what is disputed. Say only what is well known or what the candidates show"
+NEW_ROOM = "2 to 6 parts."
+MORE = 'I have this room already, with these parts and sources:\n{have}\nAdd 1 or 2 new parts, only about what I ask for now: "{focus}". Do not choose sources that are in the room.'
+INTRO = "2 to 5 sentences: what this is about and what matters most about it for my goal. Say only what is well known or what the candidates show"
 ROOM_RULES = """
 
 This conversation is about one topic. The first document is the list of sources in the reading room of the reader. The others are the texts of the most important ones.
@@ -94,22 +105,38 @@ def last_json(text):
     return best
 
 
-def model(system, prompt, search=False):
+def model(system, prompt, search=False, each=None):
+    """The last JSON object of the answer. each: gets every object as soon as it is complete."""
     s = ask.status()
     if not s["connected"]:
         raise llm.Failed("No model is connected yet.")
     if s["paid"] and s["spent"] >= s["limit"]:
         raise llm.Failed(f"The limit of ${s['limit']:.0f} for this month is reached.")
-    text, talk = "", [{"role": "user", "content": prompt}]
+    text, at, begun, talk = "", 0, time.monotonic(), [{"role": "user", "content": prompt}]
     for e in llm.ask(system, talk, search=search and s["plan"], wait=400):
         if isinstance(e, llm.End):
             with pool.connection() as c:
                 c.execute("insert into spent (month, dollars) values (date_trunc('month', current_date), %s) on conflict (month) do update set dollars = spent.dollars + excluded.dollars", [e.dollars])
+            effort.note("search for a deep dive" if search else "deep dive", None, e, time.monotonic() - begun)
         elif isinstance(e, llm.Message):
-            text = ""      # only the last message counts, the earlier ones go with the searches
+            text, at = "", 0      # only the last message counts, the earlier ones go with the searches
         elif isinstance(e, llm.Text):
             text += e.text
+            if each and "}" in e.text:
+                at = pieces(text, at, each)
     return last_json(text)
+
+
+def pieces(text, at, each):
+    """Gives on the complete JSON objects after the place at. Returns the new place."""
+    d = json.JSONDecoder(strict=False)
+    while (n := text.find("{", at)) >= 0:
+        try:
+            v, at = d.raw_decode(text, n)
+        except ValueError:
+            return at
+        each(v)
+    return at
 
 
 # ---------- building a room ----------
@@ -119,6 +146,12 @@ def _set(rid, **f):
         if f:
             c.execute(f"update room set {', '.join(f'{k} = %s' for k in f)}, changed_at = now() where id = %s", [*f.values(), rid])
         c.execute("select pg_notify('newsroom', json_build_object('table', 'room', 'id', %s::bigint)::text)", [rid])
+
+
+def _finds(rid, l):
+    """What the page shows while the room is filled."""
+    l = [f for f in l if isinstance(f, dict) and re.match(r"https?://[^/]+", str(f.get("url") or ""))] if isinstance(l, list) else []
+    _set(rid, finds=Jsonb([{"title": plain(str(f.get("title") or f["url"]), 160), "place": f["url"].split("/")[2].removeprefix("www.")} for f in l[:36]]))
 
 
 def _texts(v, most, length):
@@ -149,6 +182,63 @@ class NothingFound(Exception):
     pass
 
 
+class Writer:
+    """Puts the parts into the room, one after the other, as the model writes them. The old ones go when the first new one is there."""
+
+    def __init__(self, rid, focus, found, data):
+        self.rid, self.focus, self.found, self.data = rid, focus, found, data
+        self.marks, self.used, self.n, self.at, self.exhibits = {mark_of(k): k for k in found}, [], 0, 0, 0
+        self.pool, self.drawn = ThreadPoolExecutor(3, "exhibit"), []
+
+    def begin(self, c):
+        if self.focus:
+            self.at = c.execute("select coalesce(max(position) + 1, 0) as n from room_part where room_id = %s", [self.rid]).fetchone()["n"]
+        else:
+            c.execute("delete from room_part where room_id = %s", [self.rid])
+            c.execute("delete from room_exhibit where room_id = %s", [self.rid])
+            c.execute("delete from room_data where room_id = %s and not id = any(%s)", [self.rid, [d["id"] for d in self.data]])
+
+    def part(self, p):
+        if not isinstance(p, dict) or self.n >= 9:
+            return
+        blocks, items, new = [], [], []
+        for b in [*(p.get("blocks") or []), *(p.get("items") or [])][:40] if isinstance(p.get("blocks") or [], list) and isinstance(p.get("items") or [], list) else []:
+            if not isinstance(b, dict):
+                continue
+            k = self.marks.get(str(b.get("source") or b.get("mark") or "").strip("[] "))
+            if k and k not in self.used:
+                self.used.append(k)
+                items.append((k, plain(str(b.get("why") or ""), 500)))
+                blocks.append({"item": k})
+            elif isinstance(b.get("text"), str) and b["text"].strip():
+                blocks.append({"text": b["text"].strip().replace("\x00", "")[:3000]})
+            elif b.get("exhibit") and self.exhibits < exhibits.MOST:
+                self.exhibits += 1
+                blocks.append(b)
+        if not blocks:
+            return
+        with pool.connection() as c:
+            if not self.n:
+                self.begin(c)
+            for i, b in enumerate(blocks):
+                if "exhibit" in b:
+                    ids = [self.data[x - 1]["id"] for x in b.get("data") or [] if isinstance(x, int) and 0 < x <= len(self.data)] if isinstance(b.get("data"), list) else []
+                    new.append(exhibits.add(c, self.rid, plain(str(b["exhibit"]), 120), str(b.get("show") or "").replace("\x00", "")[:3000], ids))
+                    blocks[i] = {"exhibit": new[-1]}
+            c.execute("insert into room_part (room_id, position, title, why, blocks) values (%s,%s,%s,%s,%s)", [self.rid, self.at, plain(str(p.get("part") or p.get("title") or "More"), 80), plain(str(p.get("why") or ""), 300), Jsonb(blocks)])
+            for m, (k, w) in enumerate(items):
+                put(c, k, self.found[k])
+                c.execute("insert into room_item (room_id, item_key, part, position, why, facts) values (%s,%s,%s,%s,%s,%s) on conflict do nothing", [self.rid, k, self.at, m, w, Jsonb(self.found[k]["facts"])])
+        self.at, self.n = self.at + 1, self.n + 1
+        self.drawn += [self.pool.submit(exhibits.draw, x) for x in new]
+        _set(self.rid)
+
+    def wait(self):
+        for f in self.drawn:
+            f.result()
+        self.pool.shutdown()
+
+
 def build(rid, focus):
     with pool.connection() as c:
         r = c.execute("select * from room where id = %s", [rid]).fetchone()
@@ -158,12 +248,13 @@ def build(rid, focus):
     if not focus:
         have = []      # built again from the start
     say = {"name": r["name"], "goal": f"What I want: {r['goal']}\n" if r["goal"] else "", "focus": f"I know the basics by now. This time I want more about: {focus}\n" if focus else ""}
+    say["today"], services = dt.date.today().isoformat(), exhibits.advice()
     problem, plan = "", {}
     me = llm.about()
     token, name = me["plan"], me["name"]
-    _set(rid, step=f"{name} searches the web" if token else f"{name} plans the search", error="")
+    _set(rid, step=f"{name} searches the web" if token else f"{name} plans the search", error="", finds=Jsonb([]))
     try:
-        plan = model(SCOUT, (FIND if token else TERMS).format(**say), search=token)
+        plan = model(SCOUT, (FIND if token else TERMS).format(**say, services=services), search=token)
     except ValueError:      # an answer that cannot be read: search with the words of the reader, the model can still choose
         log.warning("room %s: the search plan could not be read", rid)
     except (llm.Failed, OSError) as ex:
@@ -171,53 +262,51 @@ def build(rid, focus):
     searches = _texts(plan.get("searches"), 5, 80) or [focus or r["name"]]
     if focus and not plan:
         searches = [f"{r['name']} {focus}"]
+    _finds(rid, plan.get("web"))      # the paper databases can take two minutes
     found, failed = library.gather(searches, plan.get("web") if isinstance(plan.get("web"), list) else [], lambda t: _set(rid, step=t))
     known = {h["item_key"] for h in have}
     found = {k: p for k, p in found.items() if k not in known}
     if not found:
         raise NothingFound(problem or ("The search services do not answer: " + ", ".join(failed) + "." if failed else "Nothing was found. Try other words, in English."))
-    marks = {mark_of(k): k for k in found}
-    choice = {}
+    _set(rid, step="Getting current data" if plan.get("data") else f"{name} chooses")
+    _finds(rid, list(found.values()))
+    room = Writer(rid, focus, found, exhibits.gather(rid, plan.get("data")))
+    last = {}
+
+    def each(d):
+        if "part" in d or "parts" in d:
+            for p in d["parts"] if isinstance(d.get("parts"), list) else [d]:
+                room.part(p)
+        if d.get("intro") and not focus:
+            _set(rid, intro=plain(str(d["intro"]), 1500))
+        last.update({k: d[k] for k in ("questions", "words", "missing") if k in d})
     if not problem:
         _set(rid, step=f"{name} chooses the best of {len(found)}")
         task = MORE.format(focus=focus, have=_have(rid)) if focus else NEW_ROOM
+        data = "DATA that was read just now\n" + "\n\n".join(f"{n}. {exhibits.told(d)}" for n, d in enumerate(room.data, 1)) + "\n\n" if room.data else ""
         try:
-            choice = model(SCOUT, CHOOSE.format(**say, n=len(found), task=task, intro=INTRO if not focus else "empty text", list="\n\n".join(line(k, p) for k, p in found.items())))
+            model(SCOUT, CHOOSE.format(**{k: say[k] for k in ("name", "goal", "focus")}, n=len(found), and_data=" and data that was read" if data else "", data=data, task=task, intro=INTRO if not focus else "", list="\n\n".join(line(k, p) for k, p in found.items())), each=each)
         except (llm.Failed, ValueError, OSError) as ex:
             problem = str(ex) if isinstance(ex, llm.Failed) else "The choice of the model could not be read."
-    parts, used = [], set()
-    for p in choice.get("parts") or []:
-        items = []
-        for i in (p.get("items") or []) if isinstance(p, dict) else []:
-            k = marks.get(str(i.get("mark") or "").strip("[] ")) if isinstance(i, dict) else None
-            if k and k not in used:
-                used.add(k)
-                items.append((k, plain(str(i.get("why") or ""), 500)))
-        if items:
-            parts.append((plain(str(p.get("title") or "More"), 80), plain(str(p.get("why") or ""), 300), items[:8]))
-    if not parts:
+    chosen = room.n > 0
+    if not chosen:
         problem = problem or "The choice of the model could not be read."
-        parts = by_numbers(found, focus)
-    words = _texts(choice.get("words"), 14, 40)
+        for title, why, items in by_numbers(found, focus):
+            room.part({"part": title, "why": why, "items": [{"mark": mark_of(k), "why": w} for k, w in items]})
+    words = _texts(last.get("words"), 14, 40)
     with pool.connection() as c:
-        first = 0
-        if focus:
-            first = c.execute("select coalesce(max(position) + 1, 0) as n from room_part where room_id = %s", [rid]).fetchone()["n"]
-        else:
-            c.execute("delete from room_part where room_id = %s", [rid])
-        for n, (title, why, items) in enumerate(parts[:7], first):
-            c.execute("insert into room_part (room_id, position, title, why) values (%s,%s,%s,%s)", [rid, n, title, why])
-            for m, (k, w) in enumerate(items):
-                put(c, k, found[k])
-                c.execute("insert into room_item (room_id, item_key, part, position, why, facts) values (%s,%s,%s,%s,%s,%s) on conflict do nothing", [rid, k, n, m, w, Jsonb(found[k]["facts"])])
         c.execute("delete from reading where item_key = %s", [key_of(rid)])      # the chat reads the room again
-    keep = {} if focus else {"intro": plain(str(choice.get("intro") or ""), 1500), "chosen": bool(choice.get("parts")) and not problem, "questions": _texts(choice.get("questions"), 5, 140)}
-    _set(rid, **keep, state="ready", step="", error=problem, looked_at=r["looked_at"] + len(found) if focus else len(found), searches=list(dict.fromkeys([*(r["searches"] if focus else []), *searches])),
-         words=list(dict.fromkeys([*(r["words"] if focus else []), *(words or [r["name"]])]))[:40], missing=plain(str(choice.get("missing") or ""), 400) if not focus else r["missing"])
+        used = [i for r2 in c.execute("select data from room_exhibit where room_id = %s", [rid]) for i in r2["data"]]
+        c.execute("delete from room_data where room_id = %s and not id = any(%s)", [rid, used])      # nothing shows it
+    keep = {} if focus else {"chosen": chosen, "questions": _texts(last.get("questions"), 5, 140), **({} if chosen else {"intro": ""})}
+    _set(rid, **keep, state="ready", step="", error=problem, finds=Jsonb([]), looked_at=r["looked_at"] + len(found) if focus else len(found), searches=list(dict.fromkeys([*(r["searches"] if focus else []), *searches])),
+         words=list(dict.fromkeys([*(r["words"] if focus else []), *(words or [r["name"]])]))[:40], missing=plain(str(last.get("missing") or ""), 400) if not focus else r["missing"])
+    parts = [k for k in room.used]
     try:
-        for i in figures.due([k for _, _, items in parts for k, _ in items]):
+        for i in figures.due(parts):
             figures.look(i)
         _set(rid)
+        room.wait()
         ask.documents(key_of(rid))      # so that the chat can begin at once
     except Exception:      # the room is ready also without figures
         log.exception("figures and texts of room %s", rid)
@@ -306,13 +395,15 @@ def answer(rid):
         if not r:
             return None
         rows = c.execute("select * from room_item where room_id = %s order by part, position", [rid]).fetchall()
-        parts = c.execute("select position, title, why from room_part where room_id = %s order by position", [rid]).fetchall()
+        parts = c.execute("select position, title, why, blocks from room_part where room_id = %s order by position", [rid]).fetchall()
         keys = [i["item_key"] for i in rows]
         r["items"] = items(c, keys, {i["item_key"]: i for i in rows})
-        r["parts"] = [{"title": p["title"], "why": p["why"], "items": [i["item_key"] for i in rows if i["part"] == p["position"]]} for p in parts]
+        r["parts"] = [{"title": p["title"], "why": p["why"], "items": [i["item_key"] for i in rows if i["part"] == p["position"]], "blocks": p["blocks"] or [{"item": i["item_key"]} for i in rows if i["part"] == p["position"]]} for p in parts]
+        r["exhibits"], r["data"] = exhibits.of_room(c, rid)
         r["state_of"] = {s["item_key"]: {f: s[f] for f in FLAGS} for s in c.execute("select * from item_state where item_key = any(%s)", [keys])}
         r["fresh"] = [] if r["state"] == "working" or not r["words"] else [k for k in interests.matching(c, r["words"]) if k not in keys][:6]      # from the daily newsroom
     r["key"] = key_of(rid)
+    exhibits.refresh(rid)
     return r
 
 
@@ -328,9 +419,11 @@ def documents(rid):
         body = {r["item_key"]: r["body"] for r in c.execute("select item_key, body from place where item_key = any(%s) and source_id like 'room-%%'", [list(by)])}
     for p in a["parts"]:
         out.append(f"PART: {p['title']}. {p['why']}")
+        out += [b["text"] for b in p["blocks"] if "text" in b]
         for i in (by[k] for k in p["items"] if k in by):
             done = " The reader has read it." if a["state_of"].get(i["key"], {}).get("done") else ""
             out.append(f"[[{i['mark']}]] {i['title']} ({'; '.join(x for x in [i['author'], i['published'][:10] or 'date unknown', *i['sources'], *i['room']['facts'], i['discussion'] and 'has a discussion on Hacker News'] if x)}){done}\nWhy it is here: {i['room']['why']}\n{' '.join(body[i['key']].split())[:1400]}")
+    out += exhibits.for_chat(rid)
     docs = [{"kind": "text", "title": "The sources in this room", "url": "", "body": "\n\n".join(x for x in out if x), "note": ""}]
     full = [by[k] for n in range(8) for p in a["parts"] for k in (p["items"][:3] if n == 0 and p is a["parts"][0] else p["items"][n - 1:n] if n and p is not a["parts"][0] else []) if k in by]      # the way in, then the first of each part, then the second
     def read(i):
@@ -376,6 +469,7 @@ def close_room(rid):
 
 def wake():
     """After a restart: what was being built is not being built any more."""
+    exhibits.wake()
     with pool.connection() as c:
         c.execute("""update room set step = '', error = 'The server was restarted while the search was running.',
             state = case when exists (select 1 from room_item i where i.room_id = room.id) then 'ready' else 'failed' end where state = 'working'""")

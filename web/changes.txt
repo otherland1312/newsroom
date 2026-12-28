@@ -1,3 +1,11 @@
+1.22.0, 28 December 2026
+
+New: a deep dive has a free form. Claude decides what belongs on the table for your topic, in which order, and writes texts between the sources.
+New: exhibits in deep dives, such as charts, key figures, timelines and small models. Claude looks for open data that belongs to the topic, for example the price for a share. It is read again when you open the room later.
+New: a deep dive fills while you watch: what was found, then each part, then each exhibit.
+New: while a page loads you see the form of what comes, and a line under the header moves while the sources are fetched.
+New: “Build it again” at the end of a deep dive searches anew and uses the new form. Until you press it, your present ones stay as they are.
+
 1.21.0, 28 December 2026
 
 New: each item shows a small sign for its poster: none, quick, full, waiting, or being made with a line that grows.

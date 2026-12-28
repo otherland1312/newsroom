@@ -1,5 +1,5 @@
 /* Building blocks for views. All outside text goes in as text, never as HTML. */
-/* Requirements: R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1 */
+/* Requirements: R-CORE-11, R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1 */
 import {S, fullText, message, named, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
 import {buttons} from './items.js';
@@ -20,6 +20,9 @@ export const cls = (...a) => a.filter(Boolean).join(' ') || null;
 const safe = u => /^https?:\/\//.test(u || '') ? u : null;
 export const ext = (label, url, c, on) => h('a', {href: safe(url), target: '_blank', rel: 'noopener noreferrer', class: c, on}, label);
 export const btn = (label, on, c, more) => h('button', {type: 'button', class: c, on, ...more}, label);
+
+/* The form of what comes, while it is loading. label: for the screen reader. */
+export const skeleton = (n = 6, form = 'tiles', label = 'Loading') => h('div', {class: 'skeleton ' + form, role: 'status', 'aria-label': label}, Array.from({length: n}, () => h('div', {'aria-hidden': 'true'}, h('i'), h('i'), h('i'))));
 
 /* The actions of an item, from the files of its kind. style: 'text' for quiet links, 'button' for buttons. */
 export function actions(i, ctx, style = 'text') {

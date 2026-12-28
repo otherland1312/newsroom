@@ -50,6 +50,27 @@ export function onStage(s, key, item, to) {
   now = {s, key, to, fault, frame};
   return h('div', {class: 'stage-in'}, frame, fault, s.foot ? s.foot(look) : h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, named('Made by Claude.')), btn(named('Show Claude what I see'), look, 'link'), btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
 }
+/* ---------- exhibits in a room (R-ROOM-9) ---------- */
+const highs = new Map(), jobs = new WeakMap();      // how high each one was, so that the page does not jump
+/* A place for an exhibit. fillExhibits puts the frame in, or the one that is there already, with what the reader did in it. */
+export const exhibit = (key, title, to) => { const e = h('div', {class: 'exhibit-in', 'data-exhibit': key, vars: {high: (highs.get(key.split('@')[0]) || 320) + 'px'}}); jobs.set(e, {title, ...to}); return e };
+export function fillExhibits(now, before) {
+  for (const e of now.querySelectorAll('.exhibit-in')) {
+    const key = e.dataset.exhibit, to = jobs.get(e), there = before.map(b => b.querySelector?.(`.exhibit-in[data-exhibit="${key}"] iframe`)).find(Boolean);
+    let f = there;
+    if (there && e.moveBefore) e.moveBefore(there, null);
+    else { f = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: to.title, referrerpolicy: 'no-referrer'}); e.append(f) }
+    jobs.set(f, {...to, key, sent: f === there});
+  }
+}
+addEventListener('message', async e => {
+  const f = [...document.querySelectorAll('.exhibit-in iframe')].find(x => x.contentWindow === e.source), d = e.data, n = f && jobs.get(f);
+  if (!n || typeof d !== 'object' || !d) return;
+  if (d.ready && !n.sent) { n.sent = true; try { const html = await whole({id: 'exhibit', html: await n.load()}, ''); f.contentWindow?.postMessage({html}, '*') } catch { n.fault('') } }
+  if (typeof d.high === 'number') { const y = Math.max(80, Math.min(1000, Math.ceil(d.high))); highs.set(n.key.split('@')[0], y); f.parentElement.style.setProperty('--high', y + 'px') }
+  if (typeof d.fault === 'string') jobs.get(f).fault(d.fault.slice(0, 300));
+  if (typeof d.ask === 'string') n.ask(d.ask.slice(0, 500));
+});
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;
   const n = now, d = e.data, words = (x, most) => typeof x === 'string' ? x.slice(0, most) : '';
@@ -105,8 +126,8 @@ async function whole(s, key) {
   const vars = ['bg', 'ink', 'soft', 'rule', 'wash', 'acc', 'onacc'].map(k => { probe.style.setProperty('color', `var(--${k})`); return `--${k}:${getComputedStyle(probe).color}` }); probe.remove();
   const data = dark ? ['#7fb0ea', '#f0a35c', '#6cc79c', '#e98aa6', '#b49cf0', '#a7aeb8'] : ['#2f6fb7', '#c96f17', '#2c8a5b', '#b23f66', '#6d50b5', '#68717c'];
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>:root{color-scheme:${dark ? 'dark' : 'light'};${vars.join(';')};${data.map((x, n) => `--c${n + 1}:${x}`).join(';')}}
-*{box-sizing:border-box}body{margin:0;padding:24px 28px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1,h2,h3{line-height:1.2;margin:0 0 12px}img,svg,canvas{max-width:100%}button,input,select{font:inherit}button{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}a[data-source]{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc);cursor:pointer}a[data-source]:hover{color:var(--acc)}table{border-collapse:collapse}td,th{padding:6px 12px;border-bottom:1px solid var(--rule);text-align:left}@media(max-width:500px){body{padding:14px 16px}}</style>
-<script>(${inside})(${s.id === 'poster' ? JSON.stringify({at: places.get(key) || 0, pages: !!s.pdf}) : 'null'})</script>${/\bTHREE\b/.test(html) ? `<script>${three}</script>` : ''}</head><body>${html}</body></html>`;
+*{box-sizing:border-box}body{margin:0;padding:24px 28px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1,h2,h3{line-height:1.2;margin:0 0 12px}img,svg,canvas{max-width:100%}button,input,select{font:inherit}button{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}a[data-source]{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc);cursor:pointer}a[data-source]:hover{color:var(--acc)}table{border-collapse:collapse}td,th{padding:6px 12px;border-bottom:1px solid var(--rule);text-align:left}@media(max-width:500px){body{padding:14px 16px}}${s.id === 'exhibit' ? 'html{overflow:hidden}body{padding:2px 0!important;font-size:15px;display:flow-root}' : ''}</style>
+<script>(${inside})(${s.id === 'poster' ? JSON.stringify({at: places.get(key) || 0, pages: !!s.pdf}) : s.id === 'exhibit' ? '{"high":true}' : 'null'})</script>${/\bTHREE\b/.test(html) ? `<script>${three}</script>` : ''}</head><body>${html}</body></html>`;
 }
 /* Runs inside the closed frame. */
 function inside(poster) {
@@ -116,7 +137,8 @@ function inside(poster) {
   addEventListener('unhandledrejection', e => tell({fault: String(e.reason?.message || e.reason)}));
   document.addEventListener('click', e => { const x = e.target.closest('[data-source],[data-ask]'); if (!x) return; e.preventDefault(); tell(x.dataset.source ? {source: x.dataset.source} : {ask: x.dataset.ask}) });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('a[data-source]')) { e.preventDefault(); e.target.click() } });
-  if (poster) {
+  if (poster?.high) addEventListener('DOMContentLoaded', () => new ResizeObserver(() => tell({high: document.body.getBoundingClientRect().height + 2})).observe(document.body));
+  else if (poster) {
     let wait = 0; addEventListener('scroll', () => { wait ||= setTimeout(() => { wait = 0; tell({at: scrollY}) }, 200) });
     addEventListener('DOMContentLoaded', () => {
       if (poster.pages) {      // a page that is only named becomes a way to it

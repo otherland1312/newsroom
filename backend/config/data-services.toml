@@ -1,0 +1,27 @@
+# Open data that a deep dive can use without a key (R-ROOM-8). Claude gets this list and may also use others that it finds.
+# The address must answer with JSON or CSV. Words in CAPITALS are filled in by Claude. Add your own at the end.
+
+[[service]]
+name = "Yahoo Finance"
+use = "price of a share, an index, a currency (EURUSD=X), a commodity (GC=F) or a coin (BTC-USD). Ranges: 1mo, 6mo, 1y, 5y, max"
+url = "https://query1.finance.yahoo.com/v8/finance/chart/SYMBOL?range=1y&interval=1d"
+
+[[service]]
+name = "World Bank"
+use = "figures of countries for each year, for example NY.GDP.MKTP.CD (economy), SP.POP.TOTL (people), EG.ELC.RNEW.ZS (renewable power)"
+url = "https://api.worldbank.org/v2/country/DEU;USA/indicator/INDICATOR?format=json&per_page=200"
+
+[[service]]
+name = "Our World in Data"
+use = "the data behind their charts: energy, health, climate, technology. CHART is the last part of the address of a chart"
+url = "https://ourworldindata.org/grapher/CHART.csv?csvType=filtered&country=~DEU"
+
+[[service]]
+name = "Wikipedia page views"
+use = "how much attention a topic gets, for each month. Dates as YYYYMMDD00"
+url = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/ARTICLE_TITLE/monthly/2023010100/2026120100"
+
+[[service]]
+name = "PyPI downloads"
+use = "downloads of a Python package for each day of the last half year"
+url = "https://pypistats.org/api/packages/PACKAGE/overall?mirrors=false"

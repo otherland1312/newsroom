@@ -1,7 +1,7 @@
 /* The page Hot topics: what media and social networks talk about (R-TOP). */
 /* Requirements: R-TOP-1, R-TOP-2, R-TOP-3, R-TOP-5 */
 import {store} from './store.js';
-import {btn, ext, h} from './parts.js';
+import {btn, ext, h, skeleton} from './parts.js';
 import {askPanel} from './ask.js';
 import * as w from './words.js';
 
@@ -36,7 +36,7 @@ function trend(t) {
 }
 export function topicsPage(intro) {
   const d = store.hot, box = h('div', {class: 'hot'});
-  if (!d) return [intro('Hot topics', 'Loading…')];
+  if (!d) return [intro('Hot topics'), skeleton(6, 'lines')];
   if (!d.headlines) return [intro('Hot topics', 'The first headlines arrive in a few minutes after the start.')];
   const draw = () => {
     const at = [...box.querySelectorAll('button')].indexOf(document.activeElement);

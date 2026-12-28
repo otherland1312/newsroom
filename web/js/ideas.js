@@ -1,7 +1,7 @@
 /* The page Ideas (R-IDEA): handovers from conversations. They are read, changed and approved here. The work happens elsewhere and reports back. */
 /* Requirements: R-IDEA-2, R-IDEA-3 */
 import {store, changeIdea, deleteIdea, message, named} from './store.js';
-import {btn, ext, h} from './parts.js';
+import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';
 
 const STATE = {draft: ['Drafts', 'Read them, change them, and approve the good ones.'], approved: ['Approved', 'They wait. In Claude Code on your computer, type /ideas to start one.'], running: ['Running', ''], done: ['Done', ''], dropped: ['Dropped', '']};
@@ -43,7 +43,7 @@ function card(i) {
 }
 export function ideasPage(intro, end) {
   const l = store.ideas;
-  if (!l) return [intro('Ideas', 'Loading…')];
+  if (!l) return [intro('Ideas'), skeleton(6, 'lines')];
   const run = l.filter(i => i.state === 'running').length, old = l.filter(i => i.state === 'draft' && Date.now() - new Date(i.changed_at) > 30 * 864e5).length;
   return [intro('Ideas', 'What came out of your conversations and could become a project. Nothing starts by itself.'),
     run > RUN && h('p', {class: 'notice'}, `${run} ideas are running at the same time. Finish or drop one before you start the next.`),

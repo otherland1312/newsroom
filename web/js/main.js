@@ -2,7 +2,7 @@
 /* Requirements: R-ARC-8, R-ASK-9, R-CORE-10, R-POST-4, R-POST-5, R-POST-7 */
 import * as st from './store.js';
 import {store, S, act, named} from './store.js';
-import {btn, detail, h, readable} from './parts.js';
+import {btn, detail, h, readable, skeleton} from './parts.js';
 import * as w from './words.js';
 import {drawPins, picking, remarksPage, startRemark, togglePins} from './remarks.js';
 import {sourcesPage} from './sources.js';
@@ -13,7 +13,7 @@ import {buttons, byKey, kindOf, run as runAction, send, waiting} from './items.j
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
-import {look, onStage, placeOf} from './stage.js';
+import {fillExhibits, look, onStage, placeOf} from './stage.js';
 import {setUpBack} from './back.js';
 import {postersPage} from './posters.js';
 
@@ -105,7 +105,7 @@ function render() {
   const a = document.activeElement, focus = a && {id: a.id, key: a.closest('[data-id]')?.dataset.id, story: !!a.closest('#story'), n: a.closest('[data-id]') ? [...a.closest('[data-id]').querySelectorAll('a,button')].indexOf(a) : -1, sel: a.selectionStart};
   const vis = shown();
   if (!vis.some(i => i.key === current) && !$('#story')) { current = (vis.find(i => !S(i.key).done) || vis[0] || {}).key || null; open = false }
-  body.className = cls('view-' + view.id, picking() && 'choosing', moreOpen && 'more-open'); document.title = (inRoom() && store.room?.name || PAGES.find(p => p[0] === page)[1]) + ' · Newsroom';
+  body.className = cls('view-' + view.id, picking() && 'choosing', moreOpen && 'more-open', (store.busy || store.fetching) && 'fetching'); document.title = (inRoom() && store.room?.name || PAGES.find(p => p[0] === page)[1]) + ' · Newsroom';
   const pick = h('select', {id: 'view', 'aria-label': 'View'}, views.map(v => h('option', {value: v.id}, v.name))); pick.value = view.id; pick.addEventListener('change', () => setView(pick.value));
   const tab = ([id, label]) => h('li', {}, btn(label, () => id === 'rooms' && inRoom() ? enter(null) : go(id), null, {id: 'nav-' + id, 'aria-current': page !== id ? null : id === 'rooms' && inRoom() ? 'true' : 'page'})), inMore = GROUPS.slice(2).some(g => g[1].some(p => p[0] === page));
   $('#head').replaceChildren(h('div', {class: 'wrap'}, h('div', {class: 'brand'}, 'Newsroom'),
@@ -113,11 +113,13 @@ function render() {
     h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'),
       btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {id: 'refresh-button', title: store.updated ? 'Updated ' + w.when(store.updated) : null}),
       btn('More', () => showMore(!moreOpen), cls('more-button', inMore && 'here'), {id: 'more-button', 'aria-expanded': String(moreOpen), 'aria-controls': 'more'}), morePanel(pick))));
-  const main = !store.loaded ? [intro(store.offline ? 'The newsroom does not answer' : 'Loading', store.offline ? 'The server or the Tailscale connection may be off. Your stars are safe.' : null), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
+  const main = !store.loaded ? [store.offline ? intro('The newsroom does not answer', 'The server or the Tailscale connection may be off. Your stars are safe.') : skeleton(9), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
     : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end), posters: () => postersPage(intro, key => { const i = st.item(key); if (i) { current = key; open = true; render(); story(i) } })}[page]();
   const onSide = side() && vis.length > 0, i = st.item(current), y = $('.stick')?.scrollTop, same = $('.stick')?.dataset.key === current;
-  $('#page').replaceChildren(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
+  const thePage = $('#page'), before = [...thePage.childNodes];
+  thePage.append(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
     onSide && h('aside', {'aria-label': 'Details'}, h('div', {class: 'stick', 'data-key': current}, i ? detail(i, ctx()) : null))));
+  fillExhibits(thePage.lastChild, before); before.forEach(e => e.remove());      // exhibits go on running
   if (same && y) $('.stick').scrollTop = y;
   $('#foot').replaceChildren(`Newsroom ${store.version || ''}. `, btn('What changed', changes, 'link'), ' ', btn('Keys', help, 'link keys', {id: 'keys-button'}), store.updated ? ` Updated ${w.when(store.updated)}.` : '');
   chatKeys(st.item(current));
@@ -287,7 +289,7 @@ let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
 
 let todayAt = 0;      // how far the reader had scrolled Today, for the way back
-function go(p) { closeStory(); moreOpen = false; if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'posters') { store.posterPage = null; st.loadPosters() } if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
+function go(p) { closeStory(); moreOpen = false; if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'posters') { st.loadPosters() } if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
 function enter(id) { closeStory(); moreOpen = false; page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
 async function setView(id) {
   const v = views.find(x => x.id === id) || views[0];

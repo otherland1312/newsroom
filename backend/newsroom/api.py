@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, items, llm, pictures, poster, prepare, reading, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, exhibits, fetch, figures, ideas, interests, items, llm, pictures, poster, prepare, reading, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -500,6 +500,26 @@ def get_room(rid: int):
 def more_for_room(rid: int, m: More):
     if not rooms.again(rid, " ".join(m.text.split())):
         raise HTTPException(409, "This room is being filled right now, or it does not exist.")
+    return {"ok": True}
+
+
+@app.get(V + "/rooms/{rid}/exhibits/{xid}")
+def get_exhibit(rid: int, xid: int):
+    """HTML with its data, only for the closed frame. The page gets it as text."""
+    t = exhibits.html(rid, xid)
+    if t is None:
+        raise HTTPException(404, "this exhibit does not exist")
+    return {"html": t}
+
+
+class Redraw(Strict):
+    fault: str = Field("", max_length=400)
+
+
+@app.post(V + "/rooms/{rid}/exhibits/{xid}/again", status_code=202)
+def draw_again(rid: int, xid: int, r: Redraw):
+    if not exhibits.again(rid, xid, r.fault.strip()):
+        raise HTTPException(409, "This exhibit is being drawn right now, or it does not exist.")
     return {"ok": True}
 
 
