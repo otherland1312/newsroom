@@ -15,7 +15,9 @@ docker exec newsroom-test-db createdb -U newsroom newsroom2 2>/dev/null
 background() { n=$1; shift; (cd backend && NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/newsroom$n .venv/bin/python -m pytest -q "$@" > "$out/pytest$n.txt" 2>&1; r=$?; tail -1 "$out/pytest$n.txt"; exit $r); }
 background "" $(printf -- '--ignore=%s ' $some) & a=$!
 background 2 $some & c=$!
+bad=0; small() { [ "$(nproc)" -lt 8 ]; }      # a small computer does one after the other
+if small; then wait $a || bad=1; wait $c || bad=1; fi
 tests/browser.sh "$out" & b=$!
-bad=0; wait $a || bad=1; wait $c || bad=1; wait $b || bad=1
+if ! small; then wait $a || bad=1; wait $c || bad=1; fi; wait $b || bad=1
 tests/browser.sh "$out" speed || bad=1      # alone, so that it measures the page
 [ $bad = 0 ] && echo "All tests pass." || echo "TESTS FAILED, see $out"; exit $bad

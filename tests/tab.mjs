@@ -1,6 +1,6 @@
 /* A tab of a real browser: go to the page, press keys, click, look, take pictures. */
 import {writeFileSync} from 'node:fs';
-const sl = ms => new Promise(r => setTimeout(r, ms));
+const sl = ms => new Promise(r => setTimeout(r, ms)), SLOW = +process.env.SLOW || 1;      // SLOW: wait this many times longer for something, on a small computer
 
 export const opener = (U, B, OUT) => async function tab() {
   let t; for (let i = 0; i < 50 && !t; i++) try { t = await (await fetch(B + '/json/new?about:blank', {method: 'PUT'})).json() } catch { await sl(150) }
@@ -12,7 +12,7 @@ export const opener = (U, B, OUT) => async function tab() {
     if (m.method === 'Page.javascriptDialogOpening') c('Page.handleJavaScriptDialog', {accept: true}) };
   const c = (method, params = {}) => new Promise(r => { w[++id] = r; ws.send(JSON.stringify({id, method, params})) });
   const ev = async x => { const r = await c('Runtime.evaluate', {expression: x, awaitPromise: true, returnByValue: true}); if (r.error) throw Object.assign(Error(r.error.message), {between: true}); if (r.result.exceptionDetails) throw Error(x + '\n' + r.result.exceptionDetails.exception?.description); return r.result.result.value };
-  const until = async (x, ms = 4000) => { for (const e = Date.now() + ms; Date.now() < e; await sl(40)) try { if (await ev(x)) return true } catch (e) { if (!e.between) throw e } return false };
+  const until = async (x, ms = 4000) => { for (const e = Date.now() + ms * SLOW; Date.now() < e; await sl(40)) try { if (await ev(x)) return true } catch (e) { if (!e.between) throw e } return false };
   const key = async k => { await c('Input.dispatchKeyEvent', {type: 'keyDown', key: k, text: k.length === 1 ? k : undefined}); await c('Input.dispatchKeyEvent', {type: 'keyUp', key: k}); await sl(60) };
   const click = async (x, y) => { await c('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y}); for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1}); await sl(80) };
   const size = (width, height) => c('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
