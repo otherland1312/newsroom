@@ -13,6 +13,7 @@
 - **Yours:** open source (MIT), on your own small server, for one reader. No ads, no tracking.
 - **Modular:** sources, interests, rules and looks can each be changed without touching the rest.
 - **Your amount:** you decide how many picks you want to see a day, from 5 to 40. Each one says why it is there.
+- **Deep dives:** name a topic and get a room for it, with the best articles and papers of any age in reading order. It stays, apart from the news of the day.
 - **Checkable:** no model decides what you see. Claude is optional and shows where its claims come from.
 
 [The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
@@ -36,6 +37,7 @@ Newsroom is a daily paper that you own, for one reader.
 - **As much as you want.** You set how many picks you want a day, and can change it at any time. On a quiet day there are fewer. Everything else that was found is one click away, on the page Everything.
 - **Rules you can read and change.** Each pick says why it is there. You set your interests, and the words to leave out, in plain words.
 - **See before you open.** Each item shows its key figure and the source's own words, where there are any.
+- **Deep dives beside the news.** The daily page shows what is new. A [deep dive](#deep-dives-a-room-for-a-topic) helps you to understand a topic from the beginning: the best sources of any age, in reading order, with a reason for each. You come back to it when you like, and ask Claude about all of its sources.
 - **Answers you can check.** Claude does not choose your list. It links to the items it names, and shows quotes when it has read the source.
 - **Yours.** It runs on your own small server. No ads, no tracking.
 
@@ -81,13 +83,13 @@ The rest is there when you want more.
 | **Investigate** | One item, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
 | **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic. A quick one comes first, and the full one when you ask for it: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
-| **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
+| **Deep dives** | A room for each topic, with its own place in the header. Claude searches the libraries and the web, chooses, and explains. [See below](#deep-dives-a-room-for-a-topic). |
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
 | **Ideas** | Ask Claude what exists already and what is missing. When there is a gap, it writes a handover for a project, about one page. You save, change and approve it. |
 | **NotebookLM list** | Collect links during the day, copy them all at once. |
 | **Remarks** | Click a place on the page and write what should be better. |
 
-### A room for a topic
+### Deep dives: a room for a topic
 
 <p align="center">
 <img src="docs/img/room.webp" width="900" alt="A deep dive room about procedural worlds: a short introduction, what is not covered, questions to ask, and four parts with sources in reading order.">
