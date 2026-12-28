@@ -22,8 +22,8 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
     const take = async l => { for (const f of [...l].filter(f => f.type.startsWith('image/'))) try { giveClaude(i.key, await fromFile(f)) } catch { message('This picture cannot be read.') } };
     file.addEventListener('change', () => { take(file.files); file.value = '' });
     if (place === 'chat') input.addEventListener('paste', e => { if ([...e.clipboardData.files].some(f => f.type.startsWith('image/'))) { e.preventDefault(); take(e.clipboardData.files) } });
-    const talk = h('div', {class: 'talk', 'aria-live': 'polite'}), foot = h('div', {class: 'ask-foot'});
-    p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, mic.button, btn('Ask', send, 'b'), file, mic.note), foot), things, mic, shown: [], talk, foot, input, i, first, ideas, row: null};
+    const talk = h('div', {class: 'talk', 'aria-live': 'polite'}), foot = h('div', {class: 'ask-foot', 'aria-live': 'off'}), end = place === 'chat' ? [foot] : [];      // in the chat window suggestions and small print stand at the end of the talk and scroll with it
+    p = {id, el: h('section', {class: 'ask', 'aria-label': 'Summary and questions'}, talk, h('div', {class: 'askrow'}, things, place === 'chat' ? btn('+', () => file.click(), 'b add', {'aria-label': 'Show Claude a picture', title: 'Show Claude a picture. You can also paste or drop one.'}) : null, input, mic.button, btn('Ask', send, 'b'), file, mic.note), place === 'chat' ? null : foot), end, things, mic, shown: [], talk, foot, input, i, first, ideas, row: null};
     p.row = p.el.querySelector('.askrow');
     if (place === 'chat') { p.el.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }); p.el.addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files) }) }
     p.talk.addEventListener('scroll', () => { p.up = p.talk.scrollHeight - p.talk.scrollTop - p.talk.clientHeight > 60 });
@@ -140,15 +140,14 @@ function draw(p) {
   const t = talks.get(p.i.key), key = p.i.key;
   if (drawn.get(p) === t && !t?.live && t?.shown === t?.error) return;      // nothing new: open quotes stay open
   drawn.set(p, t); if (t) queueMicrotask(() => { t.shown = t.error });
-  if (!t) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Loading…')); return }
+  if (!t) { p.talk.replaceChildren(...p.end); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Loading…')); return }
   p.el.classList.toggle('off', t.connected === false);
   p.row.hidden = t.connected === false; p.mic.button.hidden = !t.ears;
-  if (t.connected === false) { p.talk.replaceChildren(); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: Claude is not connected yet. The key or token is entered once on the server.')); return }
+  if (t.connected === false) { p.talk.replaceChildren(...p.end); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: Claude is not connected yet. The key or token is entered once on the server.')); return }
   const count = {n: 0}, all = [...t.messages.map(m => m.role === 'reader' ? said(m.parts[0].text, m.parts[0].shown, key) : [answer(m.parts, t.read, key, count), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
     t.live && [said(t.live.question, t.live.shown, key), t.live.parts.length > 0 && answer(t.live.parts, t.read, key, count), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];
   if (!all.flat(3).filter(Boolean).length && !/^(news|room|topics):/.test(key)) all.push(h('p', {class: 'meta'}, 'Claude has this item in front of it, and reads the whole source when you ask. The large side is a stage for both of you: ask Claude to show or draw something, or show Claude a figure, a passage or a picture of yours.'));
-  p.talk.replaceChildren(...all.flat(3).filter(Boolean));
-  if (!p.up) p.talk.scrollTop = p.talk.scrollHeight;
+  const at = p.talk.scrollTop; p.talk.replaceChildren(...all.flat(3).filter(Boolean), ...p.end);
   const asked = new Set(t.messages.map(m => m.parts[0].text));
   p.foot.replaceChildren(...[
     t.error && h('p', {class: 'neg', role: 'alert'}, t.error),
@@ -157,4 +156,5 @@ function draw(p) {
     t.read.length > 0 && !/^(news|room):/.test(key) && h('p', {class: 'meta'}, 'Claude has read: ', t.read.flatMap((r, n) => [n ? ', ' : '', r.url ? ext(r.kind === 'pdf' ? 'the PDF with its figures' : r.title, r.url) : r.title, r.note && ` (${r.note})`]).filter(Boolean)),
     t.messages.length > 0 && !t.live && h('p', {class: 'meta'}, t.plan ? 'Uses your Claude plan. ' + (t.used ? `${t.used.percent}% of its limit for ${t.used.window === 'week' ? 'the week' : 'these 5 hours'} is used. ` : '') : `This month: ${money(t.spent)} of $${t.limit}. `, btn('Delete this conversation', async () => { if (confirm('Delete this conversation?')) try { await forgetTalk(key) } catch { message('Not deleted: the server does not answer.') } }, 'link')),
   ].filter(Boolean));
+  p.talk.scrollTop = p.up ? at : p.talk.scrollHeight;
 }

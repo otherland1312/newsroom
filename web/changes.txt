@@ -1,3 +1,7 @@
+1.16.1, 28 December 2026
+
+Better: more room for the conversation beside a poster or an item. Suggestions and small print scroll with the talk. On a phone the buttons of the poster make room for the chat, and while you type the chat has the whole screen.
+
 1.16.0, 28 December 2026
 
 New: the header has four pages. Today, Hot topics and Everything are for every day, Deep dives stand on their own. All others are behind "More", with the settings. The number keys follow the new order: 3 Everything, 4 Deep dives, 7 Ideas, 0 Remarks (R-CORE-10).

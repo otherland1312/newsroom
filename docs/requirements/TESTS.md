@@ -28,7 +28,7 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-ASK-6 | Cost under control | `test_ask.py` cost and limit<br>`test_ask.py` plan answers with quotes<br>`test_poster.py` opening starts the poster and says what to take away<br>`test_poster.py` list of the day is prepared |  |
 | R-ASK-7 | Key stays on the server | `test_ask.py` key stays on the server<br>`test_ask.py` plan gets only the search and no secrets<br>`test_system.py` backup into an empty database |  |
 | R-ASK-8 | Chat window | `test_interests.py` chat about the newsroom<br>`browser.mjs` bubble opens the chat |  |
-| R-ASK-9 | Investigate an item | `browser.mjs` Investigate shows the item large, with Claude at the side |  |
+| R-ASK-9 | Investigate an item | `browser.mjs` Investigate shows the item large, with Claude at the side<br>`page.mjs` room for the talk beside a poster |  |
 | R-ASK-10 | A stage for both | `test_stage.py` reader shows things<br>`test_stage.py` plan gets what was shown<br>`test_stage.py` pages of the paper<br>`test_stage.py` discussion for the stage<br>`browser.mjs` Claude puts something on the stage by itself |  |
 | R-ASK-11 | The stage is closed | `test_stage.py` reader shows things<br>`test_stage.py` only pictures<br>`test_stage.py` frame of the stage is closed<br>`browser.mjs` the frame is closed: no newsroom, no internet, no page |  |
 | R-ASK-12 | Search on the web | `test_ask.py` search on the web<br>`test_ask.py` plan searches on the web<br>`browser.mjs` page from the web is a link |  |
@@ -51,7 +51,7 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-POST-1 | Poster about the topic | `test_poster.py` poster is made from the whole source<br>`test_poster.py` poster with the plan<br>`test_poster.py` pages of a very large pdf are seen<br>`browser.mjs` poster is made and shown |  |
 | R-POST-2 | Made in the background | `test_poster.py` poster is made from the whole source<br>`test_poster.py` steps are told<br>`browser.mjs` poster is made and shown |  |
 | R-POST-3 | Kept and changeable | `test_poster.py` poster is changed and an old one stays when that fails<br>`test_poster.py` poster errors are plain<br>`test_poster.py` item with a poster is kept |  |
-| R-POST-4 | Large | `browser.mjs` poster uses the whole width |  |
+| R-POST-4 | Large | `browser.mjs` poster uses the whole width<br>`page.mjs` room for the talk beside a poster |  |
 | R-POST-5 | From the poster into the topic | `browser.mjs` from the poster to the place in the original |  |
 | R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`test_poster.py` full poster grows from the quick one and can be undone<br>`browser.mjs` Claude rearranges the poster in the chat |  |
 | R-POST-7 | The poster is the default, and what is shown stays | `test_poster.py` opening starts the poster and says what to take away<br>`page.mjs` the poster is the default. The items of the day must not have one yet |  |
