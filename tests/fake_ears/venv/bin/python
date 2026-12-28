@@ -11,4 +11,8 @@ for line in sys.stdin:
     a = base64.b64decode(q["audio"])
     if a == b"crash":
         sys.exit(1)
+    if q.get("glance"):      # the text grows with the recording
+        n = len(a) // 1000
+        print(json.dumps({"parts": [[x + 1, f"word{x}"] for x in range(int(q["since"]), n)], "seconds": n, "language": "en"}), flush=True)
+        continue
     print(json.dumps({"error": "This recording cannot be read."} if a == b"bad" else {"text": f"I said something about {q['words']}"[:60] if len(a) > 50 else json.dumps([q["words"], q["languages"], sorted(os.environ)])}), flush=True)

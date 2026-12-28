@@ -15,12 +15,12 @@ export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') 
   const id = place + ' ' + i.key;
   let p = panels.get(id);
   if (!p) {
-    const input = h('textarea', {rows: 1, maxlength: 8000, placeholder: i.key.startsWith('news:') ? 'Ask about anything in the newsroom' : i.key.startsWith('room:') ? 'Ask about this topic' : 'Ask a question about this', 'aria-label': 'Question'});
-    const send = () => { const t = input.value.trim(), x = talks.get(i.key); if (!t && !p.shown.length || !x || x.live || !x.connected) return; input.value = ''; p.up = false; grow(); const s = p.shown.splice(0); drawShown(p); askItem(i.key, t, s) };
+    const input = h('textarea', {rows: 1, maxlength: 8000, placeholder: i.key.startsWith('news:') ? 'Ask about the news' : i.key.startsWith('room:') ? 'Ask about this topic' : 'Ask a question about this', 'aria-label': 'Question'});
+    const send = () => { const speaking = p.mic.finish(); if (speaking) return speaking.then(() => { if (input.value.trim()) send() }); const t = input.value.trim(), x = talks.get(i.key); if (!t && !p.shown.length || !x || x.live || !x.connected) return; input.value = ''; p.up = false; grow(); const s = p.shown.splice(0); drawShown(p); askItem(i.key, t, s) };
     const grow = () => { input.style.setProperty('height', 'auto'); input.style.setProperty('height', input.scrollHeight + 2 + 'px') };
     input.addEventListener('input', grow);
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() } });
-    const mic = microphone(input, i.key, message);
+    const mic = microphone(input, i.key);
     const file = h('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true, hidden: true}), things = h('ul', {class: 'things', hidden: true});
     const take = async l => { for (const f of [...l].filter(f => f.type.startsWith('image/'))) try { giveClaude(i.key, await fromFile(f)) } catch { message('This picture cannot be read.') } };
     file.addEventListener('change', () => { take(file.files); file.value = '' });

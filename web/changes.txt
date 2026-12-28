@@ -1,3 +1,8 @@
+1.19.0, 28 December 2026
+
+New: the words appear while you speak. At the end a more careful reading of the whole recording replaces them. You can press “Ask” while you still speak.
+Fixed: speaking on a phone. The question of the browser for the permission stopped the recording without a word. Now one tap starts and one tap ends, and when the microphone does not work, the reason stands beside the field.
+
 1.18.1, 28 December 2026
 
 Fixed: when the computer of a model has no free memory, the page says so. It said before that the text was too long.

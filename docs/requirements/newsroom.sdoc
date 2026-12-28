@@ -758,10 +758,10 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Speak in place of typing
 STATEMENT: >>>
-In every question field the reader shall be able to speak: with the space bar held down, or with a button. The words then stand in the field and can be changed before they are sent. The speech is turned into text on the own server, goes to no other service and is not stored.
+In every question field the reader shall be able to speak: with the space bar held down, or with a button. This shall also work on a phone. The words shall appear while the reader speaks, and a more careful reading of the whole recording replaces them at the end. The reader can change them before they are sent. When the microphone does not work, the page shall say why, beside the field. The speech is turned into text on the own server, goes to no other service and is not stored.
 <<<
 VERIFICATION: >>>
-Automated test in every view with a simulated speech program. One real recording after each change of this part.
+Automated test in every view and with a finger on a phone screen, with a simulated speech program. One real recording after each change of this part.
 <<<
 RELATIONS:
 - TYPE: Parent

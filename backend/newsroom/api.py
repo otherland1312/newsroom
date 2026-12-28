@@ -1,6 +1,7 @@
 """The interface between the background and the views. Version 1. Its description is at /api/v1/docs.json."""
 # Requirements: R-ARC-1, R-ARC-7, R-CORE-1, R-HOST-2, R-HOST-4, R-HOST-10, R-QUA-1, R-QUA-3, R-QUA-7
 import asyncio
+import base64
 import contextlib
 import hmac
 import json
@@ -277,20 +278,34 @@ class Speech(Strict):
     audio: str = Field(max_length=16_000_000, pattern=r"^[A-Za-z0-9+/=]*$")
     key: str = Field("", max_length=600)
     languages: list[str] = Field([], max_length=10)
+    id: str = Field("", max_length=40, pattern=r"^[A-Za-z0-9-]*$")      # of a recording that still goes on: the pieces come one after the other
+    at: int = Field(0, ge=0)                                               # bytes that were sent before this piece
+    end: bool = False
+    drop: bool = False
+    fault: str = Field("", max_length=60, pattern=r"^[A-Za-z0-9 ]*$")      # why the microphone of the reader does not work, for the log
 
 
 @app.post(V + "/listen")
 def speech_to_text(q: Speech):
-    """Speech to text. Without audio it only gets ready."""
+    """Speech to text: a whole recording, or with id piece by piece while the reader speaks. Without audio it only gets ready."""
+    if q.fault:
+        logging.getLogger("newsroom").warning("microphone of the reader: %s", q.fault)
+        return {"text": ""}
+    if q.drop:
+        ears.forget(q.id)
+        return {"text": ""}
     if not ears.there():
         raise HTTPException(503, "The speech program is not installed on the server.")
     try:
-        if not q.audio:
+        if not q.audio and not q.id:
             ears.wake()
             return {"text": ""}
         with pool.connection() as c:
             r = c.execute("select title from place where item_key = %s limit 1", [q.key]).fetchone()
-        return {"text": ears.hear(q.audio, r["title"][:200] if r else "", list(dict.fromkeys([*settings.LANGUAGES, *(x[:2].lower() for x in q.languages)]))[:4])}
+        words, languages = r["title"][:200] if r else "", list(dict.fromkeys([*settings.LANGUAGES, *(x[:2].lower() for x in q.languages)]))[:4]
+        if q.id:
+            return ears.listen(q.id, q.at, base64.b64decode(q.audio), q.end, words, languages)
+        return {"text": ears.hear(q.audio, words, languages)}
     except ears.Bad as ex:
         raise HTTPException(422, str(ex)) from None
 
