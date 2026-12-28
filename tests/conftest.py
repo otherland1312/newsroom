@@ -1,6 +1,7 @@
 """Tests need a throwaway database: NEWSROOM_DATABASE, default port 55432 on this machine. Nothing here uses the internet."""
 import os
 import tempfile
+import threading
 
 os.environ.setdefault("NEWSROOM_DATABASE", "postgresql://newsroom:newsroom@127.0.0.1:55432/newsroom")
 assert "55432" in os.environ["NEWSROOM_DATABASE"], "tests delete all data: use the test database only"
@@ -27,6 +28,14 @@ def client(monkeypatch):
         monkeypatch.setattr(m, "pool", p)
     with TestClient(api.app, headers=ME) as t:
         yield t
+        prepared()
+
+
+def prepared():
+    """Waits until no poster is being prepared."""
+    for t in threading.enumerate():
+        if t.name == "prepare":
+            t.join(20)
 
 
 @pytest.fixture()

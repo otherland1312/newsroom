@@ -2,6 +2,7 @@
 import time
 
 from fake_claude import seen
+from conftest import prepared
 from newsroom import db, fetch, llm, poster, prepare, reading, settings
 from test_ask import KEY, POST, claude, plan   # noqa: F401
 from test_background import V, by_key
@@ -241,10 +242,8 @@ def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatc
         return client.get(V + "/posters").json()
 
     def settled():
-        for _ in range(200):
-            if not (p := page())["running"]:
-                return p
-            time.sleep(.05)
+        prepared()
+        return page()
     prepare._failed.clear()
     prepare._now["stopped"] = None
     real = prepare.stories()
@@ -256,14 +255,12 @@ def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatc
     prepare.run()
     assert seen == []      # by itself nothing that costs money
     assert client.post(V + "/posters", json={"which": "today"}).status_code == 202
-    time.sleep(.1)
     p = settled()
     assert p["signs"] == {POST: {"have": "quick"}} and p["missing"]["today"] == {"quick": 0, "full": 1} and p["today"][0]["tokens"] == 11500
     assert p["typical"]["quick poster"] == {**p["typical"]["quick poster"], "tokens": 11500, "n": 1}      # 1000 + 10000 read, 500 written
     n = client.get(V + "/newsroom").json()
     assert n["signs"][POST] == {"have": "quick"} and set(n["poster_seconds"]) == {"quick", "full"}
     client.post(V + "/posters", json={"which": "today", "full": True})
-    time.sleep(.1)
     assert settled()["signs"][POST] == {"have": "full"}
     assert client.post(V + "/posters", json={"which": "all"}).status_code == 422
 
