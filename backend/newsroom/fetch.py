@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 
 from . import interests, settings
 from .db import pool
-from .sources import adapters, inbox
+from .sources import adapters, own_sources, inbox
 from .text import item_key
 
 log = logging.getLogger("newsroom.fetch")
@@ -22,12 +22,15 @@ LOCK = 7702
 
 
 def seed():
-    """Add the first sources once. Later changes by the reader win."""
+    """Add the first sources once, and those that a new adapter brings. Later changes by the reader win."""
     with pool.connection() as c:
         if not c.execute("select 1 from source limit 1").fetchone():
             for s in settings.first_sources():
                 c.execute("insert into source (id, name, kind, tier, url, site, config) values (%s,%s,%s,%s,%s,%s,%s)",
                           [s["id"], s["name"], s["kind"], s["tier"], s["url"], s["site"], Jsonb(s["config"])])
+        for s in own_sources():
+            c.execute("insert into source (id, name, kind, tier, url, site, config) values (%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
+                      [s["id"], s["name"], s["kind"], s.get("tier", 2), s.get("url", ""), s.get("site", ""), Jsonb(s.get("config", {}))])
         interests.seed(c)
 
 

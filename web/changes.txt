@@ -1,3 +1,7 @@
+1.16.2, 28 December 2026
+
+Better: a new kind of source now really is one file. A guide with a complete example shows how. The front page of the project says more clearly what you can change.
+
 1.16.1, 28 December 2026
 
 Better: more room for the conversation beside a poster or an item. Suggestions and small print scroll with the talk. On a phone the buttons of the poster make room for the chat, and while you type the chat has the whole screen.

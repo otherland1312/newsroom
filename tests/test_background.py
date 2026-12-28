@@ -1,5 +1,6 @@
 import datetime as dt
 import json
+import re
 import threading
 
 import psycopg
@@ -293,12 +294,32 @@ def test_many_pictures_at_once(monkeypatch, tmp_path):
         assert all(ex.map(pictures.picture, [f"https://x.org/{n % 40}" for n in range(3000)]))
 
 
-def test_new_kind_of_source_is_one_file():   # R-ARC-6
+def test_new_kind_of_source_is_one_file(client, monkeypatch):   # R-ARC-6
+    """The example in the guide works as it stands there: fetched, joined, with points, in the list, and picked."""
+    import sys
     from pathlib import Path
+
     import newsroom.sources as s
-    f = Path(s.__path__[0]) / "zz_probe.py"
-    f.write_text("KINDS = ('probe',)\ndef fetch(source, rules): return ['x']\n")
+    folder = Path(s.__path__[0])
+    code = re.search(r"```python\n(.*?)```", (folder / "README.md").read_text(), re.S)[1]
+    story = {"title": "An agent benchmark for coding agents", "url": "https://x.org/a", "short_id_url": "https://lobste.rs/s/1", "created_at": dt.date.today().isoformat() + "T08:00:00-06:00",
+             "submitter_user": "ann", "description_plain": "", "score": 40, "comment_count": 7}
+    monkeypatch.setattr(web_get, "get", lambda url, **k: json.dumps([story, {**story, "title": "An evaluation of agents", "url": "", "short_id_url": "https://lobste.rs/s/2"}]).encode())
+    f = folder / "zz_lobsters.py"
+    f.write_text(code)
     try:
-        assert s.adapters()["probe"]({}, {}) == ["x"]
+        fetch.seed()
+        client.patch(V + "/sources/lobsters", json={"tier": 1})
+        fetch.seed()      # the next start: the choice of the reader stays
+        assert fetch.fetch_all(only="lobsters")
+        assert [(x["tier"], x["last_error"], x["last_count"]) for x in client.get(V + "/sources").json()["sources"] if x["id"] == "lobsters"] == [(1, None, 2)]
+        d = client.get(V + "/newsroom").json()
+        a, b = [next(i for i in d["items"] if i["url"] == u) for u in ("https://x.org/a", "https://lobste.rs/s/2")]
+        assert a["kind"] == b["kind"] == "lobsters" and a["discussion"] == {"url": "https://lobste.rs/s/1", "comments": 7} and a["score"] >= 6
+        with db.pool.connection() as c:
+            rules = interests.rules(c)
+        assert choose.pick([{**a, "age": 0}], rules["slots"], set(), rules["max_age"], rules["min_score"]) == [a["key"]]      # a free place, without a word in rules.json
+        assert choose.catch_up([{**a, "age": 0}], a["first_seen"], 5, set(), rules) == [a["key"]]
     finally:
         f.unlink()
+        sys.modules.pop("newsroom.sources.zz_lobsters", None)

@@ -74,7 +74,7 @@ function everything() {
   q.addEventListener('input', () => { limit = 30; st.search(q.value) });
   const done = h('input', {type: 'checkbox'}); done.checked = f.done; done.addEventListener('change', () => { f.done = done.checked; reset() });
   const sort = h('select', {'aria-label': 'Order'}, h('option', {value: 'best'}, 'Best first'), h('option', {value: 'new'}, 'Newest first')); sort.value = f.sort; sort.addEventListener('change', () => { f.sort = sort.value; reset() });
-  const kinds = Object.keys(w.KIND).filter(k => store.order.some(i => i.kind === k) || f.kind.has(k)), up = s => s[0].toUpperCase() + s.slice(1);
+  const kinds = [...new Set([...Object.keys(w.KIND), ...store.order.map(i => i.kind)])].filter(k => store.order.some(i => i.kind === k) || f.kind.has(k)), up = s => s[0].toUpperCase() + s.slice(1);
   return [intro('Everything', `${w.n(all.length, 'item')}${f.done ? '' : ' not done'}, from the last 30 days.`),
     h('div', {class: 'filters'}, q, h('div', {class: 'grp', role: 'group', 'aria-label': 'Kind'}, kinds.map(k => flip(f.kind, k, w.KIND[k]))), h('div', {class: 'grp', role: 'group', 'aria-label': 'Topic'}, store.topics.map(t => flip(f.topic, t, up(t)))), sort, h('label', {}, done, ' Show done items')),
     vis.length ? view.items(vis, ctx()) : end('Nothing matches', 'Remove a filter or show done items.', btn('Clear filters', () => { f.kind.clear(); f.topic.clear(); f.done = true; st.search('') }, 'b')),

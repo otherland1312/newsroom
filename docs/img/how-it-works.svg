@@ -53,7 +53,7 @@
 <!-- figure-style:end -->
 
 <title id="title">How the newsroom works</title>
-<desc id="desc">Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude works only when the reader asks, reads the sources and answers with quotes. The reader sets the interests that the rules use.</desc>
+<desc id="desc">Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.</desc>
 <rect class="bg" x="0" y="0" width="980" height="440" rx="12"/>
 <rect class="grp" x="20" y="30" width="190" height="220" rx="14"/>
 <text class="h1" x="36" y="58">Sources</text>
@@ -90,7 +90,7 @@
 <path class="a-human" d="M910,90 V50 H545 V88" marker-end="url(#ah-human)"/>
 <text class="s" x="680" y="42">interests, in plain words</text>
 <rect class="agent" x="460" y="300" width="350" height="110" rx="12"/>
-<text class="b" x="476" y="328">Claude, only when asked</text>
+<text class="b" x="476" y="328">Claude, optional</text>
 <text class="s" x="476" y="350">Summaries and answers, with quotes from the source</text>
 <text class="s" x="476" y="369">Chat about the day, one item or a room</text>
 <text class="s" x="476" y="388">Deep dive rooms: search, choose, explain why</text>

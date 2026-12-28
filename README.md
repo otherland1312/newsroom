@@ -1,6 +1,6 @@
 # Newsroom
 
-**A private front page for one reader. A short list every day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.**
+**A private front page for one reader. A short list every day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read. Every source can be changed, and Claude helps when you want to go deeper.**
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 
@@ -9,6 +9,13 @@
 </p>
 
 <sub>All screenshots show the demo. Its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start it yourself with one command: `demo/run.sh`.</sub>
+
+- **Yours:** open source (MIT), on your own small server, for one reader. No ads, no tracking.
+- **Modular:** sources, interests, rules and looks can each be changed without touching the rest.
+- **Ends:** 15 picks a day to begin with, each with its reason. Then you are done.
+- **Checkable:** no model decides what you see. Claude is optional and shows where its claims come from.
+
+[The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
 
 ## The problem
 
@@ -29,7 +36,7 @@ Newsroom is a daily paper that you own, for one reader.
 - **A list that ends.** At most as many picks a day as you say, 15 to begin with. On a quiet day there are fewer. When you are done, you are done.
 - **Rules you can read and change.** Each pick says why it is there. You set your interests, and the words to leave out, in plain words.
 - **See before you open.** Each item shows its key figure and the source's own words, where there are any.
-- **Answers you can check.** Claude works only when you ask. It links to the items it names, and shows quotes when it has read the source.
+- **Answers you can check.** Claude does not choose your list. It links to the items it names, and shows quotes when it has read the source.
 - **Yours.** It runs on your own small server. No ads, no tracking.
 
 ### Why not an RSS reader?
@@ -37,6 +44,23 @@ Newsroom is a daily paper that you own, for one reader.
 An RSS reader shows everything from the sites you follow, newest first. You still have to choose. Newsroom also looks at places you do not follow, puts the same story together, gives points by rules you can see, and stops. If you want to see every post of a few sites, an RSS reader is simpler and better.
 
 Whether its picks are better than a plain list of the most voted items has not been measured yet.
+
+## Make it yours
+
+The newsroom is made of parts that do not know each other. You can change one and leave the rest.
+
+| What you want | How | Code? |
+|---|---|---|
+| Follow a blog, a Substack or a YouTube channel | Paste its address on the page Sources. The feed is found for you. | No |
+| Give a source more weight, or turn it off | On the page Sources | No |
+| Follow a newsletter that comes by mail | Connect a mailbox, read only, and choose the senders | No |
+| Change your topics, the words to leave out, and the number of picks | On the page Interests, in plain words | No |
+| Change how points are given and how the picks are shared between kinds | [`rules.json`](backend/config/rules.json) | A text file |
+| Change which outlets count for Hot topics | [`topics.json`](backend/config/topics.json) | A text file |
+| Add a new kind of source, for example another forum or a library | One Python file. [This guide](backend/newsroom/sources/README.md) has a complete example of about ten lines. | One file |
+| Make a new look | One JavaScript file and one CSS file. [This guide](web/views/README.md) shows how. | Two files |
+
+It comes with 41 sources: blogs, Substacks, YouTube channels, arXiv, Hugging Face papers and models, and Hacker News. **They are about AI, because that is what it was built for.** For another field, change the interests and sources on the page. Two searches are in files: the one for arXiv in `rules.json`, and the words for Hacker News in [`sources.json`](backend/config/sources.json), which is read only at the first start.
 
 ## What it does
 
@@ -55,7 +79,7 @@ The rest is there when you want more.
 | | |
 |---|---|
 | **Investigate** | One item, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
-| **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
+| **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic. A quick one comes first, and the full one when you ask for it: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dive rooms** | Name a topic. You get the best articles and papers of any age, in reading order, with a reason for each. |
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
@@ -122,14 +146,14 @@ The sixth look, Colour, is at the top of this page.
 ## How it works
 
 <p align="center">
-<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude works only when the reader asks, reads the sources and answers with quotes. The reader sets the interests that the rules use.">
+<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.">
 </p>
 
 Colours: blue = AI, amber = human, green = automatic step, plain = code and data.
 
 - **Rules choose, not a model.** Points for the source, the topic, other readers, the age and your own stars. They are in [`rules.json`](backend/config/rules.json).
 - **Background and views are separate.** The [background](backend/newsroom) does not know how things look. A new file in [`web/views`](web/views) is a new look.
-- **Each kind of source is one file** in [`sources`](backend/newsroom/sources).
+- **Each kind of source is one file** in [`sources`](backend/newsroom/sources). The newsroom finds it by itself, and nothing else has to change.
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
 - **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [This table](docs/requirements/TESTS.md) shows the tests for each one.
 
@@ -178,18 +202,21 @@ Then type `/ideas` in Claude Code.
 
 ### What it costs
 
-The newsroom itself costs nothing. Claude is optional. With a token of a Claude plan, questions use the limits of your plan. With an API key you pay for each question. The page shows the cost under each answer, and stops at a monthly limit: 20 dollars, unless you set `NEWSROOM_AI_LIMIT`.
+The newsroom itself costs nothing. Claude is optional. With a token of a Claude plan, questions use the limits of your plan. With an API key you pay for each question and each poster. The page shows the cost under each answer, and stops at a monthly limit: 20 dollars, unless you set `NEWSROOM_AI_LIMIT`.
 
 ## Privacy
 
 - Pictures go through your server, so the sources do not see you.
 - Passwords and tokens stay in files on your server. They are not in the database, the backups or the logs.
-- When you ask Claude, the question and the texts it needs go to Anthropic. Without a token, nothing goes there.
+- Without a token, nothing goes to Anthropic. With one, your questions and the texts they need go there.
+- Two things then happen without a question. When you open an item, its text goes to Claude for a quick poster. You can switch this off under "More". With a token of a Claude plan, the server also prepares these posters for the list of the day. `AI_PREPARE=0` in `private.env` switches that off.
+- Mail goes to Claude only when you ask about it.
 - To build a room, your topic goes to the libraries as search words.
 - When Claude searches the web, its search words go to the search service of Anthropic. You see them while it searches.
 
 ## Limits
 
+- It starts with AI as its field. Another field needs your own interests and sources.
 - One reader. There are no accounts for several people.
 - To read real news you need a server, or some work of your own. The demo has invented items only.
 - Hot topics counts words in headlines. It works best in English and can join two stories that share names.

@@ -3,6 +3,11 @@ import re
 
 ORDER = ["article", "substack", "newsletter", "video", "hf", "arxiv", "model", "hn"]   # which place names a merged item
 OPEN_KINDS = {"hf", "arxiv", "model", "hn"}                                            # sources that anybody can enter
+AGE = 14                                                                               # days, for a kind that rules.json does not name
+
+
+def rank(kind):
+    return ORDER.index(kind) if kind in ORDER else len(ORDER)
 
 
 def reason(code, points, **data):
@@ -16,7 +21,7 @@ def build(items, state, rules, sources, today):
     out, taste, twice = [], {}, set()
     for key, it in items.items():
         places = sorted(((s, p) for s, p in it["places"].items() if s in sources),
-                        key=lambda x: (ORDER.index(sources[x[0]]["kind"]), sources[x[0]]["tier"], x[0]))
+                        key=lambda x: (rank(sources[x[0]]["kind"]), sources[x[0]]["tier"], x[0]))
         if not places:
             continue
         sid, p = places[0]
@@ -98,7 +103,7 @@ def pick(items, slots, skip, max_age, min_score, strong=(), n=None, have=()):
     When a kind has too few good items, the best of the others take its places. A strong interest gets at least one item, in place of the weakest."""
     n = sum(s["n"] for s in slots) if n is None else n
     picked = [i for i in items if i["key"] in have]
-    good = [i for i in items if not i["blocked"] and i["key"] not in skip and i["key"] not in have and i["score"] >= min_score - 1 and i["age"] <= max_age[i["kind"]]]
+    good = [i for i in items if not i["blocked"] and i["key"] not in skip and i["key"] not in have and i["score"] >= min_score - 1 and i["age"] <= max_age.get(i["kind"], AGE)]
 
     def twice(i, got):
         return i in got or (i["kind"] not in OPEN_KINDS and any(g["source_id"] == i["source_id"] for g in got))
@@ -118,7 +123,7 @@ def pick(items, slots, skip, max_age, min_score, strong=(), n=None, have=()):
     for i in good:
         if len(picked) >= n:
             break
-        if i["score"] >= min_score + 2 and not twice(i, picked) and sum(p["kind"] == i["kind"] for p in picked) < most[i["kind"]]:
+        if i["score"] >= min_score + 2 and not twice(i, picked) and sum(p["kind"] == i["kind"] for p in picked) < most.get(i["kind"], 2):
             picked.append(i)
     for t in strong:
         if any(t in i["topics"] for i in picked):
@@ -144,4 +149,4 @@ def catch_up(items, since, away, skip, rules):
     """The best of the days away, without points for being new."""
     fresh = [i for i in items if i["first_seen"] >= since]
     fresh.sort(key=lambda i: (i["score"] - next(r["points"] for r in i["reasons"] if r["code"] == "age"), i["published"]), reverse=True)
-    return pick(fresh, rules["catchup_slots"], skip, dict.fromkeys(rules["max_age"], away + 14), rules["min_score"] - 1)
+    return pick(fresh, rules["catchup_slots"], skip, dict.fromkeys((i["kind"] for i in fresh), away + 14), rules["min_score"] - 1)
