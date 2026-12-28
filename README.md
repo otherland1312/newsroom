@@ -12,7 +12,7 @@
 
 - **Yours:** open source (MIT), on your own small server, for one reader. No ads, no tracking.
 - **Modular:** sources, interests, rules and looks can each be changed without touching the rest.
-- **Ends:** 15 picks a day to begin with, each with its reason. Then you are done.
+- **Your amount:** you decide how many picks you want to see a day, from 5 to 40. Each one says why it is there.
 - **Checkable:** no model decides what you see. Claude is optional and shows where its claims come from.
 
 [The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
@@ -33,7 +33,7 @@ If you want to keep up with a fast field such as AI, finding things to read is e
 Newsroom is a daily paper that you own, for one reader.
 
 - **One page for all sources.** The same story from several places becomes one item, with a link to the discussion.
-- **A list that ends.** At most as many picks a day as you say, 15 to begin with. On a quiet day there are fewer. When you are done, you are done.
+- **As much as you want.** You set how many picks you want a day, and can change it at any time. On a quiet day there are fewer. Everything else that was found is one click away, on the page Everything.
 - **Rules you can read and change.** Each pick says why it is there. You set your interests, and the words to leave out, in plain words.
 - **See before you open.** Each item shows its key figure and the source's own words, where there are any.
 - **Answers you can check.** Claude does not choose your list. It links to the items it names, and shows quotes when it has read the source.
@@ -41,7 +41,7 @@ Newsroom is a daily paper that you own, for one reader.
 
 ### Why not an RSS reader?
 
-An RSS reader shows everything from the sites you follow, newest first. You still have to choose. Newsroom also looks at places you do not follow, puts the same story together, gives points by rules you can see, and stops. If you want to see every post of a few sites, an RSS reader is simpler and better.
+An RSS reader shows everything from the sites you follow, newest first. You still have to choose. Newsroom also looks at places you do not follow, puts the same story together, gives points by rules you can see, and shows you as many of the best as you want. If you want to see every post of a few sites, an RSS reader is simpler and better.
 
 Whether its picks are better than a plain list of the most voted items has not been measured yet.
 
@@ -146,7 +146,7 @@ The sixth look, Colour, is at the top of this page.
 ## How it works
 
 <p align="center">
-<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.">
+<img src="docs/img/how-it-works.svg" width="900" alt="Sources are fetched into PostgreSQL. Rules choose as many items a day as the reader wants. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.">
 </p>
 
 Colours: blue = AI, amber = human, green = automatic step, plain = code and data.

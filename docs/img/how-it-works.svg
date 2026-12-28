@@ -53,7 +53,7 @@
 <!-- figure-style:end -->
 
 <title id="title">How the newsroom works</title>
-<desc id="desc">Sources are fetched into PostgreSQL. Fixed rules choose a fixed number of items a day. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.</desc>
+<desc id="desc">Sources are fetched into PostgreSQL. Rules choose as many items a day as the reader wants. Six looks show the same data to the reader. Claude is optional: it reads the sources, answers with quotes and makes posters. The reader sets the interests that the rules use.</desc>
 <rect class="bg" x="0" y="0" width="980" height="440" rx="12"/>
 <rect class="grp" x="20" y="30" width="190" height="220" rx="14"/>
 <text class="h1" x="36" y="58">Sources</text>
