@@ -3,7 +3,7 @@ import {opener} from './tab.mjs';
 const [U, B, OUT] = process.argv.slice(2), sl = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'pass' : 'FAIL', n, v ? '' : JSON.stringify(x)) };
 const a = await opener(U, B, OUT)();
-await a.c('Emulation.setDeviceMetricsOverride', {width: 411, height: 729, deviceScaleFactor: 2.625, mobile: true}); await a.c('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5}); await a.c('Page.reload'); await sl(300); await a.until("document.querySelector('#page [data-id]')");
+await a.c('Emulation.setDeviceMetricsOverride', {width: 411, height: 729, deviceScaleFactor: 2.625, mobile: true}); await a.c('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5}); await a.ev('window.__before=true'); await a.c('Page.reload'); await a.until("!window.__before&&document.querySelector('#page [data-id]')", 15000);      // not the page from before the reload
 await a.ev("document.querySelector('#chat-bubble').click()"); ok('the chat has a microphone', await a.until("document.querySelector('#chat .mic')&&!document.querySelector('#chat .mic').hidden", 5000));
 await sl(500);
 const touch = (type, p) => a.c('Input.dispatchTouchEvent', {type, touchPoints: p ? [{x: p[0], y: p[1]}] : []}), at = async s => JSON.parse(await a.ev(`(()=>{const b=document.querySelector('#chat ${s}').getBoundingClientRect();return JSON.stringify([b.left+b.width/2,b.top+b.height/2])})()`));

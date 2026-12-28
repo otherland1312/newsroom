@@ -60,7 +60,7 @@ export function fillExhibits(now, before) {
     let f = there;
     if (there && e.moveBefore) e.moveBefore(there, null);
     else { f = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: to.title, referrerpolicy: 'no-referrer'}); e.append(f) }
-    jobs.set(f, {...to, key, sent: f === there});
+    jobs.set(f, {...to, key, sent: f === there && !!jobs.get(f)?.sent});      // a frame that was moved before it was ready still waits for its content
   }
 }
 addEventListener('message', async e => {
@@ -137,7 +137,10 @@ function inside(poster) {
   addEventListener('unhandledrejection', e => tell({fault: String(e.reason?.message || e.reason)}));
   document.addEventListener('click', e => { const x = e.target.closest('[data-source],[data-ask]'); if (!x) return; e.preventDefault(); tell(x.dataset.source ? {source: x.dataset.source} : {ask: x.dataset.ask}) });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('a[data-source]')) { e.preventDefault(); e.target.click() } });
-  if (poster?.high) addEventListener('DOMContentLoaded', () => new ResizeObserver(() => tell({high: document.body.getBoundingClientRect().height + 2})).observe(document.body));
+  if (poster?.high) {      // says how high it is, also without the observer: outside the visible part the browser does not draw the frame, and then the observer says nothing
+    const high = () => tell({high: document.body.getBoundingClientRect().height + 2});
+    addEventListener('DOMContentLoaded', () => { high(); new ResizeObserver(high).observe(document.body) }); addEventListener('load', high);
+  }
   else if (poster) {
     let wait = 0; addEventListener('scroll', () => { wait ||= setTimeout(() => { wait = 0; tell({at: scrollY}) }, 200) });
     addEventListener('DOMContentLoaded', () => {

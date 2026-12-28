@@ -32,7 +32,11 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
-      - run: npx --yes playwright install --with-deps chromium-headless-shell
+      - name: Browser
+        timeout-minutes: 8
+        run: |      # the download sometimes hangs: then once more
+          get() { timeout -k 5 200 npx --yes playwright install --with-deps chromium-headless-shell; }
+          get || { sudo pkill apt-get || true; sleep 5; get; }
       - run: mkdir -p "$RUNNER_TEMP/out" && tests/all.sh "$RUNNER_TEMP/out"
         env:
           CHROME_ARGS: --no-sandbox

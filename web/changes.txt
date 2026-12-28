@@ -1,3 +1,8 @@
+1.22.2, 28 December 2026
+
+Fixed: a chart in a deep dive could stay empty when the page changed while the chart was starting, above all on a slow computer or phone.
+Fixed: a chart further down in a deep dive could have the wrong height, so that a part of it was cut off.
+
 1.22.1, 28 December 2026
 
 Better: installing and running it on a server has its own page in the documentation, and the README begins with how to try it.
