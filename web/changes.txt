@@ -1,3 +1,7 @@
+1.18.1, 28 December 2026
+
+Fixed: when the computer of a model has no free memory, the page says so. It said before that the text was too long.
+
 1.18.0, 28 December 2026
 
 New: the language model is an exchangeable part. Beside Claude, any model with a "chat completions" interface works, also one on your own computer. The page then uses its name.

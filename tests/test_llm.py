@@ -93,9 +93,10 @@ def test_thoughts_costs_and_ends(other, monkeypatch):   # R-ASK-14
     assert text(e) == "<b" and e[-1] == llm.End("tiny-1", "max_tokens", 3.0) and llm.about()["paid"]
 
 
-@pytest.mark.parametrize("status,said", [(401, "does not accept the key"), (404, "was not found"), (429, "busy"), (400, "error (400)")])
-def test_errors_are_plain(other, status, said):   # R-ASK-14
-    other[1]["status"] = status
+@pytest.mark.parametrize("status,text,said", [(401, "", "does not accept the key"), (404, "", "was not found"), (429, "", "busy"), (400, "", "error (400)"), (400, "maximum context length", "too long"),
+                                              (500, "cudaMalloc failed: out of memory, failed to initialize the context", "not enough free memory")])
+def test_errors_are_plain(other, status, text, said):   # R-ASK-14
+    other[1].update(status=status, text=text)
     with pytest.raises(llm.Failed, match=re.escape(said)):
         list(llm.ask("s", [{"role": "user", "content": "x"}]))
 

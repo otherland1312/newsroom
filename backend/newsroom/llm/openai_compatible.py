@@ -5,6 +5,7 @@ It has no search on the web and gives no quotes with a page. Documents go in as 
 import base64
 import json
 import logging
+import re
 import time
 import urllib.error
 import urllib.request
@@ -107,7 +108,7 @@ def stream(system, talk, search, effort, most, wait):
         text = ex.read(2000).decode("utf-8", "replace")
         log.warning("model: %s %s", ex.code, text[:300])
         raise Failed({401: "The model does not accept the key. Enter it again on the server.", 403: "This key is not allowed to use the model.", 404: f"The model “{settings.AI_MODEL}” or the address was not found.",
-                      429: "The model is busy or your limit there is reached. Try again in a minute."}.get(ex.code, "The text is too long for the model." if "context" in text else f"The model answered with an error ({ex.code}).")) from ex
+                      429: "The model is busy or your limit there is reached. Try again in a minute."}.get(ex.code, "The text is too long for the model." if ex.code in (400, 413) and re.search("context|too long|too large", text) else "The computer of the model has not enough free memory." if "out of memory" in text else f"The model answered with an error ({ex.code}).")) from ex
     except TimeoutError as ex:
         raise Failed("The model took too long.") from ex
     except OSError as ex:
