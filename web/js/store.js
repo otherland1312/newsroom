@@ -146,25 +146,34 @@ export async function wantFigures(i) {
 
 /* ---------- posters ---------- */
 export const posters = new Map();
+/* Tells what is new about a poster: (key, before, now). The page itself is not drawn again, so that the reader is not disturbed. */
+let tell = () => {};
+export const onPoster = f => { tell = f };
 export async function loadPoster(key) {
-  const old = posters.get(key);
-  try { posters.set(key, await call('GET', '/poster?key=' + encodeURIComponent(key))) } catch { return }
-  const p = posters.get(key), same = x => JSON.stringify({...x, step: ''});
-  if (old && same(old) === same(p)) return stepOf(key, p.step);      // only the step is new: nothing is drawn again, so that a selection stays
-  if (old?.state === 'working' && p.state === 'ready' && !p.error) { message('The poster “' + p.title + '” is ready.'); load() }
-  else if (old?.state === 'working' && p.error) message(p.error);
-  changed();
+  const old = posters.get(key); let p;
+  try { p = await call('GET', '/poster?key=' + encodeURIComponent(key)) } catch { return }
+  const same = ({step, shown, ...x}) => JSON.stringify(x), over = old?.html && old.state === 'working' && p.state === 'ready';
+  if (old && same(old) === same(p)) { old.step = p.step; return }
+  /* A full poster or a new version waits until the reader asks for it (R-POST-8). A change from the chat shows at once. */
+  if (over && p.html && p.html !== old.html) p.shown = old.shown || {html: old.html, made_at: old.made_at, quick: old.quick};
+  else if (old?.shown && old.html === p.html) p.shown = old.shown;
+  posters.set(key, p); if (item(key)) item(key).poster = !!p.html;
+  if (over && document.querySelector('#story')?.dataset.of !== key) message(p.error || `The poster “${p.title}” is ready.`);
+  tell(key, old, p);
 }
-let stepOf = () => {};
-export const onPosterStep = f => { stepOf = f };
-/* Opening an item starts its poster (R-POST-7). Not for mail, which is private, and not for videos, of which only the description can be read. */
+/* Opening an item starts its quick poster (R-POST-7). Not for mail, which is private, and not for videos, of which only the description can be read. */
+export const mayPoster = i => !/^(newsletter|video)$/.test(i.kind);
 export const autoPoster = on => { try { if (on === undefined) return localStorage.getItem('autoposter') !== 'off'; localStorage.setItem('autoposter', on ? 'on' : 'off'); changed() } catch { return true } };
-export const heldBack = new Map();
-export async function posterAlone(i) { const p = posters.get(i.key); if (!p || !(p.state === 'none' || p.state === 'working' && !p.html || p.quick && p.state === 'ready' && !p.error) || p.unwanted || !autoPoster() || /^(newsletter|video)$/.test(i.kind)) return; try { await call('POST', '/poster?key=' + encodeURIComponent(i.key), {alone: true}) } catch (e) { if (e.message) heldBack.set(i.key, e.message) } await loadPoster(i.key); changed() }
+export const heldBack = new Map();      // why the poster of an item did not start by itself
+export async function posterAlone(i) {
+  const p = posters.get(i.key); if (p?.state !== 'none' || p.unwanted || !autoPoster() || !mayPoster(i)) return;
+  try { await call('POST', '/poster?key=' + encodeURIComponent(i.key), {alone: true}) } catch (e) { heldBack.set(i.key, e.message || ''); tell(i.key, p, p) }
+  await loadPoster(i.key);
+}
 /* wish: what should be different from the poster that is there */
 export async function makePoster(key, wish = '') { try { await call('POST', '/poster?key=' + encodeURIComponent(key), {wish}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
 export async function posterBack(key) { try { await call('POST', '/poster/back?key=' + encodeURIComponent(key), {}) } catch (e) { message(e.status ? e.message : 'The server does not answer.') } await loadPoster(key) }
-export async function deletePoster(key) { try { await call('DELETE', '/poster?key=' + encodeURIComponent(key)) } catch { message('Not deleted: the server does not answer.') } await loadPoster(key); load() }
+export async function deletePoster(key) { try { await call('DELETE', '/poster?key=' + encodeURIComponent(key)) } catch { message('Not deleted: the server does not answer.') } await loadPoster(key) }
 
 /* ---------- ideas ---------- */
 export async function loadIdeas() { try { store.ideas = await call('GET', '/ideas'); changed() } catch { store.offline = true; changed() } }
@@ -279,7 +288,7 @@ export function live() {
     if (d.table === 'topics' && store.hot) loadTopics();
     if (d.table === 'remark') loadRemarks();
     if (d.table === 'idea' && store.ideas) loadIdeas();
-    if (d.table === 'poster' && posters.has(d.key)) loadPoster(d.key);
+    if (d.table === 'poster') { if (item(d.key)) item(d.key).poster = d.made; if (posters.has(d.key)) loadPoster(d.key) }
     if (d.table === 'message' && talks.has(d.key)) loadTalk(d.key);
   };
   e.onerror = () => { lost = true };

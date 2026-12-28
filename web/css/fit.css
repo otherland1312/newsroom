@@ -11,7 +11,7 @@
   --margin:clamp(16px,3.4vw,64px);--gap:clamp(28px,3vw,48px);--page:1760px}
 .view-fit :is(.wrap,#page,#foot){padding-inline:var(--margin)}
 .view-fit .brand{font-weight:300}
-.view-fit nav button[aria-current=page]{border-color:var(--ink);font-weight:700}
+.view-fit #pages button[aria-current]{border-color:var(--ink);font-weight:700}
 .view-fit .link,.view-fit a{color:var(--ink)}
 .view-fit .acts>*{color:var(--soft)}.view-fit .acts>*:hover{color:var(--ink)}.view-fit .acts .on{color:var(--acc);font-weight:700}
 .view-fit :is(.b,dialog,#toast,input,select,textarea){border-radius:0}
@@ -92,7 +92,7 @@
   .view-fit .f-lead .f-text{columns:auto;display:-webkit-box}
 }
 @media(max-width:699px){
-  .view-fit #head .wrap{column-gap:10px}.view-fit .tools select{max-width:112px}
+  .view-fit #head .wrap{column-gap:10px}
   .view-fit .f-under{display:block;margin-top:12px}
   .view-fit .f-lead .f-text{margin-top:12px!important;font-size:18px;line-height:27px}
   .view-fit .f-lead .f-foot{padding-top:12px}

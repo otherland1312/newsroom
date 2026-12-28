@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-98 requirements are built. 96 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+99 requirements are built. 97 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Automated tests | Manual checks |
 |---|---|---|---|
@@ -14,7 +14,8 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-CORE-6 | Star, done, hide, undo | `browser.mjs` star |  |
 | R-CORE-7 | List and newspaper look | `page.mjs` the look |  |
 | R-CORE-8 | Open the discussion | `test_background.py` merge points and discussion<br>`browser.mjs` discussion |  |
-| R-CORE-9 | Figures: a window into every item (R1) | `browser.mjs` copy for NotebookLM | Paste the copied links into NotebookLM. open: Not done. |
+| R-CORE-9 | Copy links for NotebookLM | `browser.mjs` copy for NotebookLM | Paste the copied links into NotebookLM. open: Not done. |
+| R-CORE-10 | Figures: a window into every item (R1) | `page.mjs` the pages |  |
 | R-FIG-1 | Figures from the source | `test_figures.py` paper page<br>`test_figures.py` figure from pdf |  |
 | R-FIG-2 | Only pictures that show something | `test_figures.py` only pictures that show something |  |
 | R-FIG-3 | Whole figure, readable | `browser.mjs` opened item shows all figures<br>`browser.mjs` diagrams are not cropped |  |
@@ -52,12 +53,12 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-POST-3 | Kept and changeable | `test_poster.py` poster is changed and an old one stays when that fails<br>`test_poster.py` poster errors are plain<br>`test_poster.py` item with a poster is kept |  |
 | R-POST-4 | Large | `browser.mjs` poster uses the whole width |  |
 | R-POST-5 | From the poster into the topic | `browser.mjs` from the poster to the place in the original |  |
-| R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`browser.mjs` Claude rearranges the poster in the chat |  |
-| R-POST-7 | The poster is the default | `test_poster.py` opening starts the poster and says what to take away<br>`page.mjs` the poster is the default. The items of the day must not have one yet |  |
-| R-POST-8 | A quick version first | `test_poster.py` quick version first then the full one<br>`test_poster.py` first version stays when the full one fails |  |
+| R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`test_poster.py` full poster grows from the quick one and can be undone<br>`browser.mjs` Claude rearranges the poster in the chat |  |
+| R-POST-7 | The poster is the default, and what is shown stays | `test_poster.py` opening starts the poster and says what to take away<br>`page.mjs` the poster is the default. The items of the day must not have one yet |  |
+| R-POST-8 | A quick poster, and a full one on request | `test_poster.py` full poster grows from the quick one and can be undone<br>`test_poster.py` quick poster stays when the full one fails<br>`browser.mjs` the full poster waits until the reader wants it |  |
 | R-POST-9 | Prepared for the list of the day | `test_poster.py` list of the day is prepared<br>`test_poster.py` a long paper is prepared from its first part |  |
 | R-READ-1 | Text that can be read | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
-| R-READ-2 | Deep dive rooms (R1) | `page.mjs` back closes what is open |  |
+| R-READ-2 | Deep dive rooms (R1) | `page.mjs` back closes what is open | Use the back gesture on a phone: poster, chat, page. open: Not done. The automated test uses the history of a browser on a computer. |
 | R-ROOM-1 | A room for a topic | `test_rooms.py` room is built and grows<br>`browser.mjs` room shows its parts |  |
 | R-ROOM-2 | Sources by topic, from all years | `test_rooms.py` search by topic |  |
 | R-ROOM-3 | A choice with an order and reasons | `test_rooms.py` room is built and grows<br>`browser.mjs` reason of the room is shown |  |

@@ -11,11 +11,14 @@ import {ideasPage, openIdea} from './ideas.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
-import {onStage, placeOf} from './stage.js';
+import {look, onStage, placeOf} from './stage.js';
 import {setUpBack} from './back.js';
 
 const $ = s => document.querySelector(s), body = document.body;
-const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources'], ['ideas', 'Ideas']];
+/* The pages (R-CORE-10): what is new each day, what stays, and behind "More" what is kept and what sets the newsroom up. The number keys follow this order. */
+const GROUPS = [['Every day', [['today', 'Today'], ['hot', 'Hot topics'], ['all', 'Everything']]], ['Stays', [['rooms', 'Deep dives']]], ['Kept', [['star', 'Starred'], ['notebook', 'NotebookLM list'], ['ideas', 'Ideas']]], ['Set-up', [['interests', 'Interests'], ['sources', 'Sources'], ['remarks', 'Remarks']]]];
+const PAGES = GROUPS.flatMap(g => g[1]);
+let moreOpen = false;
 let views = [], view, page = 'today', current = null, open = false, limit = 30, roomId = null;
 const remember = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch {} };
 const narrow = () => matchMedia('(max-width:1000px)').matches;
@@ -23,7 +26,7 @@ const side = () => view.detail === 'side' && !narrow();
 export const where = () => ({page, view: view.id, view_version: view.version});
 
 /* What a view gets. A view needs nothing else. */
-const ctx = () => ({current, takeaway, asking: $('#story.with-chat') ? current : null, point: $('#story') ? (i, f) => { if (!isDocked()) { dockChat($('#story'), i); fillStory() } mine = {id: 'mine', kind: 'figure', n: f.position, title: 'Figure ' + (f.position + 1), whole: true, of: i.key}; put('mine') } : null, title: '', summary: '', notice: null, end: null, sections: [],
+const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, point: $('#story') ? (i, f) => { if (!isDocked()) { dockChat($('#story'), i); fillStory() } mine = {id: 'mine', kind: 'figure', n: f.position, title: 'Figure ' + (f.position + 1), whole: true, of: i.key}; put('mine') } : null, title: '', summary: '', notice: null, end: null, sections: [],
   show: i => { const again = current === i.key && open; current = i.key; open = view.detail === 'side' && narrow() ? !again : true; render(); if (view.detail === 'dialog') story(i) },
   read: i => { act.open(i); current = i.key; open = true; render(); if (!side() && view.detail === 'dialog') story(i) },
   select: i => { current = i.key; open = false; render() },
@@ -92,26 +95,28 @@ function notice() {
   if (store.outdated) return h('p', {class: 'notice'}, h('b', {}, 'This page is older than the server.'), ' Reload it.', btn('Reload', () => location.reload(), 'link'));
   if (store.offline && store.loaded) return h('p', {class: 'notice'}, h('b', {}, 'The server does not answer.'), ' You see the last loaded list. Changes are kept here and sent later.', btn('Try again', st.load, 'link'));
   const bad = store.sources ? store.sources.sources.filter(s => s.enabled && s.last_error) : [];
-  return bad.length > 0 && page !== 'sources' && h('p', {class: 'notice'}, h('b', {}, (bad.length > 3 ? `${bad.length} sources` : bad.map(s => s.name).join(', ')) + ' did not answer.'), ' The page uses their stored items.', btn('Details', () => go('sources'), 'link'));
+  return bad.length > 0 && page === 'today' && h('p', {class: 'notice'}, h('b', {}, (bad.length > 3 ? `${bad.length} sources` : bad.map(s => s.name).join(', ')) + ' did not answer.'), ' The page uses their stored items.', btn('Details', () => go('sources'), 'link'));
 }
 function render() {
   if (!view) return;
   const a = document.activeElement, focus = a && {id: a.id, key: a.closest('[data-id]')?.dataset.id, story: !!a.closest('#story'), n: a.closest('[data-id]') ? [...a.closest('[data-id]').querySelectorAll('a,button')].indexOf(a) : -1, sel: a.selectionStart};
   const vis = shown();
   if (!vis.some(i => i.key === current) && !$('#story')) { current = (vis.find(i => !S(i.key).done) || vis[0] || {}).key || null; open = false }
-  body.className = cls('view-' + view.id, picking() && 'choosing');
+  body.className = cls('view-' + view.id, picking() && 'choosing', moreOpen && 'more-open'); document.title = (inRoom() && store.room?.name || PAGES.find(p => p[0] === page)[1]) + ' · Newsroom';
   const pick = h('select', {id: 'view', 'aria-label': 'View'}, views.map(v => h('option', {value: v.id}, v.name))); pick.value = view.id; pick.addEventListener('change', () => setView(pick.value));
+  const tab = ([id, label]) => h('li', {}, btn(label, () => id === 'rooms' && inRoom() ? enter(null) : go(id), null, {id: 'nav-' + id, 'aria-current': page !== id ? null : id === 'rooms' && inRoom() ? 'true' : 'page'})), inMore = GROUPS.slice(2).some(g => g[1].some(p => p[0] === page));
   $('#head').replaceChildren(h('div', {class: 'wrap'}, h('div', {class: 'brand'}, 'Newsroom'),
-    h('nav', {'aria-label': 'Pages'}, PAGES.map(([id, label]) => btn(label, () => go(id), null, {'aria-current': page === id ? 'page' : null}))),
-    h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'), pick,
-      btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {title: store.updated ? 'Updated ' + w.when(store.updated) : null}))));
+    h('nav', {id: 'pages', 'aria-label': 'Pages'}, GROUPS.slice(0, 2).map(([name, l]) => h('ul', {'aria-label': name}, l.map(tab)))),
+    h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'),
+      btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {id: 'refresh-button', title: store.updated ? 'Updated ' + w.when(store.updated) : null}),
+      btn('More', () => showMore(!moreOpen), cls('more-button', inMore && 'here'), {id: 'more-button', 'aria-expanded': String(moreOpen), 'aria-controls': 'more'}), morePanel(pick))));
   const main = !store.loaded ? [intro(store.offline ? 'The newsroom does not answer' : 'Loading', store.offline ? 'The server or the Tailscale connection may be off. Your stars are safe.' : null), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
     : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end)}[page]();
   const onSide = side() && vis.length > 0, i = st.item(current), y = $('.stick')?.scrollTop, same = $('.stick')?.dataset.key === current;
   $('#page').replaceChildren(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
     onSide && h('aside', {'aria-label': 'Details'}, h('div', {class: 'stick', 'data-key': current}, i ? detail(i, ctx()) : null))));
   if (same && y) $('.stick').scrollTop = y;
-  $('#foot').replaceChildren(`Newsroom ${store.version || ''}. `, btn('What changed', changes, 'link'), ' ', btn('Keys', help, 'link keys'), store.updated ? ` Updated ${w.when(store.updated)}.` : '');
+  $('#foot').replaceChildren(`Newsroom ${store.version || ''}. `, btn('What changed', changes, 'link'), ' ', btn('Keys', help, 'link keys', {id: 'keys-button'}), store.updated ? ` Updated ${w.when(store.updated)}.` : '');
   const q = st.queue(), kinds = Object.entries(Object.groupBy(q, x => w.KIND[x.kind])).map(([k, l]) => `${l.length} ${k}`).join(', ');
   $('#bar').hidden = !q.length || !(['today', 'all', 'star'].includes(page) || inRoom());
   $('#bar').replaceChildren(h('div', {class: 'wrap'}, h('span', {class: 'count'}, 'NotebookLM list: ' + kinds), btn([`Copy ${w.n(q.length, 'link')} and open NotebookLM`, h('kbd', {}, 'b')], () => st.send(q, true), 'b main'), btn('Show list', () => go('notebook'), 'b')));
@@ -123,12 +128,28 @@ function render() {
   else if (focus?.key && focus.n >= 0) (focus.story ? $('#story') : $('#page'))?.querySelectorAll(`[data-id="${CSS.escape(focus.key)}"]`)[0]?.querySelectorAll('a,button')[focus.n]?.focus({preventScroll: true});
 }
 const cls = (...a) => a.filter(Boolean).join(' ');
+const keysOn = () => remember('keys') !== 'off';
+/* Behind "More": the other pages and what the reader can set. A disclosure, not a menu: the Tab key goes through it. */
+function morePanel(pick) {
+  const bad = store.sources ? store.sources.sources.filter(s => s.enabled && s.last_error).length : 0;
+  const go2 = id => () => { go(id); const t = $('#page h1') || $('#page'); t.tabIndex = -1; t.focus({preventScroll: true}) };
+  const check = (id, label, on, set) => { const x = h('input', {type: 'checkbox', id}); x.checked = on; x.addEventListener('change', () => set(x.checked)); return h('label', {class: 'set'}, label, x) };
+  return h('div', {id: 'more', class: 'panel', hidden: !moreOpen}, h('nav', {'aria-label': 'More pages'}, GROUPS.slice(2).map(([name, l]) => [h('h2', {}, name), h('ul', {}, l.map(([id, label]) => h('li', {}, btn([label, id === 'sources' && bad > 0 && h('span', {class: 'neg'}, bad + ' did not answer')], go2(id), 'link', {id: 'nav-' + id, 'aria-current': page === id ? 'page' : null}))))])),
+    h('label', {class: 'set'}, 'View', pick), check('set-posters', 'Posters when I open an item', st.autoPoster(), on => st.autoPoster(on)), check('set-keys', 'Keyboard shortcuts', keysOn(), on => { remember('keys', on ? 'on' : 'off'); render() }));
+}
+function showMore(on, back) { if (on === moreOpen) return; moreOpen = on; render(); if (back) $('#more-button').focus() }
+$('#head').addEventListener('keydown', e => { if (e.key === 'Escape' && moreOpen) { e.preventDefault(); e.stopPropagation(); showMore(false, true) } });
+$('#head').addEventListener('focusout', e => { if (moreOpen && e.relatedTarget && !e.relatedTarget.closest('#more,#more-button')) setTimeout(() => showMore(false)) });
+addEventListener('click', e => { if (moreOpen && !e.target.closest('#more,#more-button')) showMore(false) });
 
 /* The large window of one item. It grows out of its tile. When the chat is open, it moves to the side and talks about this item. */
 function story(about) {
   if ($('#story')?.open === false) closeStory();      // closed, but its event has not arrived yet
   if (!$('#story')) {
-    const from = $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.getBoundingClientRect(), d = h('dialog', {id: 'story', 'aria-label': 'Item'}, h('div', {class: 'story-main'}));
+    const from = $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.getBoundingClientRect(), d = h('dialog', {id: 'story', 'aria-label': 'Item'}, h('div', {class: 'story-main'}), h('p', {class: 'said', role: 'status'}));
+    d.addEventListener('keydown', e => { if (e.key === 'Escape' && closeMore(true)) { e.preventDefault(); e.stopPropagation() } });
+    d.addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.more-up')) closeMore() });
+    d.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('.more-up')) closeMore() });
     d.addEventListener('close', () => { if (!d.isConnected) return; onIt = mine = null; undockChat(); rescueToast(); d.remove(); render() }); body.append(d); d.showModal(); fillStory();
     if (about && chatOpen()) { dockChat(d, about); fillStory() }
     const to = d.getBoundingClientRect();
@@ -136,37 +157,72 @@ function story(about) {
   } else fillStory();
 }
 function fillStory() {
-  const d = $('#story'), i = st.item(current), m = d.querySelector('.story-main'); if (!i) return d.close();
-  if (d.dataset.of !== i.key) { d.dataset.of = i.key; if (onIt === 'poster') onIt = null; waits = i.key; clearTimeout(soon); st.loadPoster(i.key); soon = setTimeout(() => { if ($('#story') && current === i.key) st.posterAlone(i) }, 3000) }
-  const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
-  m.replaceChildren(h('div', {class: 'top'}), detail(i, ctx(), true)); m.scrollTop = y;
-  fillStage(true);
+  const d = $('#story'), i = st.item(current); if (!i) return d.close();
+  sameFocus(d, () => {
+    const m = d.querySelector('.story-main');
+    if (d.dataset.of !== i.key) {      // what is shown is chosen once, when the item opens (R-POST-7)
+      d.dataset.of = i.key; moreOnPoster = away = false; showNew(i);
+      if (!onIt || onIt === 'poster') onIt = i.poster ? 'poster' : null;
+      clearTimeout(soon); const read = st.loadPoster(i.key); soon = setTimeout(async () => { await read; if ($('#story') && current === i.key) st.posterAlone(i) }, 1200);      // not for items that are only passed
+    }
+    const y = m.dataset.key === i.key ? m.scrollTop : 0; m.dataset.key = i.key;
+    m.replaceChildren(h('div', {class: 'top'}), h('div', {class: 'poster-line'}), detail(i, {...ctx(), ...(hasPoster(i) && {poster: null})}, true)); m.scrollTop = y;
+    drawStage(true);
+  });
+}
+/* Buttons of the window are drawn again when something is new. The keyboard stays on the same one. */
+function sameFocus(d, draw) {
+  const a = document.activeElement, f = d.contains(a) && a.dataset.f; draw();
+  if (f && !a.isConnected) d.querySelector(`[data-f="${f}"]`)?.focus({preventScroll: true});
 }
 /* The stage (R-ASK-10) takes the place of the item while something is shown. It is drawn again only when it changes, so that a simulation keeps running. */
-let waits = null, soon = 0;      // waits: this item takes its poster when it is ready
-let onIt = null, mine = null, drawnStage = '';
-/* Above the item: what to take away, and how far the poster is (R-POST-7). */
-function takeaway(i) {
-  const p = st.posters.get(i.key), on = st.autoPoster(), why = st.heldBack.get(i.key), flip = btn(on ? 'Do not start posters by themselves' : 'Start posters by themselves', () => st.autoPoster(!on), 'link');
-  if (!p || i.kind === 'newsletter' && p.state === 'none') return null;
-  const state = p.html ? [btn(['The poster is ready. ', h('b', {}, 'Show it')], () => put('poster'), 'b')] : p.state === 'working' ? [h('span', {class: 'meta working'}, 'The poster is being made: ', h('span', {class: 'poster-step'}, p.step), '…'), flip] : p.state === 'failed' ? [h('span', {class: 'meta'}, p.error), btn('Try again', () => st.makePoster(i.key), 'link')] : why ? [h('span', {class: 'meta'}, why), btn('Make it now', () => { st.heldBack.delete(i.key); st.makePoster(i.key) }, 'link')] : !on ? [flip] : [];
-  if (!p.digest && !state.length) return null;
-  return h('section', {class: 'takeaway', 'aria-label': 'What to take away'}, p.digest && [h('h3', {}, 'What to take away'), h('div', {class: 'txt'}, readable(p.digest)), h('p', {class: 'meta'}, 'Written by Claude from the source.')], h('p', {class: 'poster-line', role: 'status'}, state));
+let soon = 0, onIt = null, mine = null, drawnStage = '';
+/* Posters (R-POST). One rule: what is on the screen changes only when the reader does something. Anything else changes words in a line whose place is reserved. */
+let away = false, moreOnPoster = false;      // open: what to take away, more actions
+const MAKING = 'Making the poster, about 1 minute';
+const hasPoster = i => st.mayPoster(i) || (st.posters.get(i.key)?.state || 'none') !== 'none';
+const showNew = i => { const p = st.posters.get(i.key); if (p) delete p.shown };
+const makeIt = i => { st.heldBack.delete(i.key); st.makePoster(i.key) };
+/* How far the poster is, for an item that has none to show. */
+function posterState(i) {
+  const p = st.posters.get(i.key), why = st.heldBack.get(i.key), make = btn('Make a poster', () => makeIt(i), 'link', {'data-f': 'make'});
+  if (!p) return null;
+  if (p.state === 'failed') return [h('span', {class: 'why', title: p.error}, p.error), btn('Try again', () => makeIt(i), 'link', {'data-f': 'make'})];
+  if (p.state === 'working' || !p.unwanted && !why && st.autoPoster() && st.mayPoster(i)) return h('span', {class: 'meta'}, MAKING);
+  return [why && h('span', {class: 'why', title: why}, why), make];
 }
-st.onPosterStep((key, step) => { if (key === current) for (const e of document.querySelectorAll('#story .poster-step')) e.textContent = step });
-/* The poster of an item (R-POST), as a thing on the stage. */
-let kept = null;      // the quick poster that the reader is reading, while the full one waits (R-POST-8)
+/* The line above the text of an item. Its height is always the same. */
+function posterLine(i) {
+  if (!hasPoster(i)) return h('div', {class: 'poster-line', hidden: true});
+  const p = st.posters.get(i.key), open = away && p?.digest;
+  return h('div', {class: 'poster-line'}, h('div', {class: 'row'}, h('span', {}, p?.digest && btn('What to take away', () => { away = !away; fillStage() }, 'link', {'data-f': 'away', 'aria-expanded': String(!!open), 'aria-controls': 'takeaway'})),
+    h('span', {class: 'state'}, p?.html ? btn('Show the poster', () => put('poster'), 'b', {'data-f': 'show'}) : posterState(i))),
+    open && h('section', {id: 'takeaway', class: 'takeaway', 'aria-label': 'What to take away'}, h('div', {class: 'txt'}, readable(p.digest)), h('p', {class: 'meta'}, 'Written by Claude from the source.')));
+}
+/* The poster as a thing on the stage. p.shown: what the reader still sees, while a new one waits. */
 function posterOf(i) {
-  let p = st.posters.get(i.key); const later = kept?.key === i.key && kept.quick && p && p.html && !p.quick && onIt === 'poster' && placeOf(i.key) > 300;
-  if (later) p = {...p, html: kept.html, made_at: kept.made_at};
-  else kept = p?.html ? {key: i.key, quick: p.quick, html: p.html, made_at: p.made_at} : null;
-  if (!p || p.state === 'none') return null;
-  const made = !!p.html, busy = p.state === 'working';      // while a poster is made anew the present one stays
-  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: p.html, pdf: p.pdf, step: made ? [p.made_at, busy, p.can_go_back, p.error, later].join() : p.state + p.error,
-    more: made && [later && btn('The full poster is ready. Show it', () => { kept = null; placeOf(i.key, 0); fillStage() }, 'b main'), btn('Ask Claude or change it', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && btn('Open the original', () => source(i, ''), 'link'), i.discussion && btn('Discussion', () => source(i, 'discussion'), 'link'), h('span', {class: 'meta', role: 'status'}, busy ? [p.quick && 'This is the first version. ', h('span', {class: 'poster-step'}, p.step), '…'] : p.error),
-      !busy && p.can_go_back && btn('Undo the last change', () => st.posterBack(i.key), 'link'), !busy && (p.quick ? btn('Make the full poster', () => st.makePoster(i.key), 'link') : null), !busy && !p.quick && btn('Make it anew', () => { if (confirm('Make this poster anew? It takes some minutes. The present one stays until then.')) st.makePoster(i.key) }, 'link'), !busy && btn('Delete it', () => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }, 'link')],
-    wait: !made && h('div', {class: 'stage-wait', role: 'status'}, busy ? [h('p', {class: 'working'}, h('span', {class: 'poster-step'}, p.step), '…'), h('p', {class: 'meta'}, 'A second Claude reads the whole source and makes a poster that teaches the topic. This takes some minutes. You can close this and read on, a message tells you when it is ready.')] : [h('p', {class: 'neg'}, p.error), btn('Try again', () => st.makePoster(i.key), 'b main')])};
+  if (!hasPoster(i)) return null;
+  const p = st.posters.get(i.key), s = p?.shown || p, made = !!p?.html, state = !made && posterState(i);
+  return {id: 'poster', kind: 'made', title: 'Poster', whole: made, live: false, html: s?.html, pdf: p?.pdf, step: made ? s.made_at : [p?.state, p?.error, st.heldBack.get(i.key)].join(),
+    foot: made && (look => posterFoot(i, p, look)), footMark: made && [p.state, p.error, p.quick, p.can_go_back, !!p.shown, moreOnPoster].join(),
+    wait: !made && h('div', {class: 'stage-wait'}, state && h('p', {class: 'state'}, state), p?.state === 'working' && h('p', {class: 'meta'}, 'You can read the original meanwhile.'))};
 }
+function posterFoot(i, p, look) {
+  const busy = p.state === 'working', b = (label, f, on, c = 'link', more) => btn(label, on, c, {'data-f': f, ...more}), anew = () => st.makePoster(i.key), whole = p.quick || p.shown?.quick;
+  const slot = p.shown ? b(whole ? 'Show the full poster' : 'Show the new version', 'slot', () => { showNew(i); placeOf(i.key, 0); fillStage(); $('#story .stage')?.focus({preventScroll: true}) }, 'b main')
+    : busy ? h('span', {class: 'meta'}, p.quick ? 'Making the full poster, about 5 minutes' : 'Making the new version, about 5 minutes')
+    : p.error ? [h('span', {class: 'why', title: p.error}, p.error), p.quick && b('Try again', 'slot', anew)] : p.quick ? b('Make the full poster', 'slot', anew, 'b') : null;
+  const act = f => () => { closeMore(); f() }, more = [i.discussion && b('Discussion', 'talk', act(() => source(i, 'discussion'))), b('Show Claude what I see', 'look', act(look)), !busy && p.can_go_back && b('Undo the last change', 'undo', act(() => st.posterBack(i.key))),
+    !busy && !p.quick && b('Make it anew', 'anew', act(() => { if (confirm('Make this poster anew? It takes some minutes. The present one stays until then.')) anew() })), !busy && b('Delete the poster', 'delete', act(() => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }))];
+  return h('div', {class: 'stage-foot poster-foot'}, b('Ask or change', 'ask', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && b(['Open the original'], 'original', () => source(i, ''), 'b'), h('div', {class: 'slot' + (slot ? '' : ' empty')}, slot),
+    h('div', {class: 'more-up'}, b('More', 'more', () => { moreOnPoster = !moreOnPoster; fillStage() }, 'b', {'aria-expanded': String(moreOnPoster), 'aria-controls': 'poster-more'}), moreOnPoster && h('div', {id: 'poster-more', class: 'panel'}, more)));
+}
+function closeMore(back) { if (!moreOnPoster) return false; moreOnPoster = false; fillStage(); if (back) $('#story [data-f=more]')?.focus(); return true }
+st.onPoster((key, old, p) => {
+  const d = $('#story'); if (!d || current !== key) return;
+  if (old && (old.state !== p.state || old.error !== p.error)) d.querySelector('.said').textContent = p.state === 'working' ? 'Making the poster.' : p.error || (p.html ? 'The poster is ready.' : '');
+  fillStage();
+});
 /* From a place on the poster to the same place in the original (R-POST-5). Only addresses of the item itself. */
 function source(i, to) {
   const [, kind, x] = /^(page|figure|text):(.*)$/s.exec(to) || [, to, ''], pdf = st.posters.get(i.key)?.pdf, open = u => { window.open(u, '_blank', 'noopener'); if (!to) act.open(i) };
@@ -175,26 +231,27 @@ function source(i, to) {
   if (kind === 'page' && pdf && +x > 0) return open(pdf + '#page=' + +x);
   if (i.url) open(kind === 'text' && x.trim() ? i.url.split('#')[0] + '#:~:text=' + encodeURIComponent(x.trim()).replace(/-/g, '%2D') : i.url);
 }
-async function poster(i) { await st.loadPoster(i.key); if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); if ($('#story') && current === i.key && posterOf(i)) put('poster') }
-const put = id => { waits = null; onIt = id; fillStage() };
-/* The poster takes the place of the item when it is ready, but not while the reader is in the middle of the text or writes something. */
-function fillStage(anew) {
-  const p = st.posters.get(current), m = $('#story .story-main');
-  if (waits === current && m && p?.html) { waits = null; if (!onIt && m.scrollTop < 200 && !String(getSelection()).trim() && !$('#story textarea')?.value) onIt = 'poster' }
-  drawStage(anew);
+async function poster(i) { clearTimeout(soon); await st.loadPoster(i.key); if ($('#story') && current === i.key) { if (['none', 'failed'].includes(st.posters.get(i.key)?.state)) await st.makePoster(i.key); put('poster') } }
+function put(id) {
+  if (id === 'poster' && onIt !== id && st.item(current)) showNew(st.item(current));
+  onIt = id; moreOnPoster = false; fillStage();
+  const d = $('#story'); if (d && !d.contains(document.activeElement) || document.activeElement === d) d.querySelector('.chat-tabs .on')?.focus({preventScroll: true});
 }
+function fillStage() { const d = $('#story'); if (d) sameFocus(d, drawStage) }
 function drawStage(anew) {
   const d = $('#story'), i = st.item(current); if (!d || !i) return;
+  const line = posterLine(i), there = d.querySelector('.poster-line'); if (there.outerHTML !== line.outerHTML) there.replaceWith(line);
   const key = isDocked() ? chatKey() : i.key, p = posterOf(i), all = [...(p ? [p] : []), ...(mine?.of === i.key ? [mine] : []), ...showsOf(key)], s = all.find(x => x.id === onIt); if (!s) onIt = null;
   d.classList.toggle('wide', onIt === 'poster');
-  const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, s?.step, newest.map(x => [x.id, x.title])]);
-  if (!anew && mark === drawnStage && (!s || d.querySelector('.stage'))) return;
-  const old = d.querySelector('.stage'), id = JSON.stringify([key, onIt, s?.whole, s?.live && !s.whole, s?.step]); drawnStage = mark;
-  const top = h('div', {class: 'top'}, newest.length > 0 && h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'On the stage'}, btn('The item', () => put(null), onIt ? null : 'on', {'aria-pressed': String(!onIt)}), newest.map(x => btn(x.title, () => put(x.id), x.id === onIt ? 'on' : null, {'aria-pressed': String(x.id === onIt), title: x.title}))), btn('Close', () => d.close(), 'link'));
+  const newest = [...new Map(all.map(x => [x.kind === 'made' || x.kind === 'discussion' ? x.title + (x.n || '') : x.id, x])).values()], mark = JSON.stringify([key, onIt, s?.whole, s?.live, s?.step, s?.footMark, newest.map(x => [x.id, x.title])]);
+  if (anew !== true && mark === drawnStage && (!s || d.querySelector('.stage'))) return;
+  const old = d.querySelector('.stage'), id = JSON.stringify([onIt === 'poster' ? i.key : key, onIt, s?.whole, s?.live && !s.whole, s?.step]); drawnStage = mark;
+  const tab = (label, to) => btn(label, () => put(to), to === onIt ? 'on' : null, {'aria-pressed': String(to === onIt), title: label, 'data-f': 'tab-' + to}), tabs = newest.map(x => tab(x.title, x.id));
+  const top = h('div', {class: 'top'}, newest.length > 0 && h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'On the stage'}, p && tabs.shift(), tab('Original text', null), tabs), btn('Close', () => d.close(), 'link', {'data-f': 'close'}));
   d.querySelector('.story-main').hidden = !!s;
   if (!s) { old?.remove(); d.querySelector('.story-main .top').replaceWith(top); return }
-  if (old?.dataset.shown === id) return old.querySelector('.top').replaceWith(top);
-  const to = onIt === 'poster' ? {give: x => talkAbout(i, () => giveClaude(chatKey(), x)), ask: t => talkAbout(i, () => prepareQuestion(chatKey(), t)), repair: t => talkAbout(i, () => st.askItem(chatKey(), t.replace('on the stage', 'beside us'))), source: x => source(i, x)} : {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage'}, top, onStage(s, onIt === 'poster' ? i.key : key, i, to)); box.dataset.shown = id;
+  if (old?.dataset.shown === id) { old.querySelector('.top').replaceWith(top); if (s.foot) old.querySelector('.poster-foot').replaceWith(s.foot(look)); return }
+  const to = onIt === 'poster' ? {give: x => talkAbout(i, () => giveClaude(chatKey(), x)), ask: t => talkAbout(i, () => prepareQuestion(chatKey(), t)), repair: t => talkAbout(i, () => st.askItem(chatKey(), t.replace('on the stage', 'beside us'))), source: x => source(i, x)} : {give: x => giveClaude(key, x), ask: t => prepareQuestion(key, t), repair: t => st.askItem(key, t)}, box = h('div', {class: 'stage', tabindex: '-1', 'aria-label': s.title, role: 'region'}, top, onStage(s, onIt === 'poster' ? i.key : key, i, to)); box.dataset.shown = id;
   old ? old.replaceWith(box) : d.querySelector('.story-main').after(box);
 }
 function talkAbout(i, then) { if (!isDocked()) { dockChat($('#story'), i); fillStory() } then() }
@@ -225,12 +282,12 @@ let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
 
 let todayAt = 0;      // how far the reader had scrolled Today, for the way back
-function go(p) { closeStory(); if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
-function enter(id) { closeStory(); page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
+function go(p) { closeStory(); moreOpen = false; if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
+function enter(id) { closeStory(); moreOpen = false; page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
 async function setView(id) {
   const v = views.find(x => x.id === id) || views[0];
   if (v.css && !document.querySelector(`link[href="${v.css}"]`)) await new Promise(ok => { const l = h('link', {rel: 'stylesheet', href: v.css}); l.onload = l.onerror = ok; document.head.append(l) });
-  closeStory(); view = v; open = false; remember('view', v.id); render(); find();
+  closeStory(); moreOpen = false; view = v; open = false; remember('view', v.id); render(); find();
 }
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
@@ -242,6 +299,7 @@ function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), con
 addEventListener('keydown', async e => {
   if (e.ctrlKey || e.metaKey || e.altKey || picking() || document.querySelector('dialog[open]:not(#story)')) return;
   const a = document.activeElement, k = e.key;
+  if (!keysOn() && k !== 'Escape') return;      // WCAG 2.1.4: single keys can be switched off
   if (a && (['SELECT', 'TEXTAREA'].includes(a.tagName) || a.tagName === 'INPUT' && a.type !== 'checkbox')) { if (k === 'Escape') a.blur(); return }
   if (k === 'Enter' && /^(A|BUTTON)$/.test(a?.tagName)) return;
   const i = st.item(current) && page !== 'remarks' && page !== 'sources' && page !== 'hot' && page !== 'interests' && st.item(current);
@@ -258,12 +316,12 @@ let was = narrow(); addEventListener('resize', () => { if (narrow() !== was) { w
 let pressed = null;
 addEventListener('pointerdown', e => { pressed = e.target });
 addEventListener('click', e => { const d = e.target; if (d.tagName === 'DIALOG' && pressed === d) { const b = d.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) d.close() } });
-setUpRooms({go: enter, talk: talkInRoom});
+setUpRooms({go: enter, talk: talkInRoom, redraw: render});
 setUpChat({undocked: () => { if ($('#story')) fillStory() }, day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') { story(); if (chatOpen()) { dockChat($('#story')); fillStory() } } else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
 st.onChange(render);
 /* What the back gesture closes, the last one first. The chat counts only where it covers the page. */
 setUpBack(() => [page !== 'today' && (() => { go('today'); scrollTo(0, todayAt) }), inRoom() && (() => enter(null)), $('#story')?.open && (() => $('#story')?.close()), chatOpen() && !isDocked() && matchMedia('(max-width:640px)').matches && (() => toggleChat(false)),
-  ...[...document.querySelectorAll('dialog[open]:not(#story)')].map(d => () => d.close()), picking() && startRemark].filter(Boolean));
+  moreOpen && (() => showMore(false)), ...[...document.querySelectorAll('dialog[open]:not(#story)')].map(d => () => d.close()), picking() && startRemark].filter(Boolean));
 views = (await Promise.all((await (await fetch('/views.json')).json()).map(async f => (await import(f)).view))).sort((a, b) => a.order - b.order);
 await setView(remember('view') || 'newspaper');
 await st.load();

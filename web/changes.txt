@@ -1,3 +1,8 @@
+1.16.0, 28 December 2026
+
+New: the header has four pages. Today, Hot topics and Everything are for every day, Deep dives stand on their own. All others are behind "More", with the settings. The number keys follow the new order: 3 Everything, 4 Deep dives, 7 Ideas, 0 Remarks (R-CORE-10).
+Better: nothing changes any more while you look at it. An item with a poster opens with it. A new poster is offered in a line above the text and comes when you press it. The full poster is made only when you ask for it (R-POST-7, R-POST-8).
+
 1.15.0, 28 December 2026
 
 New: the back button and the back gesture close what is open, for example a poster, and lead back to the page behind it. They leave the newsroom only from Today (R-READ-2, remark 5).

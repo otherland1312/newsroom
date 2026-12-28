@@ -79,7 +79,7 @@
   .view-tiles .ctile.lead,.view-tiles .ctile.last{grid-column:1/-1}
 }
 @media(max-width:679px){
-  .view-tiles #head .wrap{column-gap:10px}.view-tiles .tools select{max-width:108px}
+  .view-tiles #head .wrap{column-gap:10px}
   .view-tiles .mosaic{grid-template-columns:minmax(0,1fr)}.view-tiles .ctile,.view-tiles .ctile.lead{--pad:16px}
   .view-tiles .cmast{font-size:clamp(26px,8.6vw,52px);padding-top:14px}.view-tiles .daybar{flex:1 0 100%}
   .view-tiles .ctile.cur::after{display:none}.view-tiles .foot .acts{gap:0 6px;justify-content:flex-start}.view-tiles .foot .acts>*{min-width:44px;font-size:14px}.view-tiles .parthead .link{min-height:44px}

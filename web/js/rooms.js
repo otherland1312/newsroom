@@ -3,8 +3,8 @@ import {store, S, closeRoom, item, message, moreForRoom, newRoom, pictureOf} fro
 import {btn, h} from './parts.js';
 import * as w from './words.js';
 
-let go = () => {}, talk = () => {};
-export function setUpRooms(e) { go = e.go; talk = e.talk }
+let go = () => {}, talk = () => {}, redraw = () => {};
+export function setUpRooms(e) { go = e.go; talk = e.talk; redraw = e.redraw }
 const fail = e => message(e.status ? e.message : 'The server does not answer.');
 
 /* The form stays the same element while the page is drawn again, so that typing is not disturbed. */
@@ -13,18 +13,20 @@ const goal = h('textarea', {id: 'room-goal', rows: 2, maxlength: 1000, placehold
 const add = btn('Open the room', async () => {
   if (name.value.trim().length < 2) return name.focus();
   add.disabled = true;
-  try { const r = await newRoom(name.value.trim(), goal.value.trim()); name.value = goal.value = ''; go(r.id) } catch (e) { fail(e) }
+  try { const r = await newRoom(name.value.trim(), goal.value.trim()); name.value = goal.value = ''; asked = false; go(r.id) } catch (e) { fail(e) }
   add.disabled = false;
 }, 'b main');
 name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add.click() } });
 const chips = h('div', {class: 'ideas'});
+let asked = false;      // the form is open
 const form = h('section', {class: 'interest fresh', 'aria-label': 'New room'}, name, goal, h('div', {class: 'btns'}, add, chips));
-export function prefill(text) { name.value = text; queueMicrotask(() => { name.focus(); name.select() }) }
+export function prefill(text) { asked = true; name.value = text; queueMicrotask(() => { name.focus(); name.select() }) }
 
 export function roomsPage(intro) {
   const l = store.rooms, up = s => s[0].toUpperCase() + s.slice(1);
   chips.replaceChildren(...store.topics.filter(t => !l?.some(r => r.name.toLowerCase() === t.toLowerCase())).slice(0, 6).map(t => btn(up(t), () => { name.value = up(t); goal.focus() }, 'idea')));
-  return [intro('Deep dive', 'A room for one topic. Claude searches the web, paper databases and Hacker News of all years, and puts the best sources in a good reading order. This takes about two minutes.'), form,
+    const show = asked || l?.length === 0 || !!name.value;
+  return [intro('Deep dives', 'A room for one topic. Claude searches the web, paper databases and Hacker News of all years, and puts the best sources in a good reading order. This takes about two minutes. Rooms stay until you delete them.'), l && (show ? form : h('p', {class: 'btns'}, btn('New deep dive', () => { asked = true; redraw(); name.focus() }, 'b main', {id: 'new-room'}))),
     !l ? h('p', {class: 'meta'}, 'Loading…') : l.length > 0 && h('ul', {class: 'rooms'}, l.map(r => { const p = r.picture && h('img', {src: pictureOf({key: r.picture}), alt: '', loading: 'lazy', class: 'fig'}); p && p.addEventListener('error', () => p.remove());
       return h('li', {class: 'room-card'}, h('div', {class: 'room-pic'}, p), btn(r.name, () => go(r.id), 't'), h('p', {}, r.goal || r.intro),
         h('p', {class: r.state === 'failed' ? 'neg' : r.state === 'working' ? 'meta working' : 'meta'}, r.state === 'working' ? (r.step || 'Starting') + '…' : r.state === 'failed' ? r.error : `${w.n(r.items, 'source')}, ${r.done} read`)) }))];
@@ -37,7 +39,7 @@ const row = h('div', {class: 'askrow'}, more, btn('Find more', send, 'b'));
 more.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send() } });
 
 export function roomPage(view, ctx, visible) {
-  const r = store.room, back = btn('All rooms', () => go(null), 'link');
+  const r = store.room, back = btn('All deep dives', () => go(null), 'link');
   if (!r) return [h('p', {}, back), h('p', {class: 'meta'}, 'Loading…')];
   const all = r.parts.map(p => ({...p, items: p.items.map(item).filter(visible)})).filter(p => p.items.length), n = all.flatMap(p => p.items), read = n.filter(i => S(i.key).done).length;
   const open = r.state === 'working' && h('p', {class: 'notice working', role: 'status'}, (r.step || 'Starting') + '…', h('span', {class: 'meta'}, ' About two minutes in total. You can leave this page.'));

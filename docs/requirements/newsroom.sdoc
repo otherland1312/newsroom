@@ -439,6 +439,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-3
 
+[REQUIREMENT]
+UID: R-CORE-10
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Pages in groups
+STATEMENT: >>>
+The header shall show the pages for every day (Today, Hot topics, Everything) and, as a group of its own, the deep dives, which stay for weeks. All other pages and settings shall be behind "More", in the groups "Kept" and "Set-up". All pages in the header shall be visible on a phone without scrolling sideways. "More" shall work with the keyboard, close with Escape, a click beside it and the back gesture. The reader shall be able to switch off the single keys.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026: reorganize the tabs in a professional, accessible way. Deep dives are a special category, on the side and persistent, not a day-to-day thing. Pattern: disclosure navigation of the W3C, WCAG 2.2 criteria 2.1.4 and 2.4.2.
+<<<
+VERIFICATION: >>>
+Browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -1118,12 +1137,12 @@ UID: R-POST-7
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R1
-TITLE: The poster is the default
+TITLE: The poster is the default, and what is shown stays
 STATEMENT: >>>
-When the reader opens an item in the large window, its poster shall start by itself and take the place of the item when it is ready, but not while the reader is in the middle of the text or writes. Until then, and after, the item shall show in a few lines what to take away. It shall not start by itself for mail and videos, for a poster that was deleted, when 85% of the Claude plan is used, or when six are being made. The reader shall be able to switch it off.
+An item that has a poster shall open with it. For another item the quick poster shall start by itself when it is opened, and the item is shown at once. What is on the screen shall change only when the reader does something: a poster that becomes ready is offered in a line whose place is reserved from the start, and nothing moves. This line also opens what to take away, in a few sentences. A poster shall not start by itself for mail and videos, for a poster that was deleted, when 85% of the Claude plan is used, or when six are being made. The reader shall be able to switch it off.
 <<<
 RATIONALE: >>>
-Reader, 27 December 2026: this view should be the default. After the click I want to know what to take away. A poster takes minutes, a few lines take seconds.
+Reader, 27 December 2026: this view should be the default. Reader, 28 December 2026: make it more clean, it is not user friendly if something changes so easily.
 <<<
 VERIFICATION: >>>
 Automated tests. Browser test.
@@ -1137,12 +1156,12 @@ UID: R-POST-8
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R1
-TITLE: A quick version first
+TITLE: A quick poster, and a full one on request
 STATEMENT: >>>
-A new poster shall come in two stages: a quick first version, and then the full poster that builds on it. The full one shall not replace the first under the eyes of a reader who has scrolled into it. What the reader asked for in the chat in between shall be in the full poster too. When the full one fails, the first version stays.
+A new poster shall be a quick one, ready in about a minute. The full poster, which reads the whole source and takes about five minutes, shall be made only when the reader asks for it. The quick one stays in use until the reader presses "Show the full poster", and can be brought back. What the reader asked for in the chat in between shall be in the full poster too. When the full one fails, the quick one stays.
 <<<
 RATIONALE: >>>
-Reader, 27 December 2026: make the poster in stages, a quick first version, then refinement.
+Reader, 27 December 2026: make the poster in stages, a quick first version, then refinement. Reader, 28 December 2026: what opens should be settled. A full poster uses 2 to 8 times as much of the plan as a quick one.
 <<<
 VERIFICATION: >>>
 Automated tests. Browser test. Time measured with real items.
@@ -1158,7 +1177,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Prepared for the list of the day
 STATEMENT: >>>
-After the list of the day is fixed, the server shall prepare the takeaway and the quick poster for its items, one after the other. The full poster shall start when the reader opens the item. Nothing shall be prepared for mail and videos, for items outside of the list, without a Claude plan, or when 60% of the plan is used. A setting of the server shall switch it off.
+After the list of the day is fixed, the server shall prepare the takeaway and the quick poster for its items, one after the other. Nothing shall be prepared for mail and videos, for items outside of the list, without a Claude plan, or when 60% of the plan is used. A setting of the server shall switch it off.
 <<<
 RATIONALE: >>>
 Reader, 27 December 2026: prepare the posters when the articles are fetched, if it is not too expensive.

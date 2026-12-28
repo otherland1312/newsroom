@@ -36,6 +36,7 @@ const fromData = async d => { const [, type, b] = /^data:(image\/(?:png|webp));b
 const src = (s, key) => s.kind === 'figure' ? pictureOf({key}, s.n) : s.kind === 'page' ? `${API}/page?key=${encodeURIComponent(key)}&n=${s.n}` : s.url || `${API}/shown/${s.n}`;
 const places = new Map();      // how far the reader has scrolled a poster. It stays there when the poster changes.
 export const placeOf = (key, to) => { if (to !== undefined) places.set(key, to); return places.get(key) || 0 };
+export const look = () => frame?.contentWindow?.postMessage({look: true}, '*');
 let frame = null, now = null;      // the frame of what Claude made, and what belongs to it
 /* to: {give(thing) for Claude, ask(text), repair(text)} */
 export function onStage(s, key, item, to) {
@@ -46,7 +47,7 @@ export function onStage(s, key, item, to) {
   const fault = h('p', {class: 'stage-foot neg', role: 'alert', hidden: true});
   frame = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: s.title, referrerpolicy: 'no-referrer'});
   now = {s, key, to, fault, frame};
-  return h('div', {class: 'stage-in'}, frame, fault, h('p', {class: 'stage-foot'}, !s.more && h('span', {class: 'meta'}, 'Made by Claude.'), s.more, btn('Show Claude what I see', () => frame?.contentWindow.postMessage({look: true}, '*'), 'link'), !s.more && btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
+  return h('div', {class: 'stage-in'}, frame, fault, s.foot ? s.foot(look) : h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Made by Claude.'), btn('Show Claude what I see', look, 'link'), btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
 }
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;

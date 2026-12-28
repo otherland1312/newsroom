@@ -17,10 +17,11 @@ def ready(client, key=POST):
 
 
 def last():
-    return [m for m in seen if "What should I take away" not in str(m["messages"][-1])][-1]
+    return seen[-1]
 
 
 def make(client, key=POST, wish=""):
+    """The quick one when there is none, otherwise the full one or a new version."""
     r = client.post(V + "/poster", params={"key": key}, json={"wish": wish})
     return r.status_code, ready(client, key)
 
@@ -28,10 +29,13 @@ def make(client, key=POST, wish=""):
 def test_poster_is_made_from_the_whole_source(client, claude):   # R-POST-1, R-POST-2   # noqa: F811
     assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none" and seen == []      # nothing without the reader
     code, p = make(client)
-    assert code == 202 and p["state"] == "ready" and p["title"] == "How a tested agent works" and p["html"].startswith("<style>") and p["cost"] > 0
+    assert code == 202 and p["quick"] and len(seen) == 1
+    code, p = make(client)
+    assert code == 202 and not p["quick"] and p["state"] == "ready" and p["title"] == "How a tested agent works" and p["html"].startswith("<style>") and p["cost"] > 0
     m = last()
     assert "The agent passed the test." in m["messages"][0]["content"][0]["source"]["data"] and "Weak evidence" in str(m["messages"]) and m["output_config"]["effort"] == "high" and m["max_tokens"] > 30000 and not m.get("tools")
     assert by_key(client)[POST]["poster"] and client.get(V + "/ask", params={"key": POST}).json()["messages"] == []      # beside the chat
+    make(client, "arxiv:2612.00001")
     make(client, "arxiv:2612.00001")
     assert last()["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
 
@@ -64,7 +68,8 @@ def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # R-POS
 
 
 def test_poster_with_the_plan(client, plan, monkeypatch):   # R-POST-1   # noqa: F811
-    monkeypatch.setattr(poster, "digest", lambda *a: None)
+    with db.pool.connection() as c:
+        c.execute("insert into poster (item_key, state, html, quick) values (%s, 'ready', '<h1>Quick</h1>', true)", [POST])
     _, p = make(client)
     s = plan()
     a = s["args"]
@@ -103,6 +108,7 @@ def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa
 def test_pages_of_a_very_large_pdf_are_seen(client, claude, monkeypatch):   # R-POST-1   # noqa: F811
     monkeypatch.setattr(reading, "PDF_MOST", 10)
     monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1]\nWe show a method. " * 20)
+    make(client, "arxiv:2612.00001")
     _, p = make(client, "arxiv:2612.00001")
     m = last()["messages"][0]["content"]
     assert p["state"] == "ready" and m[0]["source"]["media_type"] == "text/plain" and sum(b["type"] == "image" for b in m) >= 1 and "pages that you can show" in str(m)
@@ -146,41 +152,40 @@ def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, mo
     assert alone() == 429 and seen == []
     monkeypatch.setattr(poster, "MOST_WAITING", 6)
     assert alone() == 202 and ready(client)["state"] == "ready"
-    for _ in range(100):
-        if d := client.get(V + "/poster", params={"key": POST}).json()["digest"]:
-            break
-        time.sleep(0.02)
-    assert "- It passed the test." in d and "Be careful:" in d and len(seen) == 3 and {m["output_config"]["effort"] for m in seen} == {"low", "high"}
+    p = client.get(V + "/poster", params={"key": POST}).json()
+    d = p["digest"]
+    assert d == "Prepared." and p["quick"] and len(seen) == 1 and seen[0]["output_config"]["effort"] == "low" and "<takeaway>" in str(seen[0]["messages"])
+    assert alone() == 409 and len(seen) == 1      # opened again: nothing starts, also not the full one
     client.delete(V + "/poster", params={"key": POST})
     p = client.get(V + "/poster", params={"key": POST}).json()
     assert p["state"] == "none" and p["unwanted"] and p["digest"] == d and alone() == 409      # deleted: not by itself again
-    assert make(client)[1]["state"] == "ready" and len(seen) == 5      # but with the button
+    assert make(client)[1]["state"] == "ready" and len(seen) == 2      # but with the button
 
 
-def test_quick_version_first_then_the_full_one(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
-    real, states = poster.draw, []
+def test_full_poster_grows_from_the_quick_one_and_can_be_undone(client, claude, monkeypatch):   # R-POST-8, R-POST-6   # noqa: F811
+    _, first = make(client)
+    real = poster.draw
 
-    def draw(key, content, effort, *a):
-        if effort == "high":      # between the two: the first version is there, and the reader wants a change
-            p = client.get(V + "/poster", params={"key": key}).json()
-            states.append((p["state"], p["quick"], bool(p["html"])))
-            poster.from_answer(key, "<poster><replace><old><h2>Try it</h2></old><new><h2>Try it first</h2></new></replace></poster>", "Please rearrange it")
-            states.append("Try it first" in client.get(V + "/poster", params={"key": key}).json()["html"])
+    def draw(key, content, effort, *a):      # while the full one is made, the reader changes the quick one in the chat
+        poster.from_answer(key, "<poster><replace><old><h2>Try it</h2></old><new><h2>Try it first</h2></new></replace></poster>", "Please rearrange it")
+        p = client.get(V + "/poster", params={"key": key}).json()
+        assert (p["state"], p["quick"]) == ("working", True) and "Try it first" in p["html"]
         return real(key, content, effort, *a)
     monkeypatch.setattr(poster, "draw", draw)
     _, p = make(client)
-    assert states == [("working", True, True), True] and p["state"] == "ready" and not p["quick"] and not p["can_go_back"] and "Try it first" in p["html"]
+    assert p["state"] == "ready" and not p["quick"] and "Try it first" in p["html"] and p["can_go_back"]
     quick, full = [m for m in seen if "learning posters" in str(m["system"])]
-    assert quick["output_config"]["effort"] == "low" and "QUICK FIRST VERSION" in str(quick["messages"]) and "Can an agent test itself?" in str(full["messages"])
+    assert "QUICK VERSION" in str(quick["messages"]) and full["output_config"]["effort"] == "high" and "Can an agent test itself?" in str(full["messages"])
+    client.post(V + "/poster/back", params={"key": POST}, json={})
+    p = client.get(V + "/poster", params={"key": POST}).json()
+    assert p["quick"] and "Try it first" in p["html"] and first["html"] != p["html"]      # the quick one, with its change
 
 
-def test_first_version_stays_when_the_full_one_fails(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
-    real = poster.draw
+def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
+    make(client)
 
-    def draw(key, content, effort, *a):
-        if effort == "high":
-            raise poster.code.Failed("The limit is reached.")
-        return real(key, content, effort, *a)
+    def draw(*a):
+        raise poster.code.Failed("The limit is reached.")
     monkeypatch.setattr(poster, "draw", draw)
     _, p = make(client)
     assert p["state"] == "ready" and p["quick"] and p["html"] and "limit" in p["error"]
@@ -206,9 +211,9 @@ def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9,
     assert get("arxiv:2612.00001")["state"] == "none" and len(seen) == 1 and seen[0]["output_config"]["effort"] == "low" and "<takeaway>" in str(seen[0]["messages"])
     p = get()
     assert (p["state"], p["quick"], p["error"]) == ("ready", True, "") and p["html"] and p["digest"].startswith("Prepared.")
-    assert client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code == 202      # opened: the full one grows from it
-    p = ready(client)
-    assert not p["quick"] and not p["can_go_back"] and len(seen) == 2 and seen[-1]["output_config"]["effort"] == "high" and "quick first version of the poster" in str(seen[-1]["messages"])
+    assert client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code == 409 and len(seen) == 1      # opened: it is settled
+    _, p = make(client)
+    assert not p["quick"] and p["can_go_back"] and len(seen) == 2 and seen[-1]["output_config"]["effort"] == "high" and "quick first version of the poster" in str(seen[-1]["messages"])
     claude["https://arxiv.org/pdf/2612.00001"] = pdf
     poster.prepare(["arxiv:2612.00001"])
     assert get("arxiv:2612.00001")["quick"]
