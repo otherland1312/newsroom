@@ -1,0 +1,22 @@
+
+/* The look of the newsroom requirements, on top of StrictDoc: the statement is what you read first, everything else is small. */
+sdoc-node-content[node-view="table"]{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;padding:20px 24px 18px;background:#fff;border:1px solid #dcdcd6;border-radius:6px}
+sdoc-node-content[node-view="table"]::after{display:none}
+sdoc-node-content[node-view="table"]>sdoc-node-title{flex:0 0 100%;padding:0;background:none;outline:0;font-size:1.05rem;font-weight:600;color:#444}
+sdoc-node-content[node-view="table"]>sdoc-node-field-label{flex:0 0 100%;padding:10px 0 0;background:none;font:600 .75rem/1.3 inherit;font-family:inherit;color:#66665f;text-transform:capitalize}
+sdoc-node-content[node-view="table"]>sdoc-node-field{flex:0 0 100%;padding:0;background:none;font-size:.92rem;line-height:1.5;color:#3c3c38}
+/* number, state, priority and release: one row of small labels */
+sdoc-node-field-label:has(+[data-field-label="UID"],+[data-field-label="STATUS"],+[data-field-label="PRIORITY"],+[data-field-label="RELEASE"]){display:none!important}
+sdoc-node-content[node-view="table"]>sdoc-node-field:is([data-field-label="UID"],[data-field-label="STATUS"],[data-field-label="PRIORITY"],[data-field-label="RELEASE"]){flex:0 0 auto;width:max-content;min-width:max-content;padding:1px 9px;border:1px solid #d5d5ce;border-radius:20px;font-size:.78rem;line-height:1.6}
+sdoc-node-content>sdoc-node-field[data-field-label="UID"]{font-weight:700;background:#141414!important;border-color:#141414!important;color:#fff!important}
+[data-status="implemented"]>sdoc-node-field[data-field-label="STATUS"]{background:#e2f3e6!important;border-color:#9fcfaa!important;color:#14532d!important}
+[data-status="approved"]>sdoc-node-field[data-field-label="STATUS"]{background:#e6eefb!important;border-color:#a9c1ea!important;color:#1e3a78!important}
+[data-status="draft"]>sdoc-node-field[data-field-label="STATUS"]{border-style:dashed!important;color:#66665f!important}
+/* the statement */
+sdoc-node-field-label:has(+[data-field-label="STATEMENT"],+[data-field-label="statement"]){display:none!important}
+sdoc-node-content[node-view="table"]>sdoc-node-field:is([data-field-label="STATEMENT"],[data-field-label="statement"]){margin:10px 0 6px;padding:2px 0 2px 18px;border-left:4px solid #2f6fb7;font-size:1.22rem;line-height:1.5;color:#111}
+sdoc-node-content[node-view="table"]>sdoc-node-field :is(p,sdoc-autogen){margin-block:0}
+/* a heading of a chapter is no card */
+sdoc-node-content[node-view="table"]:not(:has(>sdoc-node-field)){padding:26px 0 0;border:0}
+sdoc-node-content[node-view="table"]:not(:has(>sdoc-node-field))>sdoc-node-title{font-size:1.5rem;color:#111}
+sdoc-node-field:is([data-field-label="UID"],[data-field-label="STATUS"],[data-field-label="PRIORITY"],[data-field-label="RELEASE"]) *{container-type:normal!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}

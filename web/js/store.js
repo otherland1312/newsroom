@@ -1,8 +1,11 @@
 /* Data and actions. All views share this file. It draws nothing. */
+/* Requirements: R-CORE-6, R-CORE-9, R-HOST-10, R-POST-7, R-QUA-2 */
 export const API = '/api/v1';
 const client = crypto.randomUUID();
 const EMPTY = {day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
 export const store = {...EMPTY, items: new Map(), order: [], state: {}, remarks: [], sources: null, room: null, rooms: null, roomItems: new Map(), keptItems: new Map(), loaded: false, offline: false, busy: false, caught: '', undo: [], batches: [], outdated: false};
+/* Texts are written with the name of the usual model. Another one is called by its own name. */
+export const named = text => text.replaceAll('Claude', () => store.ai || 'Claude');
 const listeners = new Set();
 export const onChange = f => listeners.add(f);
 export const changed = () => listeners.forEach(f => f());

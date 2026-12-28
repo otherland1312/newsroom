@@ -1,4 +1,5 @@
 """The interface between the background and the views. Version 1. Its description is at /api/v1/docs.json."""
+# Requirements: R-ARC-1, R-ARC-7, R-CORE-1, R-HOST-2, R-HOST-4, R-HOST-10, R-QUA-1, R-QUA-3, R-QUA-7
 import asyncio
 import contextlib
 import hmac
@@ -18,14 +19,14 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, llm, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
 V = f"/api/v{API_VERSION}"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; font-src 'self'; manifest-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-# What Claude makes runs in a frame of its own: no internet, no access to the newsroom, no other page.
+# What the model makes runs in a frame of its own: no internet, no access to the newsroom, no other page.
 STAGE_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; "
              "base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts")
 stop = threading.Event()
@@ -159,7 +160,7 @@ def health():
 
 @app.get(V + "/newsroom")
 def newsroom():
-    return {"api": API_VERSION, "version": __version__, **today.answer()}
+    return {"api": API_VERSION, "version": __version__, "ai": llm.name(), **today.answer()}
 
 
 @app.get(V + "/items/text")
@@ -315,7 +316,7 @@ def discussion(key: str):
 
 @app.get(V + "/page")
 def pdf_page(key: str, n: int):
-    """A page of the PDF that Claude has read, as a picture."""
+    """A page of the PDF that the model has read, as a picture."""
     try:
         b = stage.page(key, n)
     except (OSError, ValueError):

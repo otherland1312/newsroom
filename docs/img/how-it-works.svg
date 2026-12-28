@@ -90,7 +90,7 @@
 <path class="a-human" d="M910,90 V50 H545 V88" marker-end="url(#ah-human)"/>
 <text class="s" x="680" y="42">interests, in plain words</text>
 <rect class="agent" x="460" y="300" width="350" height="110" rx="12"/>
-<text class="b" x="476" y="328">Claude, optional</text>
+<text class="b" x="476" y="328">Claude or another model, optional</text>
 <text class="s" x="476" y="350">Summaries and answers, with quotes from the source</text>
 <text class="s" x="476" y="369">Chat about the day, one item or a room</text>
 <text class="s" x="476" y="388">Deep dive rooms: search, choose, explain why</text>

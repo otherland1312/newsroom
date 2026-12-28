@@ -1,4 +1,5 @@
 """Collect from all sources and store. A source that fails keeps its items."""
+# Requirements: R-CORE-1, R-CORE-5, R-ARC-6, R-BOX-2, R-HOST-7, R-HOST-9
 import datetime as dt
 import logging
 import re

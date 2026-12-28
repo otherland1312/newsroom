@@ -1,4 +1,5 @@
 """Hugging Face: Daily Papers with the trending list, and trending models."""
+# Requirements: R-CORE-1
 import datetime as dt
 import json
 import re

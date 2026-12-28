@@ -1,3 +1,9 @@
+1.18.0, 28 December 2026
+
+New: the language model is an exchangeable part. Beside Claude, any model with a "chat completions" interface works, also one on your own computer. The page then uses its name.
+
+New: the requirements are web pages, with links from each one to its code and its tests. Each version is a release on GitHub.
+
 1.17.0, 28 December 2026
 
 Better: the chat beside an item is only about this item. The chat about the newsroom stays open while you open an item, and is there again, at the same place, when you close it. Only a click on the empty background closes it.

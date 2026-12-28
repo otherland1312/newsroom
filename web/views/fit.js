@@ -1,3 +1,4 @@
+/* Requirements: R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5 */
 /* View: every headline is fitted to its column by the width of its letters. Size = rank, weight and style = kind, width = the fit.
    The fit of a row is measured once and kept. A later drawing uses it while it builds the page, so nothing moves. */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';

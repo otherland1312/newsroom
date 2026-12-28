@@ -1,5 +1,6 @@
 /* Building blocks for views. All outside text goes in as text, never as HTML. */
-import {S, act, copy, fullText, message, pictureOf, wantFigures} from './store.js';
+/* Requirements: R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1 */
+import {S, act, copy, fullText, message, named, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
 
 export function h(tag, props, ...kids) {
@@ -28,8 +29,8 @@ export function actions(i, ctx, style = 'text') {
     i.discussion && ext([w.discussion(i), k('h')], i.discussion.url, c()),
     flip('star', s.star, s.star ? 'Starred' : 'Star', 's'),
     i.full_url && flip('queue', s.queued, s.queued ? 'In NotebookLM' : 'NotebookLM', 'n'),
-    ctx.asking !== i.key && btn([i.talked ? 'Investigate further' : 'Investigate', k('a')], () => ctx.ask(i), b ? 'b' : null, {title: 'Large, with Claude at the side'}),
-    b && ctx.poster && btn([i.poster ? 'Poster' : 'Make a poster', k('p')], () => ctx.poster(i), 'b', {title: 'A large poster that teaches the topic, made by Claude from the whole source'}),
+    ctx.asking !== i.key && btn([i.talked ? 'Investigate further' : 'Investigate', k('a')], () => ctx.ask(i), b ? 'b' : null, {title: named('Large, with Claude at the side')}),
+    b && ctx.poster && btn([i.poster ? 'Poster' : 'Make a poster', k('p')], () => ctx.poster(i), 'b', {title: named('A large poster that teaches the topic, made by Claude from the whole source')}),
     flip('done', s.done, 'Done', 'e'),
     b && btn(['Hide', k('x')], () => ctx.act('hide', i), 'b'),
     b && ctx.dive && btn('Deep dive', () => ctx.dive(i), 'b', {title: 'Open a room about this topic'}));
@@ -45,7 +46,7 @@ function gallery(i, ctx) {
   wantFigures(i);
   if (!i.figures.length) return i.figures_known || i.kind === 'video' ? null : h('p', {class: 'meta'}, 'Looking for figures…');
   return h('div', {class: 'figs'}, i.figures.map(f => {
-    const p = h('img', {src: pictureOf(i, f.position), alt: '', loading: 'lazy', width: f.width, height: f.height}), e = h('figure', {}, h('button', {type: 'button', 'aria-label': 'Show in full size', on: () => zoom(i, f)}, p), (f.caption || ctx.point) && h('figcaption', {}, f.caption, ctx.point && btn('Show Claude', () => ctx.point(i, f), 'link')));
+    const p = h('img', {src: pictureOf(i, f.position), alt: '', loading: 'lazy', width: f.width, height: f.height}), e = h('figure', {}, h('button', {type: 'button', 'aria-label': 'Show in full size', on: () => zoom(i, f)}, p), (f.caption || ctx.point) && h('figcaption', {}, f.caption, ctx.point && btn(named('Show Claude'), () => ctx.point(i, f), 'link')));
     p.addEventListener('error', () => e.remove());
     return e;
   }));

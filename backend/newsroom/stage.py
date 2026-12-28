@@ -1,4 +1,5 @@
 """The stage (R-ASK-10): Claude and the reader show each other things. What Claude may put there, and what the reader puts there."""
+# Requirements: R-ASK-10, R-ASK-11
 import base64
 import binascii
 import html

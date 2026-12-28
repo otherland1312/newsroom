@@ -1,4 +1,5 @@
 /* The page Hot topics: what media and social networks talk about (R-TOP). */
+/* Requirements: R-TOP-1, R-TOP-2, R-TOP-3, R-TOP-5 */
 import {store} from './store.js';
 import {btn, ext, h} from './parts.js';
 import {askPanel} from './ask.js';

@@ -1,4 +1,5 @@
 """All requests to the outside go through here."""
+# Requirements: R-FIG-4, R-QUA-3, R-QUA-5
 import ipaddress
 import socket
 import time

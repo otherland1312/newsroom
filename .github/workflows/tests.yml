@@ -3,10 +3,26 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:      # a release runs them too
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
+  checks:
+    name: Quick checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+      - run: tests/check.sh
   tests:
+    name: Background and browser
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,3 +40,10 @@ jobs:
         with:
           name: results
           path: ${{ runner.temp }}/out
+  image:
+    name: Image for the server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build -f deploy/Dockerfile .

@@ -1,4 +1,5 @@
 """Pictures go through this server: the sources do not see the reader, and the phone gets a small file."""
+# Requirements: R-FIG-3, R-BOX-5, R-HOST-7
 import contextlib
 import hashlib
 import io

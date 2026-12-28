@@ -140,7 +140,7 @@ def plan(claude, monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "AI_CLI", str(Path(__file__).with_name("fake_claude_code.py")))
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
     monkeypatch.setenv("NEWSROOM_PRIVATE", "x")
-    monkeypatch.setattr(ask.code, "_used", {})
+    monkeypatch.setattr(ask.llm.services()["claude_code"], "_used", {})
     return lambda: json.loads((tmp_path / "seen.json").read_text())
 
 

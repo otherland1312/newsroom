@@ -1,4 +1,5 @@
 """The chat about the whole newsroom (R-ASK-8): what the model gets to read, and the marks that lead back to items."""
+# Requirements: R-ASK-8
 import datetime as dt
 
 from . import topics

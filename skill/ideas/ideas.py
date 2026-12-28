@@ -7,6 +7,7 @@ ideas.py add "Title" FILE        save a new draft (FILE - reads the standard inp
 ideas.py report N [--state running|done|dropped] [--note TEXT] [--link TEXT]
 
 Address: NEWSROOM_URL, or one line in ~/.config/newsroom/url. Folder: NEWSROOM_IDEAS, or ~/ways/ideas."""
+# Requirements: R-IDEA-4
 import argparse
 import json
 import os

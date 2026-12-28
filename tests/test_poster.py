@@ -2,7 +2,7 @@
 import time
 
 from fake_claude import seen
-from newsroom import db, fetch, poster, reading, settings
+from newsroom import db, fetch, llm, poster, reading, settings
 from test_ask import KEY, POST, claude, plan   # noqa: F401
 from test_background import V, by_key
 
@@ -142,12 +142,16 @@ def test_a_change_must_fit_exactly():   # R-POST-6
     assert poster.changed("<a><b><b>", one.format("<b>", "x")) is None and poster.changed("<a>", one.format("", "x")) is None and poster.changed("<a>", one.format("<a>", "")) == ""
 
 
+def plan_used(monkeypatch, used, about=llm.about):
+    monkeypatch.setattr(llm, "about", lambda: {**about(), "used": used})
+
+
 def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, monkeypatch):   # R-POST-7, R-ASK-6   # noqa: F811
     def alone():
         return client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code
-    monkeypatch.setattr(poster.code, "used", lambda: {"percent": 90, "window": "week"})
+    plan_used(monkeypatch, {"percent": 90, "window": "week"})
     assert alone() == 429 and seen == []
-    monkeypatch.setattr(poster.code, "used", lambda: None)
+    plan_used(monkeypatch, None)
     monkeypatch.setattr(poster, "MOST_WAITING", 0)
     assert alone() == 429 and seen == []
     monkeypatch.setattr(poster, "MOST_WAITING", 6)
@@ -185,7 +189,7 @@ def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch)
     make(client)
 
     def draw(*a):
-        raise poster.code.Failed("The limit is reached.")
+        raise poster.llm.Failed("The limit is reached.")
     monkeypatch.setattr(poster, "draw", draw)
     _, p = make(client)
     assert p["state"] == "ready" and p["quick"] and p["html"] and "limit" in p["error"]
@@ -197,11 +201,11 @@ def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9,
     poster._failed.clear()
     poster.prepare([POST])
     assert seen == []      # without a plan
-    plan = {**poster.ask.status(), "plan": True}
-    monkeypatch.setattr(poster.ask, "status", lambda: plan)
-    monkeypatch.setattr(poster.code, "used", lambda: {"percent": 70, "window": "week"})
+    with_plan = {**poster.ask.status(), "plan": True}
+    monkeypatch.setattr(poster.ask, "status", lambda: with_plan)
+    plan_used(monkeypatch, {"percent": 70, "window": "week"})
     poster.prepare([POST])
-    monkeypatch.setattr(poster.code, "used", lambda: None)
+    plan_used(monkeypatch, None)
     monkeypatch.setattr(settings, "AI_PREPARE", False)
     poster.prepare([POST])
     assert seen == []

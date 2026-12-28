@@ -1,4 +1,5 @@
 #!/bin/bash
+# Requirements: R-HOST-6
 # Runs in the backup container. One backup a day, kept for 35 days. "backup.sh now" makes one at once.
 set -u
 make() { f=/backups/newsroom-$1.dump; pg_dump -Fc -f "$f.part" && mv "$f.part" "$f" && echo "$f"; }

@@ -767,6 +767,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-ASK-14
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: Exchangeable model
+STATEMENT: >>>
+The language model shall be an exchangeable part of the background. Each kind of service is one file with the same inner interface. The newsroom shall work with Claude, with a plan or a key, and with any model behind a "chat completions" interface, on the own computer or at a service. The page shall call the model by its name. A key shall go only to the service it belongs to. What a model cannot do, such as search the web or see pictures, shall not be asked of it.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026: make the model backend modular, so that it does not have to be Claude.
+<<<
+VERIFICATION: >>>
+Automated test with a simulated service, and with an example service in one new file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -2472,10 +2491,10 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Automated tests
 STATEMENT: >>>
-Each Must requirement shall have an automated test, or a written manual check if automation is not possible. The tests shall run before every update.
+Each Must requirement shall have an automated test, or a written manual check if automation is not possible. The tests shall run before every update, and on GitHub after every change. Each requirement that is built shall have links to its code and its tests.
 <<<
 VERIFICATION: >>>
-`tests/trace.py`: trace from requirement to test. No gap.
+`tests/trace.py`: trace from requirement to code and test. No gap.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2520,7 +2539,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Version and change log
 STATEMENT: >>>
-The page shall show its version. Every version shall have a short list of changes with the requirements and remarks it covers.
+The page shall show its version. Every version shall have a short list of changes with the requirements and remarks it covers, and be a release on GitHub with this list.
 <<<
 VERIFICATION: >>>
 Inspection.

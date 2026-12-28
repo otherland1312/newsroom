@@ -1,4 +1,5 @@
-"""Deep dive rooms (R-ROOM): the best sources about one topic, from all years, chosen and put in order by Claude."""
+"""Deep dive rooms (R-ROOM): the best sources about one topic, from all years, chosen and put in order by the model."""
+# Requirements: R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-5, R-ROOM-6, R-ROOM-7
 import datetime as dt
 import hashlib
 import json
@@ -9,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from psycopg.types.json import Jsonb
 
-from . import ask, code, figures, interests, library, reading
+from . import ask, figures, interests, library, llm, reading
 from .db import pool
 from .text import plain
 from .today import FLAGS, SHORT
@@ -75,7 +76,7 @@ def mark_of(key):
     return hashlib.sha1(key.encode()).hexdigest()[:8]
 
 
-# ---------- Claude ----------
+# ---------- the model ----------
 
 def last_json(text):
     """The last JSON object in a text, also when it stands in a code block."""
@@ -93,21 +94,21 @@ def last_json(text):
     return best
 
 
-def claude(system, prompt, search=False):
+def model(system, prompt, search=False):
     s = ask.status()
     if not s["connected"]:
-        raise code.Failed("Claude is not connected yet.")
-    if not s["plan"] and s["spent"] >= s["limit"]:
-        raise code.Failed(f"The limit of ${s['limit']:.0f} for this month is reached.")
+        raise llm.Failed("No model is connected yet.")
+    if s["paid"] and s["spent"] >= s["limit"]:
+        raise llm.Failed(f"The limit of ${s['limit']:.0f} for this month is reached.")
     text, talk = "", [{"role": "user", "content": prompt}]
-    for e in code.stream(system, talk, search) if s["plan"] else ask.stream(system, talk):
-        if isinstance(e, code.End):
+    for e in llm.ask(system, talk, search=search and s["plan"], wait=400):
+        if isinstance(e, llm.End):
             with pool.connection() as c:
                 c.execute("insert into spent (month, dollars) values (date_trunc('month', current_date), %s) on conflict (month) do update set dollars = spent.dollars + excluded.dollars", [e.dollars])
-        elif e.type == "message_start":
+        elif isinstance(e, llm.Message):
             text = ""      # only the last message counts, the earlier ones go with the searches
-        elif e.type == "content_block_delta" and e.delta.type == "text_delta":
-            text += e.delta.text
+        elif isinstance(e, llm.Text):
+            text += e.text
     return last_json(text)
 
 
@@ -141,7 +142,7 @@ def work(rid, focus=""):
         log.exception("room %s", rid)
         with pool.connection() as c:
             has = c.execute("select 1 from room_item where room_id = %s limit 1", [rid]).fetchone()
-        _set(rid, state="ready" if has else "failed", step="", error=str(ex)[:300] if isinstance(ex, (code.Failed, NothingFound)) else "Something went wrong. The log on the server says more.")
+        _set(rid, state="ready" if has else "failed", step="", error=str(ex)[:300] if isinstance(ex, (llm.Failed, NothingFound)) else "Something went wrong. The log on the server says more.")
 
 
 class NothingFound(Exception):
@@ -158,16 +159,15 @@ def build(rid, focus):
         have = []      # built again from the start
     say = {"name": r["name"], "goal": f"What I want: {r['goal']}\n" if r["goal"] else "", "focus": f"I know the basics by now. This time I want more about: {focus}\n" if focus else ""}
     problem, plan = "", {}
-    token = code.is_token(ask.key())
-    _set(rid, step="Claude searches the web" if token else "Claude plans the search", error="")
+    me = llm.about()
+    token, name = me["plan"], me["name"]
+    _set(rid, step=f"{name} searches the web" if token else f"{name} plans the search", error="")
     try:
-        plan = claude(SCOUT, (FIND if token else TERMS).format(**say), search=token)
-    except ValueError:      # an answer that cannot be read: search with the words of the reader, Claude can still choose
+        plan = model(SCOUT, (FIND if token else TERMS).format(**say), search=token)
+    except ValueError:      # an answer that cannot be read: search with the words of the reader, the model can still choose
         log.warning("room %s: the search plan could not be read", rid)
-    except (code.Failed, OSError) as ex:
+    except (llm.Failed, OSError) as ex:
         problem = str(ex)
-    except ask.anthropic.APIError as ex:
-        problem = f"Claude did not answer ({type(ex).__name__})."
     searches = _texts(plan.get("searches"), 5, 80) or [focus or r["name"]]
     if focus and not plan:
         searches = [f"{r['name']} {focus}"]
@@ -179,14 +179,12 @@ def build(rid, focus):
     marks = {mark_of(k): k for k in found}
     choice = {}
     if not problem:
-        _set(rid, step=f"Claude chooses the best of {len(found)}")
+        _set(rid, step=f"{name} chooses the best of {len(found)}")
         task = MORE.format(focus=focus, have=_have(rid)) if focus else NEW_ROOM
         try:
-            choice = claude(SCOUT, CHOOSE.format(**say, n=len(found), task=task, intro=INTRO if not focus else "empty text", list="\n\n".join(line(k, p) for k, p in found.items())))
-        except (code.Failed, ValueError, OSError) as ex:
-            problem = str(ex) if isinstance(ex, code.Failed) else "Claude's choice could not be read."
-        except ask.anthropic.APIError as ex:
-            problem = f"Claude did not answer ({type(ex).__name__})."
+            choice = model(SCOUT, CHOOSE.format(**say, n=len(found), task=task, intro=INTRO if not focus else "empty text", list="\n\n".join(line(k, p) for k, p in found.items())))
+        except (llm.Failed, ValueError, OSError) as ex:
+            problem = str(ex) if isinstance(ex, llm.Failed) else "The choice of the model could not be read."
     parts, used = [], set()
     for p in choice.get("parts") or []:
         items = []
@@ -198,7 +196,7 @@ def build(rid, focus):
         if items:
             parts.append((plain(str(p.get("title") or "More"), 80), plain(str(p.get("why") or ""), 300), items[:8]))
     if not parts:
-        problem = problem or "Claude's choice could not be read."
+        problem = problem or "The choice of the model could not be read."
         parts = by_numbers(found, focus)
     words = _texts(choice.get("words"), 14, 40)
     with pool.connection() as c:
@@ -246,7 +244,7 @@ def line(k, p):
 
 
 def by_numbers(found, focus=""):
-    """Without Claude: three plain lists."""
+    """Without a model: three plain lists."""
     papers = [k for k in found if found[k]["kind"] in ("paper", "arxiv")]
     year = str(dt.date.today().year - 1)
     cited = sorted(papers[:30], key=lambda k: -found[k]["facts"].get("citations", 0))[:6]

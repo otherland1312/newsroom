@@ -14,7 +14,7 @@ from pathlib import Path
 
 import psycopg
 import pytest
-from newsroom import api, db, fetch, settings, web_get
+from newsroom import db, fetch, settings, web_get
 from test_background import P, V, hn
 from test_sources import ARXIV
 
@@ -245,4 +245,4 @@ def test_only_searches_leave_the_machine(client, net, monkeypatch):   # R-QUA-5
         assert not re.search(r"\b" + re.escape(private) + r"\b", everything), private
     assert "sailing" in everything      # words of own interests are searched for, that is their purpose (R-INT-4)
     code = {f.name for f in (HERE.parent / "backend" / "newsroom").rglob("*.py") if re.search(r"urlopen|build_opener|requests\.|httpx|imaplib|import anthropic|from anthropic", f.read_text())}
-    assert code == {"web_get.py", "fetch.py", "ask.py", "inbox.py"}, code      # every place that can send something
+    assert code == {"web_get.py", "fetch.py", "anthropic_api.py", "openai_compatible.py", "inbox.py"}, code      # every place that can send something

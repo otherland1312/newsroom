@@ -1,8 +1,8 @@
 """What the model gets to read: the item itself, not only the teaser (R-ASK-3)."""
+# Requirements: R-ASK-3
 import hashlib
 import json
 import re
-import urllib.parse
 
 from . import db, figures, settings, web_get
 from .text import plain

@@ -1,3 +1,4 @@
+# Requirements: R-CORE-1, R-INT-4
 import logging
 import re
 import time

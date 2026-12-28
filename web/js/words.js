@@ -1,4 +1,5 @@
 /* The background gives codes and numbers. Here they become words. A view may use its own words instead. */
+/* Requirements: R-CORE-3 */
 /* A kind that is not named here shows its own name. */
 export const KIND = new Proxy({hf: 'HF paper', arxiv: 'arXiv paper', model: 'Model', article: 'Article', substack: 'Substack', newsletter: 'Newsletter', paper: 'Paper', video: 'Video', hn: 'Hacker News'}, {get: (o, k) => o[k] ?? (typeof k === 'string' ? k[0].toUpperCase() + k.slice(1) : undefined)});
 export const n = (c, w) => c.toLocaleString('en-GB') + ' ' + w + (c === 1 ? '' : 's');

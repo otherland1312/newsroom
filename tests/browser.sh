@@ -9,6 +9,7 @@ one() {
   v=$1; port=$2; db=browser_$v; prof=$(mktemp -d)
   .venv/bin/python ../tests/fake_claude.py $((port + 200)) & k=$!; echo test-key > "$prof/key"
   export NEWSROOM_AI_URL=http://127.0.0.1:$((port + 200)) NEWSROOM_AI_SECRET=$prof/key NEWSROOM_DATABASE=postgresql://newsroom:newsroom@127.0.0.1:55432/$db NEWSROOM_DEV=1 NEWSROOM_OFFLINE=1 NEWSROOM_EARS=${EARS:-$(realpath ../tests/fake_ears)} NEWSROOM_FETCH_EVERY=0 NEWSROOM_CACHE=${PICTURES:-$out/cache-$v}
+  [ $v != page ] || export NEWSROOM_AI_NAME=Tiny      # there the name of another model is checked
   .venv/bin/python ../tests/seed_room.py
   .venv/bin/uvicorn newsroom.api:app --port $port --log-level warning > "$out/server-$v.log" 2>&1 & s=$!
   "$chrome" $CHROME_ARGS --use-fake-ui-for-media-stream --use-fake-device-for-media-stream ${VOICE:+--use-file-for-fake-audio-capture=$VOICE} --remote-debugging-port=$((port + 100)) --user-data-dir="$prof" about:blank > /dev/null 2>&1 & c=$!

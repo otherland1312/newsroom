@@ -1,6 +1,7 @@
 /* The stage (R-ASK-10): what Claude shows the reader, and what the reader shows Claude. */
+/* Requirements: R-ASK-10, R-ASK-11, R-POST-4 */
 import {btn, ext, h} from './parts.js';
-import {API, byMark, pictureOf} from './store.js';
+import {API, byMark, named, pictureOf} from './store.js';
 import {when} from './words.js';
 
 /* ---------- what is in an answer ---------- */
@@ -43,17 +44,17 @@ export function onStage(s, key, item, to) {
   frame = now = null;
   if (s.kind === 'discussion') return discussion(s, s.n ? byMark(s.n) : item);
   if (s.kind !== 'made') return shownPicture(s, key, item, to);
-  if (!s.whole) return h('div', {class: 'stage-in'}, s.wait || h('p', {class: 'stage-wait working'}, s.live ? `Claude is making “${s.title}”…` : `“${s.title}” was not finished. Ask Claude to show it again.`));
+  if (!s.whole) return h('div', {class: 'stage-in'}, s.wait || h('p', {class: 'stage-wait working'}, s.live ? named(`Claude is making “${s.title}”…`) : named(`“${s.title}” was not finished. Ask Claude to show it again.`)));
   const fault = h('p', {class: 'stage-foot neg', role: 'alert', hidden: true});
   frame = h('iframe', {src: '/stage.html', sandbox: 'allow-scripts', title: s.title, referrerpolicy: 'no-referrer'});
   now = {s, key, to, fault, frame};
-  return h('div', {class: 'stage-in'}, frame, fault, s.foot ? s.foot(look) : h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Made by Claude.'), btn('Show Claude what I see', look, 'link'), btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
+  return h('div', {class: 'stage-in'}, frame, fault, s.foot ? s.foot(look) : h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, named('Made by Claude.')), btn(named('Show Claude what I see'), look, 'link'), btn('Start again', e => { e.currentTarget.closest('.stage-in').replaceWith(onStage(s, key, item, to)) }, 'link')));
 }
 addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || typeof e.data !== 'object' || !e.data) return;
   const n = now, d = e.data, words = (x, most) => typeof x === 'string' ? x.slice(0, most) : '';
   if (d.ready && !n.sent) { n.sent = true; const html = await whole(n.s, n.key); if (now === n) n.frame.contentWindow?.postMessage({html}, '*') }
-  if (d.fault && n.fault.hidden) { const t = words(d.fault, 300); n.fault.hidden = false; n.fault.replaceChildren('This does not work: ' + t + ' ', btn('Ask Claude to repair it', () => n.to.repair(`“${n.s.title}” on the stage has a fault: ${t}. Repair it and show it again.`), 'link')) }
+  if (d.fault && n.fault.hidden) { const t = words(d.fault, 300); n.fault.hidden = false; n.fault.replaceChildren('This does not work: ' + t + ' ', btn(named('Ask Claude to repair it'), () => n.to.repair(`“${n.s.title}” on the stage has a fault: ${t}. Repair it and show it again.`), 'link')) }
   if (d.ask) n.to.ask(words(d.ask, 500));
   if (d.source) n.to.source?.(words(d.source, 400));
   if (typeof d.at === 'number' && n.s.id === 'poster') places.set(n.key, d.at);
@@ -70,7 +71,7 @@ function shownPicture(s, key, item, to) {
   img.addEventListener('pointermove', e => { if (!a) return; const [x, y, w, t] = area(at(e)); box.hidden = false; for (const [k, v] of Object.entries({left: img.offsetLeft + x * img.offsetWidth, top: img.offsetTop + y * img.offsetHeight, width: w * img.offsetWidth, height: t * img.offsetHeight})) box.style.setProperty(k, v + 'px') });
   img.addEventListener('pointerup', async e => { if (!a) return; const b = area(at(e)); a = null; if (b[2] < .01 || b[3] < .01) { box.hidden = true; return } to.give({label: 'a marked part of ' + name, ...await shrink(img, b)}) });
   img.addEventListener('pointercancel', () => { a = null; box.hidden = true });
-  return h('div', {class: 'stage-in'}, h('div', {class: 'stage-scroll'}, hold, cap && h('p', {class: 'meta'}, cap)), h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Drag over a part to show it to Claude.'), btn('Show Claude all of it', async () => to.give({label: name, ...await shrink(img)}), 'link')));
+  return h('div', {class: 'stage-in'}, h('div', {class: 'stage-scroll'}, hold, cap && h('p', {class: 'meta'}, cap)), h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, named('Drag over a part to show it to Claude.')), btn(named('Show Claude all of it'), async () => to.give({label: name, ...await shrink(img)}), 'link')));
 }
 
 const site = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } };
@@ -79,7 +80,7 @@ export const linked = (t, short) => t.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)
 const comment = (c, depth, op) => h('details', {class: 'hn' + (depth > 7 ? ' deep' : ''), open: true, 'data-by': c.by}, h('summary', {}, h('b', {}, c.by || 'deleted'), c.by && c.by === op && h('span', {class: 'op'}, 'posted this'), h('span', {class: 'meta'}, [c.at && when(c.at), c.answers > 0 && (c.answers === 1 ? '1 answer' : c.answers + ' answers')].filter(Boolean).join(' · '))),
   c.text.map(([kind, t]) => kind === 'code' ? h('pre', {}, t) : h('p', {class: /^>/.test(t) ? 'said' : null}, linked(t))), c.below.map(x => comment(x, depth + 1, op)));
 function discussion(s, item) {
-  const box = h('div', {class: 'stage-scroll stage-talk', tabindex: '0'}, h('p', {class: 'stage-wait working'}, 'Getting the discussion…')), foot = h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, 'Click a name to fold a thread. Select a passage to show it to Claude.'));
+  const box = h('div', {class: 'stage-scroll stage-talk', tabindex: '0'}, h('p', {class: 'stage-wait working'}, 'Getting the discussion…')), foot = h('p', {class: 'stage-foot'}, h('span', {class: 'meta'}, named('Click a name to fold a thread. Select a passage to show it to Claude.')));
   const say = t => box.replaceChildren(h('p', {class: 'stage-wait'}, t));
   (async () => {
     if (!item) return say('This item is not in the newsroom any more.');

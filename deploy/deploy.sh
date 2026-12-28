@@ -1,4 +1,5 @@
 #!/bin/bash
+# Requirements: R-HOST-8
 # Install or update the newsroom on the server: backup, new version, health check. Goes back by itself if the new version does not start.
 # deploy/deploy.sh          install or update
 # deploy/deploy.sh test     the same, but run all tests first (needs Docker, uv, Node and a headless Chromium here)

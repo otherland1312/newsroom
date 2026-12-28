@@ -1,5 +1,6 @@
 /* The page Ideas (R-IDEA): handovers from conversations. They are read, changed and approved here. The work happens elsewhere and reports back. */
-import {store, changeIdea, deleteIdea, message} from './store.js';
+/* Requirements: R-IDEA-2, R-IDEA-3 */
+import {store, changeIdea, deleteIdea, message, named} from './store.js';
 import {btn, ext, h} from './parts.js';
 import * as w from './words.js';
 
@@ -48,5 +49,5 @@ export function ideasPage(intro, end) {
     run > RUN && h('p', {class: 'notice'}, `${run} ideas are running at the same time. Finish or drop one before you start the next.`),
     old > 0 && h('p', {class: 'notice'}, `${w.n(old, 'draft')} did not change for 30 days. Still interesting?`),
     l.length ? Object.entries(STATE).map(([s, [name, text]]) => { const some = l.filter(i => i.state === s); return some.length > 0 && h('section', {class: 'ideas-part'}, h('h2', {class: 'h'}, name), text && h('p', {class: 'meta'}, text), some.map(card)) })
-      : end('No ideas yet', 'Talk with Claude about an item. Ask what exists already and what is missing. Then press “Make this an idea”.')];
+      : end('No ideas yet', named('Talk with Claude about an item. Ask what exists already and what is missing. Then press “Make this an idea”.'))];
 }

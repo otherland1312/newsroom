@@ -1,0 +1,29 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: The tag is the version of the program
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' backend/pyproject.toml)"
+      - name: Requirements of this version, to keep
+        run: docs/requirements/render.sh requirements && zip -qr "newsroom-requirements-$GITHUB_REF_NAME.zip" requirements
+      - name: Notes from the list of changes
+        run: python3 tests/notes.py "$GITHUB_REF_NAME" > notes.md && cat notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Newsroom ${GITHUB_REF_NAME#v}" --notes-file notes.md "newsroom-requirements-$GITHUB_REF_NAME.zip"
+        env:
+          GH_TOKEN: ${{ github.token }}

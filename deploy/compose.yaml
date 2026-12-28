@@ -1,3 +1,4 @@
+# Requirements: R-HOST-1, R-HOST-3, R-HOST-7
 # The newsroom on the server. Settings with private values are in private.env, which stays there. See private.env.example.
 name: newsroom
 services:
@@ -23,6 +24,12 @@ services:
       NEWSROOM_INBOX_USER: ${INBOX_USER:-}
       NEWSROOM_INBOX_FOLDER: ${INBOX_FOLDER:-INBOX}
       NEWSROOM_AI_MODEL: ${AI_MODEL:-}
+      NEWSROOM_AI_SERVICE: ${AI_SERVICE:-}
+      NEWSROOM_AI_URL: ${AI_URL:-}
+      NEWSROOM_AI_NAME: ${AI_NAME:-}
+      NEWSROOM_AI_PRICE: ${AI_PRICE:-}
+      NEWSROOM_AI_CONTEXT: ${AI_CONTEXT:-}
+      NEWSROOM_AI_IMAGES: ${AI_IMAGES:-0}
       NEWSROOM_AI_LIMIT: ${AI_LIMIT:-}
       NEWSROOM_AI_PREPARE: ${AI_PREPARE:-1}
       NEWSROOM_LANGUAGES: ${LANGUAGES:-}

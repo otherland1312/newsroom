@@ -1,4 +1,5 @@
 """Search by topic instead of by day (R-ROOM-2): paper databases, Hacker News, Wikipedia. Everything here is free and needs no login."""
+# Requirements: R-ROOM-2
 import html
 import json
 import logging
@@ -98,7 +99,7 @@ def look_at(p):
 
 
 def gather(searches, found, step=lambda t: None):
-    """searches: short texts. found: addresses from Claude's web search, [{title, url, why}]. Returns {key: candidate}, best first, and the places that failed."""
+    """searches: short texts. found: addresses from the web search of the model, [{title, url, why}]. Returns {key: candidate}, best first, and the places that failed."""
     step("Searching papers and discussions")
     failed, lists = set(), []
 

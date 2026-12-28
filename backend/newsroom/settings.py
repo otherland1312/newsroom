@@ -27,7 +27,12 @@ EARS = os.environ.get("NEWSROOM_EARS", "")                      # folder with th
 LANGUAGES = [x.strip() for x in os.environ.get("NEWSROOM_LANGUAGES", "").lower().split(",") if x.strip()]      # that the reader speaks, beside those of the browser
 AI_PREPARE = os.environ.get("NEWSROOM_AI_PREPARE", "1") != "0"      # quick posters for the list of the day, only with a Claude plan
 AI_CLI = os.environ.get("NEWSROOM_AI_CLI", "")                  # only for tests: a simulated Claude Code
-AI_URL = os.environ.get("NEWSROOM_AI_URL", "")                  # only for tests: a simulated model
+AI_SERVICE = os.environ.get("NEWSROOM_AI_SERVICE", "")          # a file name in llm/. Empty: the one that the key belongs to
+AI_URL = os.environ.get("NEWSROOM_AI_URL", "")                  # address of the interface. Empty: that of Anthropic
+AI_NAME = os.environ.get("NEWSROOM_AI_NAME", "")                # how the page calls the model
+AI_PRICE = tuple(float(x) for x in os.environ.get("NEWSROOM_AI_PRICE", "").split(",") if x.strip())      # dollars for a million tokens: in,out
+AI_CONTEXT = int(os.environ.get("NEWSROOM_AI_CONTEXT") or 100_000)      # tokens that the model can take, for openai_compatible
+AI_IMAGES = os.environ.get("NEWSROOM_AI_IMAGES", "0") == "1"    # the model can see pictures, for openai_compatible
 
 
 def rules():

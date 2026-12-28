@@ -1,4 +1,5 @@
 """RSS and Atom: blogs, Substacks and YouTube channels."""
+# Requirements: R-CORE-1, R-QUA-3
 import html
 import re
 import urllib.parse

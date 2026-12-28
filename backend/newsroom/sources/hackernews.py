@@ -1,3 +1,4 @@
+# Requirements: R-CORE-1, R-CORE-8
 import json
 import re
 import time

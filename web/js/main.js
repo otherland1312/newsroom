@@ -1,6 +1,7 @@
 /* The shell: header, pages, keys. It finds the views by itself: a file in /views is a view. */
+/* Requirements: R-ARC-8, R-ASK-9, R-CORE-10, R-POST-4, R-POST-5, R-POST-7 */
 import * as st from './store.js';
-import {store, S, act} from './store.js';
+import {store, S, act, named} from './store.js';
 import {btn, detail, h, readable} from './parts.js';
 import * as w from './words.js';
 import {drawPins, picking, remarksPage, startRemark, togglePins} from './remarks.js';
@@ -197,7 +198,7 @@ function posterLine(i) {
   const p = st.posters.get(i.key), open = away && p?.digest;
   return h('div', {class: 'poster-line'}, h('div', {class: 'row'}, h('span', {}, p?.digest && btn('What to take away', () => { away = !away; fillStage() }, 'link', {'data-f': 'away', 'aria-expanded': String(!!open), 'aria-controls': 'takeaway'})),
     h('span', {class: 'state'}, p?.html ? btn('Show the poster', () => put('poster'), 'b', {'data-f': 'show'}) : posterState(i))),
-    open && h('section', {id: 'takeaway', class: 'takeaway', 'aria-label': 'What to take away'}, h('div', {class: 'txt'}, readable(p.digest)), h('p', {class: 'meta'}, 'Written by Claude from the source.')));
+    open && h('section', {id: 'takeaway', class: 'takeaway', 'aria-label': 'What to take away'}, h('div', {class: 'txt'}, readable(p.digest)), h('p', {class: 'meta'}, named('Written by Claude from the source.'))));
 }
 /* The poster as a thing on the stage. p.shown: what the reader still sees, while a new one waits. */
 function posterOf(i) {
@@ -212,7 +213,7 @@ function posterFoot(i, p, look) {
   const slot = p.shown ? b(whole ? 'Show the full poster' : 'Show the new version', 'slot', () => { showNew(i); placeOf(i.key, 0); fillStage(); $('#story .stage')?.focus({preventScroll: true}) }, 'b main')
     : busy ? h('span', {class: 'meta'}, p.quick ? 'Making the full poster, about 5 minutes' : 'Making the new version, about 5 minutes')
     : p.error ? [h('span', {class: 'why', title: p.error}, p.error), p.quick && b('Try again', 'slot', anew)] : p.quick ? b('Make the full poster', 'slot', anew, 'b') : null;
-  const act = f => () => { closeMore(); f() }, more = [i.discussion && b('Discussion', 'talk', act(() => source(i, 'discussion'))), b('Show Claude what I see', 'look', act(look)), !busy && p.can_go_back && b('Undo the last change', 'undo', act(() => st.posterBack(i.key))),
+  const act = f => () => { closeMore(); f() }, more = [i.discussion && b('Discussion', 'talk', act(() => source(i, 'discussion'))), b(named('Show Claude what I see'), 'look', act(look)), !busy && p.can_go_back && b('Undo the last change', 'undo', act(() => st.posterBack(i.key))),
     !busy && !p.quick && b('Make it anew', 'anew', act(() => { if (confirm('Make this poster anew? It takes some minutes. The present one stays until then.')) anew() })), !busy && b('Delete the poster', 'delete', act(() => { if (confirm('Delete this poster?')) { put(null); st.deletePoster(i.key) } }))];
   return h('div', {class: 'stage-foot poster-foot' + (p.shown ? ' waits' : '')}, b('Ask or change', 'ask', () => talkAbout(i, () => prepareQuestion(chatKey(), '')), 'b'), i.url && b(['Open the original'], 'original', () => source(i, ''), 'b'), h('div', {class: 'slot' + (slot ? '' : ' empty')}, slot),
     h('div', {class: 'more-up'}, b('More', 'more', () => { moreOnPoster = !moreOnPoster; fillStage() }, 'b', {'aria-expanded': String(moreOnPoster), 'aria-controls': 'poster-more'}), moreOnPoster && h('div', {id: 'poster-more', class: 'panel'}, more)));
@@ -268,11 +269,11 @@ onStageNews({open: (key, id) => {
   fillStage();
 }});
 /* A passage of the item: select it, and show it to Claude. */
-const pass = h('button', {type: 'button', id: 'pass', hidden: true}, 'Show Claude');
+const pass = h('button', {type: 'button', id: 'pass', hidden: true}, named('Show Claude'));
 pass.addEventListener('pointerdown', e => e.preventDefault());
 pass.addEventListener('click', () => { const t = String(getSelection()).trim(), i = st.item(current), talk = !!getSelection().anchorNode?.parentElement?.closest('.stage-talk'); pass.hidden = true; getSelection().removeAllRanges(); if (!t || !i) return; if (!isDocked()) { dockChat($('#story'), i); fillStory() } giveClaude(chatKey(), {label: 'a passage from ' + (talk ? 'the discussion on Hacker News' : '“' + i.title + '”'), text: t.slice(0, 4000)}) });
 document.addEventListener('selectionchange', () => {
-  const g = getSelection(), m = [...document.querySelectorAll('#story .story-main, #story .stage-talk')].find(x => x.contains(g.anchorNode)), r = m && !g.isCollapsed && m.contains(g.focusNode) && String(g).trim().length > 2 && g.getRangeAt(0).getBoundingClientRect(); pass.hidden = !r;
+  const g = getSelection(), m = [...document.querySelectorAll('#story .story-main, #story .stage-talk')].find(x => x.contains(g.anchorNode)), r = m && !g.isCollapsed && m.contains(g.focusNode) && String(g).trim().length > 2 && g.getRangeAt(0).getBoundingClientRect(); pass.hidden = !r; pass.textContent = named('Show Claude');
   if (r) { if (pass.parentElement !== $('#story')) $('#story').append(pass); pass.style.setProperty('left', Math.max(8, Math.min(innerWidth - 130, r.right - 60)) + 'px'); pass.style.setProperty('top', Math.max(8, Math.min(innerHeight - 50, r.bottom + 8)) + 'px') }
 });
 const rescueToast = () => { const t = $('#toast'); if (t.closest('dialog')) body.append(t) };
@@ -292,7 +293,7 @@ async function setView(id) {
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
 
-const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with Claude at the side'], ['p', 'poster: learn the topic of the item'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
+const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the details'], ['h', 'open the Hacker News discussion'], ['a', 'investigate: the item large, with the chat at the side'], ['p', 'poster: learn the topic of the item'], ['e', 'done'], ['s', 'star'], ['n', 'add to the NotebookLM list'], ['b', 'copy the list and open NotebookLM'], ['c', 'copy one link'], ['x', 'hide'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
 function help() { box('Keys', h('dl', {}, KEYS.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))) }
 async function changes() { box('What changed', h('p', {class: 'pre'}, await (await fetch('/changes.txt')).text())) }
 function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), content, btn('Close', () => d.close(), 'b')); d.addEventListener('close', () => { rescueToast(); d.remove() }); body.append(d); d.showModal() }

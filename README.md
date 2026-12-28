@@ -3,6 +3,9 @@
 **A private front page for one reader. A short list every day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read. Every source can be changed, and Claude helps when you want to go deeper.**
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/otherland1312/newsroom)](../../releases)
+[![Requirements](../../actions/workflows/requirements.yml/badge.svg)](https://otherland1312.github.io/newsroom/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 <p align="center">
 <img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows the picks.">
@@ -11,10 +14,10 @@
 <sub>All screenshots show the demo. Its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start it yourself with one command: `demo/run.sh`.</sub>
 
 - **Yours:** open source (MIT), on your own small server, for one reader. No ads, no tracking.
-- **Modular:** sources, interests, rules and looks can each be changed without touching the rest.
+- **Modular:** sources, interests, rules, looks and the language model can each be changed without touching the rest.
 - **Your amount:** you decide how many picks you want to see a day, from 5 to 40. Each one says why it is there.
 - **Deep dives:** name a topic and get a room for it, with the best articles and papers of any age in reading order. It stays, apart from the news of the day.
-- **Checkable:** no model decides what you see. Claude is optional and shows where its claims come from.
+- **Checkable:** no model decides what you see. Claude, or another model, is optional. Claude shows where its claims come from.
 
 [The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
 
@@ -60,13 +63,15 @@ The newsroom is made of parts that do not know each other. You can change one an
 | Change how points are given and how the picks are shared between kinds | [`rules.json`](backend/config/rules.json) | A text file |
 | Change which outlets count for Hot topics | [`topics.json`](backend/config/topics.json) | A text file |
 | Add a new kind of source, for example another forum or a library | One Python file. [This guide](backend/newsroom/sources/README.md) has a complete example of about ten lines. | One file |
+| Use another language model than Claude, also one on your own computer | `./server.sh model` on the server asks for its address. [This guide](backend/newsroom/llm/README.md) says what then is different. | No |
+| Connect a kind of model that is not there yet | One Python file. The same guide has an example. | One file |
 | Make a new look | One JavaScript file and one CSS file. [This guide](web/views/README.md) shows how. | Two files |
 
 It comes with 41 sources: blogs, Substacks, YouTube channels, arXiv, Hugging Face papers and models, and Hacker News. **They are about AI, because that is what it was built for.** For another field, change the interests and sources on the page. Two searches are in files: the one for arXiv in `rules.json`, and the words for Hacker News in [`sources.json`](backend/config/sources.json), which is read only at the first start.
 
 ## What it does
 
-The daily page is the core. It works without Claude.
+The daily page is the core. It works without a language model. For the rest this page says Claude, because it was built and tested with Claude. [Other models](backend/newsroom/llm/README.md) can take its place, with fewer abilities.
 
 | | |
 |---|---|
@@ -156,8 +161,9 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **Rules choose, not a model.** Points for the source, the topic, other readers, the age and your own stars. They are in [`rules.json`](backend/config/rules.json).
 - **Background and views are separate.** The [background](backend/newsroom) does not know how things look. A new file in [`web/views`](web/views) is a new look.
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources). The newsroom finds it by itself, and nothing else has to change.
+- **Each kind of model is one file** in [`llm`](backend/newsroom/llm). There is one for a Claude plan, one for the key of Anthropic, and one for every "chat completions" interface, such as Ollama or OpenAI.
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
-- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [This table](docs/requirements/TESTS.md) shows the tests for each one.
+- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland1312.github.io/newsroom/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
 
 ## Try it
 
@@ -185,6 +191,7 @@ It runs in Docker Compose on a small server that is always on. [Tailscale](https
 | The same, but run all tests first | `deploy/deploy.sh test` |
 | Go back one version | `deploy/deploy.sh back` |
 | Connect Claude, with a token of your plan or an API key | on the server: `./server.sh claude` |
+| Connect another model, also one on your own computer | on the server: `./server.sh model` |
 | Connect a mailbox for newsletters, read only | on the server: `./server.sh inbox` |
 | Restore the last backup into a test database and compare | on the server: `./server.sh restore-test` |
 | State | on the server: `./server.sh status` |
@@ -212,6 +219,7 @@ The newsroom itself costs nothing. Claude is optional. With a token of a Claude 
 - Passwords and tokens stay in files on your server. They are not in the database, the backups or the logs.
 - Without a token, nothing goes to Anthropic. With one, your questions and the texts they need go there.
 - Two things then happen without a question. When you open an item, its text goes to Claude for a quick poster. You can switch this off under "More". With a token of a Claude plan, the server also prepares these posters for the list of the day. `AI_PREPARE=0` in `private.env` switches that off.
+- With another model, all this goes to the address that you gave, and nothing to Anthropic. When the model runs on your own computer, it stays there.
 - Mail goes to Claude only when you ask about it.
 - To build a room, your topic goes to the libraries as search words.
 - When Claude searches the web, its search words go to the search service of Anthropic. You see them while it searches.
@@ -232,11 +240,15 @@ The newsroom itself costs nothing. Claude is optional. With a token of a Claude 
 tests/all.sh
 ```
 
-Tests of the background, and checks in a real browser for each of the six looks. They use the invented items of the demo, so the news of the day does not change the result. They need Docker, uv, Node and a headless Chromium (`npx playwright install chromium-headless-shell`). GitHub runs them for each change.
+Tests of the background, and checks in a real browser for each of the six looks. They use the invented items of the demo, so the news of the day does not change the result. They need Docker, uv, Node and a headless Chromium (`npx playwright install chromium-headless-shell`). GitHub runs them for each change. `tests/check.sh` has the quick checks only and takes a few seconds.
 
-- **Requirements:** each test names the requirement it checks. The run stops when something that is built has no test and no written manual check. The result is [this table](docs/requirements/TESTS.md), open manual checks included.
+- **Requirements:** each test and each source file names its requirements. The run stops when something that is built has no code, or no test and no written manual check. The result is [this table](docs/requirements/TESTS.md), open manual checks included.
 - **No steps back:** `tests/interface.json` records what the looks rely on. A change that takes something away fails.
 - **On your server:** `tests/server.sh` checks the address, that there is no other door, the restart, and that a backup can be read back.
+
+## Versions
+
+Each version is a [release](../../releases) with what is new in it, and its requirements to download. A release is made only when all tests pass. The numbers follow [Semantic Versioning](https://semver.org): the first for a change that breaks something, the second for something new, the third for a repair. The full list is in [`changes.txt`](web/changes.txt).
 
 ## How it was made
 

@@ -1,4 +1,5 @@
-"""A poster that teaches the topic of an item (R-POST). A Claude of its own makes it, beside the chat: a quick one for each item that is opened or on the list of the day, and a full one from the whole source when the reader asks for it."""
+"""A poster that teaches the topic of an item (R-POST). A model of its own makes it, beside the chat: a quick one for each item that is opened or on the list of the day, and a full one from the whole source when the reader asks for it."""
+# Requirements: R-POST-1, R-POST-2, R-POST-3, R-POST-6, R-POST-7, R-POST-8, R-POST-9
 import base64
 import contextlib
 import logging
@@ -8,9 +9,8 @@ import time
 
 from psycopg.types.json import Jsonb
 
-from . import ask, code, db, figures, pictures, reading, settings, stage
-from .ask import Refused, anthropic
-from .code import End
+from . import ask, db, figures, llm, pictures, reading, settings, stage
+from .ask import Refused
 from .text import plain
 
 log = logging.getLogger("newsroom")
@@ -138,8 +138,8 @@ def start(key, wish="", alone=False):
     """The quick poster when there is none, otherwise the full one or a new version. alone: it starts because the reader opened the item (R-POST-7). Then only the quick one, and it holds back when much is used or waiting already."""
     s = ask.status()
     if not s["connected"]:
-        raise Refused(409, "Claude is not connected yet.")
-    if not s["plan"] and s["spent"] >= s["limit"]:
+        raise Refused(409, "No model is connected yet.")
+    if s["paid"] and s["spent"] >= s["limit"]:
         raise Refused(402, f"The limit of ${s['limit']:.0f} for this month is reached.")
     if key.startswith(("news:", "topics:", "room:")):
         raise Refused(422, "A poster is made about one item.")
@@ -170,7 +170,7 @@ To change it, write in your answer:
 - Each old piece must be in the HTML exactly once, letter by letter. Take a short one that is unique, such as an opening tag. With empty <new></new> it goes away. To add something, repeat the old piece together with the new one.
 - To move a section, change its place in the grid or its order in the style. Do not write it again.
 - Several <replace> in one <poster> are done in this order. Keep the look, the colours and the rules of the poster: no outside files, var(--c1) and so on, works at 390 wide, <a data-source="page:5"> or "text:exact words" or "figure:2" to the original, <button data-ask="question"> for a question to you.
-- When nearly everything shall be different, or when there is no poster yet and the reader wants one, write only <poster wish="What the reader wants, in full sentences"/>. A second Claude then makes it anew, which takes some minutes.
+- When nearly everything shall be different, or when there is no poster yet and the reader wants one, write only <poster wish="What the reader wants, in full sentences"/>. A second model then makes it anew, which takes some minutes.
 Say in one or two sentences what you changed and where. Do not describe the HTML, and do not show it."""
 
 
@@ -249,13 +249,13 @@ TAKEAWAY = re.compile(r"<takeaway>(.*?)</takeaway>", re.S)
 
 
 def draw(key, content, effort, most, wait):
-    """One poster from Claude: title, content, and the end of the answer. Tells the steps."""
+    """One poster from the model: title, content, and the end of the answer. Tells the steps."""
     text, end, said, last, told = "", None, "", 0, False
-    for e in (code.stream if code.is_token(ask.key()) else ask.stream)(SYSTEM, [{"role": "user", "content": content}], effort=effort, most=most, wait=wait):
-        if isinstance(e, End):
+    for e in llm.ask(SYSTEM, [{"role": "user", "content": content}], effort=effort, most=most, wait=wait):
+        if isinstance(e, llm.End):
             end = e
-        elif e.type == "content_block_delta" and e.delta.type == "text_delta":
-            text += e.delta.text
+        elif isinstance(e, llm.Text):
+            text += e.text
             if not told and (t := TAKEAWAY.search(text)):      # it comes first, the drawing takes longer
                 told = True
                 _set(key, digest=t[1].strip().replace("\x00", "")[:3000])
@@ -265,7 +265,7 @@ def draw(key, content, effort, most, wait):
     spent(end)
     made = cut(text)
     if not made:
-        raise code.Failed("Claude declined to make this poster." if end.stop == "refusal" else "The poster became too long and was not finished. Try again." if end.stop == "max_tokens" else "Claude did not finish the poster. Try again.")
+        raise llm.Failed("The model declined to make this poster." if end.stop == "refusal" else "The poster became too long and was not finished. Try again." if end.stop == "max_tokens" else "The model did not finish the poster. Try again.")
     return made[0], made[1].replace("\x00", ""), end
 
 
@@ -277,12 +277,12 @@ def with_wishes(key, html):
     text, end = "", None
     ask_for = f"The poster is new:\n<present_poster>\n{html}\n</present_poster>\n\nWhile it was being made, I asked for this about its earlier version. Do it here too, when it is not done already. Answer with one <poster> with <replace> in it:\n" + "\n".join("- " + w for w in wishes)
     try:
-        for e in (code.stream if code.is_token(ask.key()) else ask.stream)(RULES.strip(), [{"role": "user", "content": [{"type": "text", "text": ask_for}]}]):
-            if isinstance(e, End):
+        for e in llm.ask(RULES.strip(), [{"role": "user", "content": [{"type": "text", "text": ask_for}]}]):
+            if isinstance(e, llm.End):
                 end = e
-            elif e.type == "content_block_delta" and e.delta.type == "text_delta":
-                text += e.delta.text
-    except (code.Failed, anthropic.APIError):
+            elif isinstance(e, llm.Text):
+                text += e.text
+    except llm.Failed:
         return html
     spent(end)
     return changed(html, text) or html
@@ -328,11 +328,8 @@ def work(key, wish=""):
         old = get(key)
         full(key, old, wish) if old["html"] else quick(key, wish)
     except Exception as ex:
-        if isinstance(ex, anthropic.APIError):
-            t = "Claude does not accept the key. Enter it again on the server." if isinstance(ex, anthropic.AuthenticationError) else "Claude is busy or not reachable. Try again in a minute."
-        else:
-            t = str(ex) if isinstance(ex, code.Failed) else f"The source could not be read: {ex}"[:200] if isinstance(ex, (OSError, ValueError)) else "Something went wrong. The log on the server says more."
-        log.warning("poster %s: %s", key, ex, exc_info=not isinstance(ex, (code.Failed, OSError, ValueError, anthropic.APIError)))
+        t = str(ex) if isinstance(ex, llm.Failed) else f"The source could not be read: {ex}"[:200] if isinstance(ex, (OSError, ValueError)) else "Something went wrong. The log on the server says more."
+        log.warning("poster %s: %s", key, ex, exc_info=not isinstance(ex, (llm.Failed, OSError, ValueError)))
         _wishes.pop(key, None)
         _set(key, state="ready" if get(key)["html"] else "failed", step="", error=t)      # # an older poster stays
 
@@ -353,7 +350,7 @@ def prepare(keys):
     if not settings.AI_PREPARE or not s["plan"]:
         return
     for key in keys:
-        if bad > 1 or (code.used() or {}).get("percent", 0) >= PREPARE_USED:
+        if bad > 1 or (llm.about()["used"] or {}).get("percent", 0) >= PREPARE_USED:
             return
         with db.pool.connection() as c:
             p = c.execute("select s.kind from place p join source s on s.id = p.source_id where p.item_key = %s order by (s.kind = 'hn'), s.tier limit 1", [key]).fetchone()

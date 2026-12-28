@@ -1,3 +1,4 @@
+/* Requirements: R-READ-2 */
 /* The back button and the back gesture (R-READ-2): each thing that opens above the page is one step in the history of the browser.
    A step is made at the moment something opens, by the tap that opens it: browsers skip steps that a page makes without a tap. */
 const steps = () => history.state?.steps || 0;

@@ -1,4 +1,5 @@
 """Turns speech into text, in a process of its own with its own packages. One line of JSON in, one line out. Nothing is stored."""
+# Requirements: R-ASK-13
 import base64
 import io
 import json

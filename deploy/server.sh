@@ -1,5 +1,6 @@
 #!/bin/bash
-# Runs on the server, in the folder of the newsroom.   up TAG | back | restore-test [file] | inbox | claude | status
+# Requirements: R-ASK-7, R-ASK-14, R-BOX-4, R-HOST-6, R-HOST-8
+# Runs on the server, in the folder of the newsroom.   up TAG | back | restore-test [file] | inbox | claude | model | status
 set -euo pipefail
 cd "$(dirname "$0")"
 dc() { TAG=$(cat tag) docker compose --env-file private.env "$@"; }
@@ -49,8 +50,23 @@ claude)
     read -rp "Limit in dollars a month [20]: " l; [[ ${l:-20} =~ ^[0-9]+$ ]] || { echo "Not a number. The limit is 20."; l=; }
     sed -i '/^AI_LIMIT=/d' private.env; echo "AI_LIMIT=${l:-20}" >> private.env
   fi
-  unset p; dc up -d --force-recreate --wait app >/dev/null 2>&1
+  unset p; sed -i '/^AI_\(SERVICE\|URL\|MODEL\|NAME\|CONTEXT\|IMAGES\|PRICE\)=/d' private.env      # back from another model
+  dc up -d --force-recreate --wait app >/dev/null 2>&1
+  dc exec -T app python -m newsroom.ask 2>&1 | tail -1 | cut -c1-300 ;;
+model)
+  echo "Any model with a \"chat completions\" interface: Ollama, LM Studio, vLLM, OpenAI, Mistral, OpenRouter and others."
+  echo "Your questions and the texts they need then go to this address, and no longer to Anthropic."
+  echo "A program on this server itself, such as Ollama, has the address http://host.docker.internal:11434/v1"
+  read -rp "Address, up to and with /v1: " u; [[ $u =~ ^https?://[^[:space:]]+$ ]] || { echo "This is not an address. Nothing was changed."; exit 1; }
+  read -rp "Name of the model there: " m; [[ $m =~ ^[A-Za-z0-9._:/@-]+$ ]] || { echo "This is not a name. Nothing was changed."; exit 1; }
+  read -rp "How many tokens it can take [100000]: " c; [[ ${c:-100000} =~ ^[0-9]+$ ]] || { echo "Not a number. Nothing was changed."; exit 1; }
+  read -rp "Can it see pictures? y/N: " i; read -rp "Name on the page [$m]: " n; n=${n//[^A-Za-z0-9 ._:-]/}
+  read -rsp "Key (stays invisible, empty when it needs none): " p; echo
+  printf %s "$p" > secrets/claude_key; unset p
+  sed -i '/^AI_\(SERVICE\|URL\|MODEL\|NAME\|CONTEXT\|IMAGES\|PRICE\)=/d' private.env
+  printf 'AI_SERVICE=openai_compatible\nAI_URL=%s\nAI_MODEL=%s\nAI_NAME="%s"\nAI_CONTEXT=%s\nAI_IMAGES=%s\n' "$u" "$m" "${n:-$m}" "${c:-100000}" "$([[ $i == [yY]* ]] && echo 1 || echo 0)" >> private.env
+  dc up -d --force-recreate --wait app >/dev/null 2>&1
   dc exec -T app python -m newsroom.ask 2>&1 | tail -1 | cut -c1-300 ;;
 status) dc ps --format 'table {{.Service}}\t{{.Status}}'; curl -fsS http://localhost:8770/health; echo; ls -lh backups | tail -3; docker system df -v 2>/dev/null | grep -E '^newsroom_' ;;
-*) sed -n 2p "$0"; exit 1 ;;
+*) sed -n 3p "$0"; exit 1 ;;
 esac

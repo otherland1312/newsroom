@@ -5,7 +5,7 @@ import threading
 
 import psycopg
 import pytest
-from newsroom import choose, db, fetch, interests, pictures, settings, today, web_get
+from newsroom import choose, db, fetch, interests, pictures, settings, web_get
 from newsroom.sources import feed
 from newsroom.text import item_key, plain
 

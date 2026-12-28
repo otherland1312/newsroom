@@ -122,7 +122,7 @@ def test_items_of_a_room_are_kept(client, world, net):   # R-ROOM-5
 def test_without_claude(client, world):   # R-ROOM-6
     settings.AI_SECRET.write_text("")
     r = wait(client, open_room(client))
-    assert r["state"] == "ready" and not r["chosen"] and "not connected" in r["error"] and [p["title"] for p in r["parts"]] == ["Articles that readers valued", "Papers that others cite most"]
+    assert r["state"] == "ready" and not r["chosen"] and "No model is connected" in r["error"] and [p["title"] for p in r["parts"]] == ["Articles that readers valued", "Papers that others cite most"]
     settings.AI_SECRET.write_text("sk-ant-oat01-test")
     assert client.post(f"{V}/rooms/{r['id']}/more", json={}).status_code == 202
     assert wait(client, r["id"])["chosen"]

@@ -1,4 +1,5 @@
 /* The page for sources and newsletters. */
+/* Requirements: R-BOX-2, R-CORE-5, R-QUA-8 */
 import {store, addSource, changeSource, chooseSender, message} from './store.js';
 import {btn, ext, h} from './parts.js';
 import * as w from './words.js';

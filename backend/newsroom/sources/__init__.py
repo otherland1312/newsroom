@@ -4,6 +4,7 @@ fetch(source, rules) returns a list of dicts: title, url, published (YYYY-MM-DD)
 author, body, image_url, data (anything special, as JSON), key (if the url is not enough) and
 weak=True for an item that counts only when another source has it too.
 """
+# Requirements: R-ARC-6
 import importlib
 import pkgutil
 

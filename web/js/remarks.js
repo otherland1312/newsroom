@@ -1,4 +1,5 @@
 /* Remarks: click a place on the page, write what should be better (R-REM). */
+/* Requirements: R-REM-1, R-REM-2, R-REM-3, R-REM-4, R-REM-5, R-REM-6, R-REM-7, R-REM-8 */
 import {store, item, message, saveRemark, deleteRemark, remarksText, copy} from './store.js';
 import {btn, h} from './parts.js';
 import {where} from './main.js';

@@ -1,4 +1,5 @@
 """Ask through Claude Code, signed in with a token of the reader's Claude plan. It gets no settings and an empty folder. It can answer and, when allowed, search the web, nothing else."""
+# Requirements: R-ASK-6, R-ASK-7, R-ASK-12, R-ASK-14
 import json
 import logging
 import os
@@ -6,30 +7,28 @@ import subprocess
 import tempfile
 import threading
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import settings
+from .. import settings
+from . import End, Failed, key
+from ._claude import small
+
+NAME, PLAN, SEARCH = "Claude", True, True
 
 log = logging.getLogger("newsroom")
-WAIT = 400          # seconds for one answer
 _used = {}          # what Claude Code last said about the limits of the plan
 
 
-@dataclass
-class End:
-    model: str
-    stop: str
-    dollars: float
-
-
-class Failed(Exception):
-    pass
-
-
-def is_token(key):
+def found_by(key):
     return key.startswith("sk-ant-oat")
+
+
+ready = found_by
+
+
+def paid():
+    return False
 
 
 def used():
@@ -76,9 +75,14 @@ def reason(text):
     return "Claude Code could not answer. The log on the server says more."
 
 
-def stream(system, talk, search=False, effort="medium", most=None, wait=WAIT):
+def stream(system, talk, search, effort, most, wait):
+    end = []
+    yield from small(events(end, system, talk, search, effort, most, wait))
+    yield End(*end)
+
+
+def events(end, system, talk, search, effort, most, wait):
     """search: Claude may search the web, and nothing else."""
-    from .ask import key
     with tempfile.TemporaryDirectory(prefix="ask-") as home:
         env = {"HOME": home, "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8", "CLAUDE_CODE_OAUTH_TOKEN": key(), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", **({"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(most)} if most else {})}
         errors = tempfile.TemporaryFile()
@@ -115,7 +119,7 @@ def stream(system, talk, search=False, effort="medium", most=None, wait=WAIT):
                 log.warning("claude code: exit %s: %s", p.returncode, text[:300].replace(key(), "***"))
                 raise Failed(reason(text))
             log.info("claude code: %s, worth $%.2f", {k: v for k, v in (result.get("usage") or {}).items() if k.endswith("tokens")}, result.get("total_cost_usd") or 0)
-            yield End(model, stop, 0)
+            end += [model, stop, 0]
         finally:
             clock.cancel()
             p.kill()

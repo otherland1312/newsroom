@@ -3,7 +3,7 @@ import datetime as dt
 import json
 
 import pytest
-from newsroom import db, drift, settings, topics, web_get
+from newsroom import db, drift, topics, web_get
 from test_ask import claude, say  # noqa: F401
 from test_background import V
 
