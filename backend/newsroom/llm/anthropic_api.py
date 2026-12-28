@@ -33,17 +33,19 @@ def cost(model, u):
 
 def stream(system, talk, search, effort, most, wait):
     tools = {"tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": SEARCHES, "allowed_callers": ["direct"]}]} if search else {}
-    dollars = 0
+    dollars = read = written = 0
     try:
         for _ in range(4):      # a long search can pause, and goes on when it is sent back
             m = yield from one_request(system, talk, tools, effort, most, wait)
             dollars += cost(m.model, m.usage)
+            read += m.usage.input_tokens + (m.usage.cache_creation_input_tokens or 0) + (m.usage.cache_read_input_tokens or 0)
+            written += m.usage.output_tokens
             if m.stop_reason != "pause_turn":
                 break
             talk = [*talk, {"role": "assistant", "content": m.content}]
     except anthropic.APIError as ex:
         raise Failed(reason(ex)) from ex
-    yield End(m.model, m.stop_reason, dollars)
+    yield End(m.model, m.stop_reason, dollars, read, written, dollars)
 
 
 def one_request(system, talk, tools, effort, most, wait):

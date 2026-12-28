@@ -362,6 +362,11 @@
      "tile": {}
     }
    },
+   "poster_seconds": {
+    "full": {},
+    "quick": {}
+   },
+   "signs": {},
    "state": {},
    "today": {},
    "topics": {},
@@ -402,10 +407,18 @@
    "key"
   ]
  },
+ "GET /api/v1/posters": {
+  "body": [],
+  "must": [],
+  "query": []
+ },
  "GET /api/v1/preference": {
   "answer": {
    "avoid": {},
-   "picks": {}
+   "picks": {},
+   "prepare": {},
+   "prepare_full": {},
+   "prepare_until": {}
   },
   "body": [],
   "must": [],
@@ -560,7 +573,10 @@
  "PATCH /api/v1/preference": {
   "body": [
    "avoid",
-   "picks"
+   "picks",
+   "prepare",
+   "prepare_full",
+   "prepare_until"
   ],
   "must": [],
   "query": []
@@ -693,6 +709,21 @@
   "query": [
    "key"
   ]
+ },
+ "POST /api/v1/posters": {
+  "body": [
+   "full",
+   "which"
+  ],
+  "must": [
+   "which"
+  ],
+  "query": []
+ },
+ "POST /api/v1/posters/stop": {
+  "body": [],
+  "must": [],
+  "query": []
  },
  "POST /api/v1/refresh": {
   "body": [],

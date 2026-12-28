@@ -26,10 +26,10 @@ def first():
 
 def preference(c):
     """The number of picks, and the words to leave out. The first call takes the words from the file."""
-    r = c.execute("select picks, avoid from preference").fetchone()
+    r = c.execute("select picks, avoid, prepare, prepare_full, prepare_until from preference").fetchone()
     if not r:
         c.execute("insert into preference (avoid) values (%s) on conflict do nothing", [first()["avoid"]])
-        r = c.execute("select picks, avoid from preference").fetchone()
+        r = c.execute("select picks, avoid, prepare, prepare_full, prepare_until from preference").fetchone()
     return r
 
 

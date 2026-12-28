@@ -120,4 +120,5 @@ def stream(system, talk, search, effort, most, wait):
     if not thought and begun and not begun.lstrip().startswith("<think>"):
         yield Text(begun)
     i, o = settings.AI_PRICE or (0, 0)
-    yield End(model, STOP.get(stop, ""), ((use.get("prompt_tokens") or 0) * i + (use.get("completion_tokens") or 0) * o) / 1e6)
+    r, wr = use.get("prompt_tokens") or 0, use.get("completion_tokens") or 0
+    yield End(model, STOP.get(stop, ""), (r * i + wr * o) / 1e6, r, wr, (r * i + wr * o) / 1e6)

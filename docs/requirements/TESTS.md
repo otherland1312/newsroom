@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-101 requirements are built. 99 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+102 requirements are built. 100 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Code | Automated tests | Manual checks |
 |---|---|---|---|---|
@@ -57,7 +57,8 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-POST-6 | Claude changes the poster in the chat | [poster.py](../../backend/newsroom/poster.py) | [test_poster.py](../../tests/test_poster.py) claude changes the poster in the chat<br>[test_poster.py](../../tests/test_poster.py) a change must fit exactly<br>[test_poster.py](../../tests/test_poster.py) full poster grows from the quick one and can be undone<br>[browser.mjs](../../tests/browser.mjs) Claude rearranges the poster in the chat |  |
 | R-POST-7 | The poster is the default, and what is shown stays | [poster.py](../../backend/newsroom/poster.py)<br>[web/js/main.js](../../web/js/main.js)<br>[web/js/store.js](../../web/js/store.js) | [test_poster.py](../../tests/test_poster.py) opening starts the poster and says what to take away<br>[page.mjs](../../tests/page.mjs) the poster is the default. The items of the day must not have one yet |  |
 | R-POST-8 | A quick poster, and a full one on request | [poster.py](../../backend/newsroom/poster.py) | [test_poster.py](../../tests/test_poster.py) full poster grows from the quick one and can be undone<br>[test_poster.py](../../tests/test_poster.py) quick poster stays when the full one fails<br>[browser.mjs](../../tests/browser.mjs) the full poster waits until the reader wants it |  |
-| R-POST-9 | Prepared for the list of the day | [poster.py](../../backend/newsroom/poster.py) | [test_poster.py](../../tests/test_poster.py) list of the day is prepared<br>[test_poster.py](../../tests/test_poster.py) a long paper is prepared from its first part |  |
+| R-POST-9 | Prepared for the list of the day | [poster.py](../../backend/newsroom/poster.py)<br>[prepare.py](../../backend/newsroom/prepare.py)<br>[web/js/posters.js](../../web/js/posters.js) | [test_poster.py](../../tests/test_poster.py) list of the day is prepared<br>[test_poster.py](../../tests/test_poster.py) a long paper is prepared from its first part<br>[test_poster.py](../../tests/test_poster.py) posters are shown measured and made together |  |
+| R-POST-10 | Posters are transparent | [effort.py](../../backend/newsroom/effort.py)<br>[prepare.py](../../backend/newsroom/prepare.py)<br>[web/js/posters.js](../../web/js/posters.js) | [test_poster.py](../../tests/test_poster.py) posters are shown measured and made together<br>[test_poster.py](../../tests/test_poster.py) what waits is seen and can be stopped<br>[page.mjs](../../tests/page.mjs) posters are transparent |  |
 | R-READ-1 | Text that can be read | [web/js/parts.js](../../web/js/parts.js) | [test_poster.py](../../tests/test_poster.py) text keeps its form<br>[browser.mjs](../../tests/browser.mjs) answers have paragraphs and lists |  |
 | R-READ-2 | Deep dive rooms (R1) | [web/js/back.js](../../web/js/back.js) | [page.mjs](../../tests/page.mjs) back closes what is open | Use the back gesture on a phone: poster, chat, page. open: Not done. The automated test uses the history of a browser on a computer. |
 | R-ROOM-1 | A room for a topic | [rooms.py](../../backend/newsroom/rooms.py)<br>[web/js/rooms.js](../../web/js/rooms.js) | [test_rooms.py](../../tests/test_rooms.py) room is built and grows<br>[browser.mjs](../../tests/browser.mjs) room shows its parts |  |

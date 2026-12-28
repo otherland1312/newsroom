@@ -90,7 +90,7 @@ def test_thoughts_costs_and_ends(other, monkeypatch):   # R-ASK-14
     answer |= {"chunks": ["<b"], "stop": "length"}
     monkeypatch.setattr(settings, "AI_PRICE", (2.0, 10.0))
     e = ask()
-    assert text(e) == "<b" and e[-1] == llm.End("tiny-1", "max_tokens", 3.0) and llm.about()["paid"]
+    assert text(e) == "<b" and e[-1] == llm.End("tiny-1", "max_tokens", 3.0, e[-1].read, e[-1].written, 3.0) and e[-1].read > 0 and llm.about()["paid"]
 
 
 @pytest.mark.parametrize("status,text,said", [(401, "", "does not accept the key"), (404, "", "was not found"), (429, "", "busy"), (400, "", "error (400)"), (400, "maximum context length", "too long"),

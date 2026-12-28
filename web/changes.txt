@@ -1,3 +1,10 @@
+1.21.0, 28 December 2026
+
+New: each item shows a small sign for its poster: none, quick, full, waiting, or being made with a line that grows.
+New: the page Posters, under More. It shows what a poster needs in tokens and time, measured from the last ones, and which posters of today are there.
+New: choose there what is prepared in advance: nothing, the list of the day or all new stories, also with the full poster, and at which use of your plan it stops.
+New: make all missing posters with one press, after seeing about how many tokens this needs. Stop ends it for today.
+
 1.20.0, 28 December 2026
 
 New: an item opens large, with its poster and the chat beside it. On a phone there is the poster and a question field, and the talk opens when you use it.

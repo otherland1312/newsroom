@@ -2,6 +2,7 @@
 # Requirements: R-POST-1, R-POST-2, R-POST-3, R-POST-6, R-POST-7, R-POST-8, R-POST-9
 import base64
 import contextlib
+import json
 import logging
 import re
 import threading
@@ -9,7 +10,8 @@ import time
 
 from psycopg.types.json import Jsonb
 
-from . import ask, db, figures, items, llm, pictures, reading, settings, stage
+from . import ask, db, figures, llm, pictures, reading, stage
+from . import effort as effort_of
 from .ask import Refused
 from .text import plain
 
@@ -19,7 +21,6 @@ MOST = 60_000        # tokens
 MOST_USED = 85       # percent of the plan: above it no poster starts by itself
 MOST_WAITING = 6
 LONG, PART = 25, 100_000      # pages of a PDF, letters of a text
-PREPARE_USED = 60    # percent of the plan: above it nothing is prepared
 PAGES = 16           # of a very large PDF, as pictures
 _few = threading.Semaphore(2)      # full posters at the same time
 _quick = threading.Semaphore(3)
@@ -99,7 +100,6 @@ FULL = """This is the quick first version of the poster that you made about this
 {html}
 
 Now make the poster in full, as described. Study the documents again and correct what was too simple or wrong. Keep the title, the look, the colours and the central drawing where they are good, so that the reader finds their way again, but make them better."""
-_failed = {}         # how often preparing an item did not work
 _wishes = {}         # what the reader asked for in the chat while the poster was being made
 AGAIN = "This is the poster that you made about this item:\n\n{html}\n\nThe reader wants it to be different: {wish}\n\nMake the poster again, completely. Keep what is good and not touched by the wish."
 
@@ -115,11 +115,31 @@ def get(key):
 def _set(key, **f):
     with db.pool.connection() as c:
         c.execute(f"update poster set {', '.join(f'{k} = %s' for k in f)} where item_key = %s", [*f.values(), key])
-        _tell(c, key)
+        tell(c, key)
 
 
-def _tell(c, key):
-    c.execute("select pg_notify('newsroom', json_build_object('table', 'poster', 'key', %s::text, 'made', exists (select 1 from poster where item_key = %s and html <> ''))::text)", [key, key])
+waits = []           # (key, "quick" or "full", asked): what is made next without the reader waiting for it. Filled by prepare.py
+
+
+def signs(c, keys=None):
+    """For each item what the page shows about its poster: what is there, and what happens now (R-POST-10)."""
+    out = {}
+    for r in c.execute("select item_key, state, step, html <> '' as made, quick, unwanted, extract(epoch from asked_at)::float as since from poster where %s::text[] is null or item_key = any(%s)", [keys, keys]):
+        s = {"have": ("quick" if r["quick"] else "full") if r["made"] else None}
+        if r["state"] == "working":
+            s |= {"now": "waiting"} if r["step"].startswith("Waiting") else {"now": "making", "since": r["since"]}
+        elif r["state"] == "failed" and not r["unwanted"]:
+            s["failed"] = True
+        if len(s) > 1 or s["have"]:
+            out[r["item_key"]] = s
+    for k in {w[0] for w in list(waits)}:
+        if keys is None or k in keys:
+            out.setdefault(k, {"have": None}).setdefault("now", "waiting")
+    return out
+
+
+def tell(c, key):
+    c.execute("select pg_notify('newsroom', %s)", [json.dumps({"table": "poster", "key": key, "sign": signs(c, [key]).get(key)})])
 
 
 def pages(docs):
@@ -156,7 +176,7 @@ def start(key, wish="", alone=False):
             set state = 'working', step = excluded.step, error = '', unwanted = false, asked_at = now() where poster.state <> 'working' returning 1""", [key]).fetchone()
         if not new:
             raise Refused(409, "This poster is being made already.")
-        _tell(c, key)
+        tell(c, key)
     threading.Thread(target=work, args=(key, wish), daemon=True, name="poster").start()
 
 
@@ -224,7 +244,7 @@ def back(key):
 def delete(key):
     with db.pool.connection() as c:
         c.execute("update poster set html = '', title = '', error = '', step = '', before = null, quick = false, state = 'failed', unwanted = true where item_key = %s", [key])
-        _tell(c, key)
+        tell(c, key)
 
 
 def cut(text):
@@ -250,7 +270,7 @@ TAKEAWAY = re.compile(r"<takeaway>(.*?)</takeaway>", re.S)
 
 def draw(key, content, effort, most, wait):
     """One poster from the model: title, content, and the end of the answer. Tells the steps."""
-    text, end, said, last, told = "", None, "", 0, False
+    text, end, said, last, told, begun = "", None, "", 0, False, time.monotonic()
     for e in llm.ask(SYSTEM, [{"role": "user", "content": content}], effort=effort, most=most, wait=wait):
         if isinstance(e, llm.End):
             end = e
@@ -263,6 +283,7 @@ def draw(key, content, effort, most, wait):
                 said, last = now, time.monotonic()
                 _set(key, step=now)
     spent(end)
+    effort_of.note("quick poster" if effort == "low" else "full poster", key, end, time.monotonic() - begun)
     made = cut(text)
     if not made:
         raise llm.Failed("The model declined to make this poster." if end.stop == "refusal" else "The poster became too long and was not finished. Try again." if end.stop == "max_tokens" else "The model did not finish the poster. Try again.")
@@ -342,33 +363,6 @@ def light(d):
     if d["kind"] == "text" and len(d["body"]) > PART:
         d |= {"body": d["body"][:PART], "note": "Only the first part, for the quick version. Say this once on the poster, in small type."}
     return d
-
-
-def prepare(keys):
-    """At night, after the list of the day is fixed: takeaway and quick poster, so that they are there when the reader comes (R-POST-9). One after the other."""
-    s, bad = ask.status(), 0
-    if not settings.AI_PREPARE or not s["plan"]:
-        return
-    for key in keys:
-        if bad > 1 or (llm.about()["used"] or {}).get("percent", 0) >= PREPARE_USED:
-            return
-        with db.pool.connection() as c:
-            p = c.execute("select s.kind from place p join source s on s.id = p.source_id where p.item_key = %s order by (s.kind = 'hn'), s.tier limit 1", [key]).fetchone()
-            if not p or not items.kind(p["kind"])["poster"] or _failed.get(key, 0) > 1:
-                continue
-            c.execute("delete from poster where item_key = %s and state = 'failed' and html = '' and not unwanted and error like 'The server was restarted%%'", [key])
-            if not c.execute("insert into poster (item_key, step) values (%s, 'Making the poster') on conflict do nothing returning 1", [key]).fetchone():
-                continue
-            _tell(c, key)
-        try:
-            quick(key)
-            bad = 0
-        except Exception as ex:      # it is only prepared: the reader sees nothing of it, and opening the item tries again
-            log.warning("prepare %s: %s", key, ex)
-            bad, _failed[key] = bad + 1, _failed.get(key, 0) + 1
-            with db.pool.connection() as c:
-                c.execute("delete from poster where item_key = %s and html = ''", [key])
-                _tell(c, key)
 
 
 def wake():

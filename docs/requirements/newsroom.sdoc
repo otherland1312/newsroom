@@ -643,7 +643,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Cost under control
 STATEMENT: >>>
-With an API key, the page shall show the cost of each answer and of the month, and a monthly limit shall stop new questions. With a token of the reader's Claude plan, the page shall show how much of the plan is used. Nothing shall be sent to a model without an action of the reader. Opening an item is such an action for its poster (R-POST-7). The only exception is the preparation of the list of the day (R-POST-9).
+With an API key, the page shall show the cost of each answer and of the month, and a monthly limit shall stop new questions. With a token of the reader's Claude plan, the page shall show how much of the plan is used. Nothing shall be sent to a model without an action of the reader. Opening an item is such an action for its poster (R-POST-7). The setting which posters are prepared (R-POST-9) is such an action too. It begins with the list of the day.
 <<<
 VERIFICATION: >>>
 Automated test with a small limit.
@@ -1196,13 +1196,32 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Prepared for the list of the day
 STATEMENT: >>>
-After the list of the day is fixed, the server shall prepare the takeaway and the quick poster for its items, one after the other. Nothing shall be prepared for mail and videos, for items outside of the list, without a Claude plan, or when 60% of the plan is used. A setting of the server shall switch it off.
+The reader shall choose which posters are prepared in advance: none, those of the list of the day, or those of all new stories, and if the full poster is made too. The server shall then make them one after the other, the quick ones first. Nothing shall be prepared for mail and videos, when a model costs money for each answer, or when more of the plan is used than the reader allows. At first it is the list of the day, without full posters, up to 60%. A setting of the server shall switch it off.
 <<<
 RATIONALE: >>>
 Reader, 27 December 2026: prepare the posters when the articles are fetched, if it is not too expensive.
 <<<
 VERIFICATION: >>>
 Automated tests. Use of the plan read from the log of the server.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
+[REQUIREMENT]
+UID: R-POST-10
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Posters are transparent
+STATEMENT: >>>
+Each item shall show if it has no poster, a quick or a full one, if one waits or is being made, and how far this probably is. One page shall list the posters of the day, say what a quick and a full poster need in tokens and time, measured from the last ones, and say why nothing is made at the moment. There the reader shall be able to make all missing posters, after seeing about how many tokens this needs, and to stop it.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026: make all posters for the new stories, with an estimate in tokens, a setting to always prepare them, and a small sign on each item that tells if a poster is there.
+<<<
+VERIFICATION: >>>
+Automated tests and browser test.
 <<<
 RELATIONS:
 - TYPE: Parent

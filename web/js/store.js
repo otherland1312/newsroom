@@ -3,7 +3,7 @@
 import {nameKinds} from './words.js';
 export const API = '/api/v1';
 const client = crypto.randomUUID();
-const EMPTY = {kinds: {}, actions: {}, day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
+const EMPTY = {kinds: {}, actions: {}, signs: {}, poster_seconds: {}, posterPage: null, day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
 export const store = {...EMPTY, items: new Map(), order: [], state: {}, remarks: [], sources: null, room: null, rooms: null, roomItems: new Map(), keptItems: new Map(), loaded: false, offline: false, busy: false, caught: '', undo: [], batches: [], outdated: false};
 /* Texts are written with the name of the usual model. Another one is called by its own name. */
 export const named = text => text.replaceAll('Claude', () => store.ai || 'Claude');
@@ -162,6 +162,19 @@ export async function loadPoster(key) {
 /* Opening an item starts its quick poster (R-POST-7). Not for mail, which is private, and not for videos, of which only the description can be read. */
 export const mayPoster = i => (store.kinds[i.kind] || store.kinds.article)?.poster;
 export const autoPoster = on => { try { if (on === undefined) return localStorage.getItem('autoposter') !== 'off'; localStorage.setItem('autoposter', on ? 'on' : 'off'); changed() } catch { return true } };
+/* What the page shows about the poster of an item: what is there, and what happens now (R-POST-10). The signs change in their place, the page is not drawn again. */
+const signSeen = new Set();
+export const onSign = f => signSeen.add(f);
+let pageSoon = 0;
+function newSign(key, s) {
+  if (s) store.signs[key] = s; else delete store.signs[key];
+  signSeen.forEach(f => f(key));
+  if (store.posterPage && !pageSoon) pageSoon = setTimeout(() => { pageSoon = 0; loadPosters() }, 700);
+}
+export async function loadPosters() { try { store.posterPage = await call('GET', '/posters'); Object.assign(store.signs, store.posterPage.signs); changed() } catch { store.offline = true; changed() } }
+export async function changePosters(x) { store.preference = await call('PATCH', '/preference', x); await loadPosters() }
+export async function makePosters(which, full) { await call('POST', '/posters', {which, full}); setTimeout(loadPosters, 400) }
+export async function stopPosters() { await call('POST', '/posters/stop', {}); message('Stopped. The one that is being made is finished.'); await loadPosters() }
 export const heldBack = new Map();      // why the poster of an item did not start by itself
 export async function posterAlone(i) {
   const p = posters.get(i.key); if (p?.state !== 'none' || p.unwanted || !autoPoster() || !mayPoster(i)) return;
@@ -286,7 +299,7 @@ export function live() {
     if (d.table === 'topics' && store.hot) loadTopics();
     if (d.table === 'remark') loadRemarks();
     if (d.table === 'idea' && store.ideas) loadIdeas();
-    if (d.table === 'poster') { if (item(d.key)) item(d.key).poster = d.made; if (posters.has(d.key)) loadPoster(d.key) }
+    if (d.table === 'poster') { if (item(d.key)) item(d.key).poster = !!d.sign?.have; newSign(d.key, d.sign); if (posters.has(d.key)) loadPoster(d.key) }
     if (d.table === 'message' && talks.has(d.key)) loadTalk(d.key);
   };
   e.onerror = () => { lost = true };

@@ -57,7 +57,7 @@ def edition(day=None):
 
 
 def answer(day=None):
-    from . import rooms
+    from . import effort, poster, rooms
     day, today, built, sources, state, rules = edition(day)
     with pool.connection() as c:
         looked = {r["key"] for r in c.execute("select key from item where figures_at is not null")}      # before the figures: who is in here has all of them
@@ -74,7 +74,8 @@ def answer(day=None):
         updated = c.execute("select max(last_ok) as t from source").fetchone()["t"]
         fetching = c.execute("select exists (select 1 from pg_locks where locktype = 'advisory' and objid = 7702 and granted) as f").fetchone()["f"]
         talked = {r["item_key"] for r in c.execute("select distinct item_key from message")}
-        posters = {r["item_key"] for r in c.execute("select item_key from poster where html <> ''")}
+        signs = poster.signs(c)
+        posters = {k for k, s in signs.items() if s["have"]}
     keep = talked | posters | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"]}
     out = []
     for i in built:
@@ -95,6 +96,7 @@ def answer(day=None):
         kept = rooms.items(c, [k for k, v in state.items() if (v["star"] or v["queued"]) and k not in have])
     return {"kept": kept, "day": day.isoformat(), "today": today, "away_days": away, "catch_up": caught, "items": out,
             "state": {k: v for k, v in state.items() if any(v.values())}, "topics": list(rules["topics"]),
+            "signs": signs, "poster_seconds": {k.split()[0]: v["seconds"] for k, v in effort.typical().items()},
             "updated": updated.isoformat() if updated else None, "fetching": fetching}
 
 

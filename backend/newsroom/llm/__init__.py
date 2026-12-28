@@ -43,6 +43,9 @@ class End:
     model: str
     stop: str
     dollars: float
+    read: int = 0           # tokens
+    written: int = 0
+    worth: float = 0        # what it would cost with a key, also when a plan pays it
 
 
 class Failed(Exception):

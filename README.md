@@ -93,6 +93,7 @@ The rest is there when you want more.
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
 | **Ideas** | Ask Claude what exists already and what is missing. When there is a gap, it writes a handover for a project, about one page. You save, change and approve it. |
 | **NotebookLM list** | Collect links during the day, copy them all at once. |
+| **Page of all posters** | Which items have a poster, which are being made, and what they need in tokens. You choose what is prepared in advance: nothing, the list of the day or all new stories. |
 | **Remarks** | Click a place on the page and write what should be better. |
 
 ### Deep dives: a room for a topic

@@ -3,6 +3,7 @@
 import {S, fullText, message, named, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
 import {buttons} from './items.js';
+import {sign} from './posters.js';
 
 export function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -23,7 +24,7 @@ export const btn = (label, on, c, more) => h('button', {type: 'button', class: c
 /* The actions of an item, from the files of its kind. style: 'text' for quiet links, 'button' for buttons. */
 export function actions(i, ctx, style = 'text') {
   const big = style === 'button';
-  return h('div', {class: big ? 'btns' : 'acts'}, buttons(i, ctx, big ? 'open' : 'tile'), big && btn(named(i.talked ? 'Talk with Claude again' : 'Talk with Claude'), () => ctx.ask(i), 'b', {title: 'Large, with the chat at the side, key a'}));
+  return h('div', {class: big ? 'btns' : 'acts'}, !big && sign(i), buttons(i, ctx, big ? 'open' : 'tile'), big && btn(named(i.talked ? 'Talk with Claude again' : 'Talk with Claude'), () => ctx.ask(i), 'b', {title: 'Large, with the chat at the side, key a'}));
 }
 export function picture(i, c) {
   if (!i.picture) return null;

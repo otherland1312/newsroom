@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, items, llm, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, items, llm, pictures, poster, prepare, reading, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -384,6 +384,34 @@ def delete_poster(key: str):
     poster.delete(key)
 
 
+class Many(Strict):
+    which: Literal["today", "new"]      # the list of the day, or the other new items of today
+    full: bool = False
+
+
+@app.get(V + "/posters")
+def posters():
+    """What is prepared, what is missing, and what it needs."""
+    return prepare.answer()
+
+
+@app.post(V + "/posters", status_code=202)
+def make_posters(m: Many):
+    """All that are missing, one after the other."""
+    if why := prepare.held(asked=True):
+        raise HTTPException(409, why)
+    day, new, _ = prepare.stories()
+    prepare.start(day if m.which == "today" else new, m.full)
+    return {"ok": True}
+
+
+@app.post(V + "/posters/stop")
+def stop_posters():
+    """The one that is being made is finished. Nothing more is prepared today."""
+    prepare.stop()
+    return {"ok": True}
+
+
 # ---------- remarks ----------
 
 @app.get(V + "/remarks")
@@ -601,6 +629,9 @@ def delete_interest(iid: int, later: BackgroundTasks):
 class Preference(Strict):
     picks: int | None = Field(None, ge=5, le=40)
     avoid: list[Word] | None = Field(None, max_length=200)
+    prepare: Literal["none", "today", "new"] | None = None      # which posters are made in advance
+    prepare_full: bool | None = None
+    prepare_until: int | None = Field(None, ge=10, le=100)      # percent of the plan
 
 
 @app.get(V + "/preference")
@@ -619,6 +650,8 @@ def change_preference(p: Preference):
         c.execute(f"update preference set {', '.join(f'{k} = %s' for k in f)}", list(f.values()))
     if p.picks:
         today.longer()
+    if f.keys() & {"prepare", "prepare_full", "prepare_until"}:
+        prepare.changed()
     with pool.connection() as c:
         c.execute("""select pg_notify('newsroom', '{"table": "items"}')""")
         return interests.preference(c)

@@ -15,10 +15,11 @@ import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, 
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
 import {look, onStage, placeOf} from './stage.js';
 import {setUpBack} from './back.js';
+import {postersPage} from './posters.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 /* The pages (R-CORE-10): what is new each day, what stays, and behind "More" what is kept and what sets the newsroom up. The number keys follow this order. */
-const GROUPS = [['Every day', [['today', 'Today'], ['hot', 'Hot topics'], ['all', 'Everything']]], ['Stays', [['rooms', 'Deep dives']]], ['Kept', [['star', 'Starred'], ['notebook', 'NotebookLM list'], ['ideas', 'Ideas']]], ['Set-up', [['interests', 'Interests'], ['sources', 'Sources'], ['remarks', 'Remarks']]]];
+const GROUPS = [['Every day', [['today', 'Today'], ['hot', 'Hot topics'], ['all', 'Everything']]], ['Stays', [['rooms', 'Deep dives']]], ['Kept', [['star', 'Starred'], ['notebook', 'NotebookLM list'], ['ideas', 'Ideas']]], ['Set-up', [['interests', 'Interests'], ['sources', 'Sources'], ['remarks', 'Remarks'], ['posters', 'Posters']]]];
 const PAGES = GROUPS.flatMap(g => g[1]);
 let moreOpen = false;
 let views = [], view, page = 'today', current = null, open = false, limit = 30, roomId = null;
@@ -113,7 +114,7 @@ function render() {
       btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {id: 'refresh-button', title: store.updated ? 'Updated ' + w.when(store.updated) : null}),
       btn('More', () => showMore(!moreOpen), cls('more-button', inMore && 'here'), {id: 'more-button', 'aria-expanded': String(moreOpen), 'aria-controls': 'more'}), morePanel(pick))));
   const main = !store.loaded ? [intro(store.offline ? 'The newsroom does not answer' : 'Loading', store.offline ? 'The server or the Tailscale connection may be off. Your stars are safe.' : null), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
-    : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end)}[page]();
+    : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end), posters: () => postersPage(intro, key => { const i = st.item(key); if (i) { current = key; open = true; render(); story(i) } })}[page]();
   const onSide = side() && vis.length > 0, i = st.item(current), y = $('.stick')?.scrollTop, same = $('.stick')?.dataset.key === current;
   $('#page').replaceChildren(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
     onSide && h('aside', {'aria-label': 'Details'}, h('div', {class: 'stick', 'data-key': current}, i ? detail(i, ctx()) : null))));
@@ -286,7 +287,7 @@ let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
 
 let todayAt = 0;      // how far the reader had scrolled Today, for the way back
-function go(p) { closeStory(); moreOpen = false; if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
+function go(p) { closeStory(); moreOpen = false; if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'posters') { store.posterPage = null; st.loadPosters() } if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
 function enter(id) { closeStory(); moreOpen = false; page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
 async function setView(id) {
   const v = views.find(x => x.id === id) || views[0];

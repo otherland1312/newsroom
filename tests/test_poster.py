@@ -2,7 +2,7 @@
 import time
 
 from fake_claude import seen
-from newsroom import db, fetch, llm, poster, reading, settings
+from newsroom import db, fetch, llm, poster, prepare, reading, settings
 from test_ask import KEY, POST, claude, plan   # noqa: F401
 from test_background import V, by_key
 
@@ -198,20 +198,24 @@ def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch)
 def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9, R-ASK-6   # noqa: F811
     def get(key=POST):
         return client.get(V + "/poster", params={"key": key}).json()
-    poster._failed.clear()
-    poster.prepare([POST])
-    assert seen == []      # without a plan
-    with_plan = {**poster.ask.status(), "plan": True}
+
+    def run(keys):
+        monkeypatch.setattr(prepare, "stories", lambda: (keys, [], {}))
+        prepare.run()
+    prepare._failed.clear()
+    run([POST])
+    assert seen == []      # a key costs money
+    with_plan = {**poster.ask.status(), "plan": True, "paid": False}
     monkeypatch.setattr(poster.ask, "status", lambda: with_plan)
     plan_used(monkeypatch, {"percent": 70, "window": "week"})
-    poster.prepare([POST])
+    run([POST])
     plan_used(monkeypatch, None)
     monkeypatch.setattr(settings, "AI_PREPARE", False)
-    poster.prepare([POST])
+    run([POST])
     assert seen == []
     monkeypatch.setattr(settings, "AI_PREPARE", True)
     pdf = claude.pop("https://arxiv.org/pdf/2612.00001")
-    poster.prepare(["arxiv:2612.00001", POST, POST])
+    run(["arxiv:2612.00001", POST, POST])
     assert get("arxiv:2612.00001")["state"] == "none" and len(seen) == 1 and seen[0]["output_config"]["effort"] == "low" and "<takeaway>" in str(seen[0]["messages"])
     p = get()
     assert (p["state"], p["quick"], p["error"]) == ("ready", True, "") and p["html"] and p["digest"].startswith("Prepared.")
@@ -219,7 +223,7 @@ def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9,
     _, p = make(client)
     assert not p["quick"] and p["can_go_back"] and len(seen) == 2 and seen[-1]["output_config"]["effort"] == "high" and "quick first version of the poster" in str(seen[-1]["messages"])
     claude["https://arxiv.org/pdf/2612.00001"] = pdf
-    poster.prepare(["arxiv:2612.00001"])
+    run(["arxiv:2612.00001"])
     assert get("arxiv:2612.00001")["quick"]
 
 
@@ -230,3 +234,66 @@ def test_a_long_paper_is_prepared_from_its_first_part(client, claude, monkeypatc
     d = poster.light(poster.ask.documents("arxiv:2612.00001")[0])
     assert d["kind"] == "text" and len(d["body"]) == 50 and "first part" in d["note"]
     assert poster.ask.documents("arxiv:2612.00001")[0]["kind"] == "pdf"      # the full poster gets all pages
+
+
+def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatch):   # R-POST-10, R-POST-9   # noqa: F811
+    def page():
+        return client.get(V + "/posters").json()
+
+    def settled():
+        for _ in range(200):
+            if not (p := page())["running"]:
+                return p
+            time.sleep(.05)
+    prepare._failed.clear()
+    prepare._now["stopped"] = None
+    real = prepare.stories()
+    everything = {**real[2], "arxiv:2612.00001": {"title": "A paper", "kind": "arxiv"}}
+    monkeypatch.setattr(prepare, "stories", lambda: ([POST], ["arxiv:2612.00001"], everything))
+    p = page()
+    assert p["prepare"] == "today" and "costs money" in p["held"] and p["held_asked"] == "" and p["typical"]["quick poster"]["n"] == 0
+    assert p["missing"] == {"today": {"quick": 1, "full": 1}, "new": {"quick": 1, "full": 1}} and p["signs"] == {}
+    prepare.run()
+    assert seen == []      # by itself nothing that costs money
+    assert client.post(V + "/posters", json={"which": "today"}).status_code == 202
+    time.sleep(.1)
+    p = settled()
+    assert p["signs"] == {POST: {"have": "quick"}} and p["missing"]["today"] == {"quick": 0, "full": 1} and p["today"][0]["tokens"] == 11500
+    assert p["typical"]["quick poster"] == {**p["typical"]["quick poster"], "tokens": 11500, "n": 1}      # 1000 + 10000 read, 500 written
+    n = client.get(V + "/newsroom").json()
+    assert n["signs"][POST] == {"have": "quick"} and set(n["poster_seconds"]) == {"quick", "full"}
+    client.post(V + "/posters", json={"which": "today", "full": True})
+    time.sleep(.1)
+    assert settled()["signs"][POST] == {"have": "full"}
+    assert client.post(V + "/posters", json={"which": "all"}).status_code == 422
+
+
+def test_what_waits_is_seen_and_can_be_stopped(client, claude, monkeypatch):   # R-POST-10   # noqa: F811
+    prepare._failed.clear()
+    prepare._now["stopped"] = None
+    monkeypatch.setattr(settings, "OFFLINE", True)      # nothing starts beside the test
+    monkeypatch.setattr(poster.ask, "status", lambda s={**poster.ask.status(), "plan": True, "paid": False}: s)
+    plan_used(monkeypatch, {"percent": 20, "window": "week"})
+    monkeypatch.setattr(prepare, "stories", lambda: ([POST], ["arxiv:2612.00001"], {}))
+    during = []
+
+    def quick(key):
+        with db.pool.connection() as c:
+            during.append(poster.signs(c))
+        prepare.run([POST, "arxiv:2612.00001"])      # pressed again while it runs: nothing twice
+        if len(during) == 1:
+            prepare.stop()
+        poster._set(key, state="ready", html="x", quick=True)
+    monkeypatch.setattr(poster, "quick", quick)
+    client.patch(V + "/preference", json={"prepare": "new"})
+    prepare.run()
+    assert len(during) == 1 and during[0][POST]["now"] == "making" and during[0]["arxiv:2612.00001"] == {"have": None, "now": "waiting"}
+    assert "stopped it" in prepare.held() and prepare.held(True) == "" and not prepare._now["going"]
+    prepare.run()
+    assert len(during) == 1      # stopped for today
+    client.patch(V + "/preference", json={"prepare_until": 10})
+    assert "20%" in prepare.held() and "10%" in prepare.held()      # a new choice counts at once
+    client.patch(V + "/preference", json={"prepare_until": 60})
+    prepare.run()
+    assert len(during) == 2 and not poster.waits
+    assert client.patch(V + "/preference", json={"prepare": "always"}).status_code == 422

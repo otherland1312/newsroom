@@ -119,7 +119,8 @@ def events(end, system, talk, search, effort, most, wait):
                 log.warning("claude code: exit %s: %s", p.returncode, text[:300].replace(key(), "***"))
                 raise Failed(reason(text))
             log.info("claude code: %s, worth $%.2f", {k: v for k, v in (result.get("usage") or {}).items() if k.endswith("tokens")}, result.get("total_cost_usd") or 0)
-            end += [model, stop, 0]
+            u = result.get("usage") or {}
+            end += [model, stop, 0, sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")), u.get("output_tokens") or 0, result.get("total_cost_usd") or 0]
         finally:
             clock.cancel()
             p.kill()
