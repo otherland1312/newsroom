@@ -7,7 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tests-${{ github.ref }}
+  # a new push to a pull request stops the older run. On main every commit gets its own result.
+  group: tests-${{ github.ref }}-${{ github.event_name == 'pull_request' || github.sha }}
   cancel-in-progress: true
 jobs:
   checks:

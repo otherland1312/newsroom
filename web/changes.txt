@@ -1,3 +1,9 @@
+1.22.1, 28 December 2026
+
+Better: installing and running it on a server has its own page in the documentation, and the README begins with how to try it.
+Fixed: the text about privacy now says that posters can also be prepared for all new stories, and that deep dives ask open data services.
+Changed: newer version of the library for Claude.
+
 1.22.0, 28 December 2026
 
 New: a deep dive has a free form. Claude decides what belongs on the table for your topic, in which order, and writes texts between the sources.

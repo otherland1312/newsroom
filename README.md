@@ -19,7 +19,18 @@
 - **Deep dives:** name a topic and get a room for it: the best articles and papers of any age, explanations between them, and charts of current data that belong to the topic. It stays, apart from the news of the day.
 - **Checkable:** no model decides what you see. Claude, or another model, is optional. Claude shows where its claims come from.
 
-[The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Try it](#try-it) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
+[Try it](#try-it) · [The problem](#the-problem) · [The idea](#the-idea) · [Make it yours](#make-it-yours) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Run it](#run-it-for-yourself) · [Privacy](#privacy) · [Limits](#limits)
+
+## Try it
+
+You need Docker and [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone https://github.com/otherland1312/newsroom && cd newsroom
+demo/run.sh      # then open http://localhost:8780
+```
+
+The demo has invented items, runs in a throwaway database and fetches no news. To ask Claude new questions in it, give it a file with one line, a token from `claude setup-token` or an API key: `demo/run.sh my-token-file`.
 
 ## The problem
 
@@ -167,63 +178,23 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
 - **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland1312.github.io/newsroom/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
 
-## Try it
-
-You need Docker and [uv](https://docs.astral.sh/uv/).
-
-```sh
-demo/run.sh                 # then open http://localhost:8780
-demo/run.sh my-token-file   # the same, and new questions to Claude work
-```
-
-The demo runs in a throwaway database and fetches no news. The token file holds one line: a token from `claude setup-token`, or an API key.
-
 ## Run it for yourself
 
-It runs in Docker Compose on a small server that is always on. [Tailscale](https://tailscale.com) Serve is the only door: no open port, and only your own login gets in.
+It runs in Docker Compose on a small server that is always on. [Tailscale](https://tailscale.com) Serve is the only door: no open port, and only your own login gets in. One command installs and updates it, makes a backup first, and goes back by itself when the new version does not start.
 
-1. Write the SSH name of your server into `deploy/server.local`.
-2. On the server, make the folder `~/ways/newsroom` and put `private.env` there. Start from [`private.env.example`](deploy/private.env.example).
-3. On the server, run `tailscale serve --bg 8770`.
-4. Here, run `deploy/deploy.sh`. It needs SSH and rsync here, and Docker on the server.
+**[How to install and run it](docs/server.md)**, with all commands, other models, a mailbox for newsletters, and the command `/ideas` for Claude Code.
 
-| What | Command |
-|---|---|
-| Install or update: backup, new version. Goes back by itself if it does not start | `deploy/deploy.sh` |
-| The same, but run all tests first | `deploy/deploy.sh test` |
-| Go back one version | `deploy/deploy.sh back` |
-| Connect Claude, with a token of your plan or an API key | on the server: `./server.sh claude` |
-| Connect another model, also one on your own computer | on the server: `./server.sh model` |
-| Connect a mailbox for newsletters, read only | on the server: `./server.sh inbox` |
-| Restore the last backup into a test database and compare | on the server: `./server.sh restore-test` |
-| State | on the server: `./server.sh status` |
-
-Your interests and sources are on the page. The first ones come from [`interests.json`](backend/config/interests.json) and [`sources.json`](backend/config/sources.json). These files count only for the first start. After that, change them on the page.
-
-### From an idea to a project
-
-The folder [`skill/ideas`](skill/ideas) is a command for Claude Code. It shows the ideas of your newsroom in every project on your computer, turns an approved one into a project, and reports back. The newsroom itself cannot start anything and has no access to your computer.
-
-```sh
-ln -s "$PWD/skill/ideas" ~/.claude/skills/ideas
-mkdir -p ~/.config/newsroom && echo https://your-newsroom.example > ~/.config/newsroom/url
-```
-
-Then type `/ideas` in Claude Code.
-
-### What it costs
-
-The newsroom itself costs nothing. Claude is optional. With a token of a Claude plan, questions use the limits of your plan. With an API key you pay for each question and each poster. The page shows the cost under each answer, and stops at a monthly limit: 20 dollars, unless you set `NEWSROOM_AI_LIMIT`.
+The newsroom itself costs nothing. Claude is optional. With a token of a Claude plan it uses the limits of your plan. With an API key you pay for each question and each poster. The page shows the cost under each answer, and stops at a monthly limit: 20 dollars, unless you set another one.
 
 ## Privacy
 
 - Pictures go through your server, so the sources do not see you.
 - Passwords and tokens stay in files on your server. They are not in the database, the backups or the logs.
 - Without a token, nothing goes to Anthropic. With one, your questions and the texts they need go there.
-- Two things then happen without a question. When you open an item, its text goes to Claude for a quick poster. You can switch this off under "More". With a token of a Claude plan, the server also prepares these posters for the list of the day. `AI_PREPARE=0` in `private.env` switches that off.
+- Two things then happen without a question. When you open an item, its text goes to Claude for a quick poster. You can switch this off under "More". With a token of a Claude plan, the server also prepares posters in advance. On the page Posters you choose for which items: none, the list of the day (this is the setting at the start), or all new stories. `AI_PREPARE=0` in `private.env` switches it off for the whole server.
 - With another model, all this goes to the address that you gave, and nothing to Anthropic. When the model runs on your own computer, it stays there.
 - Mail goes to Claude only when you ask about it.
-- To build a room, your topic goes to the libraries as search words.
+- To build a room, your topic goes to the libraries as search words. For its charts, the server asks open data services such as Yahoo Finance or the World Bank. [This file](backend/config/data-services.toml) lists the ones that Claude is told about. It can also find others in the web.
 - When Claude searches the web, its search words go to the search service of Anthropic. You see them while it searches.
 
 ## Limits
@@ -235,6 +206,8 @@ The newsroom itself costs nothing. Claude is optional. With a token of a Claude 
 - Claude can be wrong. The quotes help you check, they do not prove the answer.
 - Web search for rooms needs the token of a Claude plan. With an API key, a room uses only the libraries.
 - NotebookLM gets the links by copy and paste. Sign-in to Google and an Android app are planned, not built.
+
+Found a security problem? [This page](SECURITY.md) says how to report it.
 
 ## Tests
 

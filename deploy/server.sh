@@ -42,7 +42,7 @@ claude)
   echo "Two ways:"
   echo "  1. Your Claude plan: run 'claude setup-token' on any machine and use the token it shows (starts with sk-ant-oat)."
   echo "  2. An API key from platform.claude.com, paid by use (starts with sk-ant-api)."
-  echo "It is used only for summaries and questions that you start yourself."
+  echo "It is used for your questions and for posters. With a plan, posters for the list of the day are also prepared in advance: the page Posters changes that."
   if [ -t 0 ]; then read -rsp "Token or key (stays invisible): " p; echo; else read -r p; fi
   case $p in sk-ant-*) ;; *) echo "This does not look like a token or key. Nothing was changed."; exit 1 ;; esac
   printf %s "$p" > secrets/claude_key          # the same file, so that the running newsroom sees it
