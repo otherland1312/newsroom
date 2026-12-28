@@ -15,6 +15,7 @@ const view = async v => { await ev(`(()=>{const s=document.querySelector('#view'
 const click = s => ev(`document.querySelector(${JSON.stringify(s)}).click()`), blur = () => ev('document.activeElement.blur();scrollTo(0,0)');
 for (const d of ['Page', 'Runtime']) await c(d + '.enable');
 await size(1360, 900); await dark(false); await c('Page.navigate', {url: U}); await until("document.querySelector('[data-id]')");
+await ev("localStorage.setItem('autoposter','off')");
 for (const v of ['tiles', 'fit', 'forms', 'newspaper', 'list', 'single']) { await view(v); await key('1'); await blur(); await shot('today-' + v) }
 await view('newspaper'); await dark(true); await sl(300); await blur(); await shot('dark'); await dark(false);
 await view('tiles'); await key('4'); await until("document.querySelector('.room-card .t')"); await click('.room-card .t'); await until("document.querySelectorAll('.room-part').length>3"); await size(1360, 1000); await blur(); await shot('room');
