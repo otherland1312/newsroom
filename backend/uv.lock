@@ -561,7 +561,7 @@ wheels = [
 
 [[package]]
 name = "newsroom"
-version = "1.14.1"
+version = "1.15.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },

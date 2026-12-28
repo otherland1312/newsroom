@@ -1189,6 +1189,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-READ-2
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Back closes what is open
+STATEMENT: >>>
+The back button and the back gesture of the browser shall close what was opened last: a dialog, the chat on a phone, an item with its poster, a room, a page. From an item they shall lead to the page behind it, at the same place. They shall leave the newsroom only from Today, when nothing is open. What the reader closed on the page itself shall not need a second step.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026, remark 5: go back from a poster to the main screen and do not leave the website when I do the gesture.
+<<<
+VERIFICATION: >>>
+Browser test. The gesture itself on a phone: manual check.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-20
+
 [[/SECTION]]
 
 [[SECTION]]

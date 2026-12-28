@@ -24,6 +24,21 @@ if (only === 'speed') { const times = []; for (let n = 0; n < 10; n++) { await a
   await a.ev("[...document.querySelectorAll('.top .chat-tabs button')].find(b=>b.innerText==='The item').click()"); ok('what to take away stands above the item', await a.until("/passed the test/.test(document.querySelector('.takeaway')?.innerText)", 4000)); await a.shot('takeaway'); ok('and the text of the item stays below it', await a.ev("(()=>{const d=document.querySelector('#story .det'),t=d.querySelector(':scope>.txt'),k=d.querySelector('.takeaway');return !!t&&!/passed the test/.test(t.innerText)&&t.innerText.length>40&&!!(k.compareDocumentPosition(t)&4)&&!!(d.querySelector('h2').compareDocumentPosition(k)&4)})()"));
   await a.ev("localStorage.setItem('autoposter','off');document.querySelector('#story').close()"); await sl(200); await fetch(P, {method: 'DELETE'}) }
 
+/* back closes what is open: R-READ-2 */
+{ const back = () => a.ev('history.back()'), steps = () => a.ev('history.state?.steps||0'), first = "document.querySelector('[data-id] button.t,[data-id] .t button,[data-id] .t').click()", shut = "!document.querySelector('#story')", press = t => a.ev(`[...document.querySelectorAll('#head nav button')].find(b=>b.innerText==='${t}').click()`), on = t => `document.querySelector('#head nav [aria-current]').innerText==='${t}'`;
+  await a.size(411, 729); await a.key('1'); await sl(200); ok('nothing is open, no step', await steps() === 0, await steps());
+  await a.ev('scrollTo(0,500)'); await sl(60); const y = await a.ev('scrollY'); await a.ev(first); await sl(150); ok('an open item is one step', await steps() === 1 && !await a.ev(shut), await steps());
+  const p = data.items.find(i => today.includes(i.key) && i.kind === 'article'); await back(); ok('back closes the item and stays in the newsroom', await a.until(shut) && await a.ev("!!document.querySelector('#page [data-id]')")); ok('at the same place', Math.abs(await a.ev('scrollY') - y) < 3, [y, await a.ev('scrollY')]);
+  await fetch(API + '/poster?key=' + encodeURIComponent(p.key), {method: 'POST', headers: J, body: '{}'}); for (let n = 0; n < 120 && (await api('/poster?key=' + encodeURIComponent(p.key))).state === 'working'; n++) await sl(100);
+  await a.ev(`(()=>{const e=document.querySelector('[data-id="'+CSS.escape(${JSON.stringify(p.key)})+'"]');(e.querySelector('button.t,.t button')||e.querySelector('.t')).click()})()`); ok('the poster is open', await a.until("document.querySelector('.stage iframe')?.title==='Poster'", 8000)); await sl(500); await back(); ok('back from the poster leads to the page', await a.until(shut) && await steps() === 0, await steps());
+  await a.ev(first); await sl(150); await a.ev("document.querySelector('#story').close()"); await sl(500); ok('closing on the page takes its step away', await steps() === 0, await steps());
+  await press('Hot topics'); await sl(150); await press('Everything'); await sl(200); ok('a page is one step', await steps() === 1); await a.ev(first); await sl(150); ok('an item on it is the second', await steps() === 2, await steps());
+  await back(); ok('back: the item closes, the page stays', await a.until(shut) && await a.ev(on('Everything'))); await back(); ok('back: Today', await a.until(on('Today')) && await steps() === 0);
+  await a.ev("document.querySelector('#chat-bubble').click()"); await sl(150); await back(); ok('back closes the chat on a phone', await a.until("document.querySelector('#chat .chat-box').hidden"));
+  await a.ev("document.querySelector('#remark-button').click()"); await sl(100); await back(); ok('back ends the choice of a place', await a.until("!document.querySelector('#hint')&&!document.body.classList.contains('choosing')"));
+  await press('Everything'); await sl(150); await a.c('Page.reload'); await sl(200); await a.until("document.querySelector('#page [data-id]')"); await sl(600); ok('after a reload no step is left over', await steps() === 0 && await a.ev(on('Today')), await steps());
+  await fetch(API + '/poster?key=' + encodeURIComponent(p.key), {method: 'DELETE'}); await a.size(1440, 1000); await sl(100) }
+
 /* the look: R-CORE-7, R-ARC-8 */
 await a.key('1'); await pick(views[0]); await looks(views[0]); for (let n = 0; n < 4; n++) await a.key('j');
 const k = await cur(); ok('an item in the middle is selected', k === today[4], [k, today[4]]);

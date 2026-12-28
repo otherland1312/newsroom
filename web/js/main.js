@@ -12,6 +12,7 @@ import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
 import {onStage, placeOf} from './stage.js';
+import {setUpBack} from './back.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 const PAGES = [['today', 'Today'], ['hot', 'Hot topics'], ['rooms', 'Deep dive'], ['all', 'Everything'], ['star', 'Starred'], ['notebook', 'NotebookLM'], ['remarks', 'Remarks'], ['interests', 'Interests'], ['sources', 'Sources'], ['ideas', 'Ideas']];
@@ -223,7 +224,8 @@ function closeStory() { const d = $('#story'); if (d) { onIt = mine = null; undo
 let timer;
 st.onMessage((text, undo) => { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || body).append(t); t.replaceChildren(text, undo ? btn('Undo', st.undo) : ''); t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true }, undo ? 6000 : 4000) });
 
-function go(p) { closeStory(); page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
+let todayAt = 0;      // how far the reader had scrolled Today, for the way back
+function go(p) { closeStory(); if (page === 'today' && p !== 'today') todayAt = scrollY; page = p; if (p !== 'rooms' || roomId !== null) { roomId = null; st.openRoom(null) } open = false; limit = 30; current = null; $('#toast').hidden = true; render(); scrollTo(0, 0); if (p === 'sources') st.loadSources(); if (p === 'ideas') st.loadIdeas(); if (p === 'hot') st.loadTopics(); if (p === 'rooms') st.loadRooms(); if (p === 'interests') st.loadInterests(); if (p === 'remarks') st.loadRemarks() }
 function enter(id) { closeStory(); page = 'rooms'; roomId = id; current = null; open = false; st.openRoom(id); if (id === null) st.loadRooms(); render(); scrollTo(0, 0) }
 async function setView(id) {
   const v = views.find(x => x.id === id) || views[0];
@@ -259,6 +261,9 @@ addEventListener('click', e => { const d = e.target; if (d.tagName === 'DIALOG' 
 setUpRooms({go: enter, talk: talkInRoom});
 setUpChat({undocked: () => { if ($('#story')) fillStory() }, day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') { story(); if (chatOpen()) { dockChat($('#story')); fillStory() } } else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
 st.onChange(render);
+/* What the back gesture closes, the last one first. The chat counts only where it covers the page. */
+setUpBack(() => [page !== 'today' && (() => { go('today'); scrollTo(0, todayAt) }), inRoom() && (() => enter(null)), $('#story')?.open && (() => $('#story')?.close()), chatOpen() && !isDocked() && matchMedia('(max-width:640px)').matches && (() => toggleChat(false)),
+  ...[...document.querySelectorAll('dialog[open]:not(#story)')].map(d => () => d.close()), picking() && startRemark].filter(Boolean));
 views = (await Promise.all((await (await fetch('/views.json')).json()).map(async f => (await import(f)).view))).sort((a, b) => a.order - b.order);
 await setView(remember('view') || 'newspaper');
 await st.load();

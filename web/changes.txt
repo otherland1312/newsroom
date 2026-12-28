@@ -1,3 +1,7 @@
+1.15.0, 28 December 2026
+
+New: the back button and the back gesture close what is open, for example a poster, and lead back to the page behind it. They leave the newsroom only from Today (R-READ-2, remark 5).
+
 1.14.1, 27 December 2026
 
 Better: long papers are prepared from the text of their first part, which costs much less. The full poster still reads all pages.

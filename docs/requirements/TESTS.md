@@ -2,7 +2,7 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-97 requirements are built. 95 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+98 requirements are built. 96 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Automated tests | Manual checks |
 |---|---|---|---|
@@ -55,8 +55,9 @@ Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroo
 | R-POST-6 | Claude changes the poster in the chat | `test_poster.py` claude changes the poster in the chat<br>`test_poster.py` a change must fit exactly<br>`browser.mjs` Claude rearranges the poster in the chat |  |
 | R-POST-7 | The poster is the default | `test_poster.py` opening starts the poster and says what to take away<br>`page.mjs` the poster is the default. The items of the day must not have one yet |  |
 | R-POST-8 | A quick version first | `test_poster.py` quick version first then the full one<br>`test_poster.py` first version stays when the full one fails |  |
-| R-POST-9 | Prepared for the list of the day | `test_poster.py` list of the day is prepared |  |
-| R-READ-1 | Deep dive rooms (R1) | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
+| R-POST-9 | Prepared for the list of the day | `test_poster.py` list of the day is prepared<br>`test_poster.py` a long paper is prepared from its first part |  |
+| R-READ-1 | Text that can be read | `test_poster.py` text keeps its form<br>`browser.mjs` answers have paragraphs and lists |  |
+| R-READ-2 | Deep dive rooms (R1) | `page.mjs` back closes what is open |  |
 | R-ROOM-1 | A room for a topic | `test_rooms.py` room is built and grows<br>`browser.mjs` room shows its parts |  |
 | R-ROOM-2 | Sources by topic, from all years | `test_rooms.py` search by topic |  |
 | R-ROOM-3 | A choice with an order and reasons | `test_rooms.py` room is built and grows<br>`browser.mjs` reason of the room is shown |  |
