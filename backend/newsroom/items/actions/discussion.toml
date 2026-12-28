@@ -1,0 +1,6 @@
+label = "Discussion ({comments})"
+key = "h"
+hint = "On Hacker News"
+do = "link"
+url = "{discussion}"
+missing = "No Hacker News discussion known for this item."

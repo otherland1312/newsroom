@@ -689,9 +689,9 @@ UID: R-ASK-9
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R1
-TITLE: Investigate an item
+TITLE: An item opens large, with the chat
 STATEMENT: >>>
-"Investigate" on an item shall show this item large, with its figures and its full text, and Claude at its side. On a narrow screen Claude is below. Claude knows the item without a word from the reader, and goes along when the reader moves to the next one. Nothing is asked before the reader asks. The talk beside an item is only about this item. A chat that is open already makes room for it when an item is opened, and is there again, at the same place, when the item is closed. In a talk about the newsroom or a room, Claude also gets to know which item is selected.
+An item shall open large, with its poster or its figures and full text, and Claude at its side. This is the usual way to open an item. On a narrow screen there is only the question field below the item, and the talk opens when the reader uses it. The keyboard stays free until the reader writes. What the reader can do with the item stands in one line at the bottom, the same under the poster and under the text. Claude knows the item without a word from the reader, and goes along when the reader moves to the next one. Nothing is asked before the reader asks. The talk beside an item is only about this item. A chat that is open already makes room for it when an item is opened, and is there again, at the same place, when the item is closed. In a talk about the newsroom or a room, Claude also gets to know which item is selected.
 <<<
 VERIFICATION: >>>
 Automated test, in every view.
@@ -1519,6 +1519,25 @@ RELATIONS:
   VALUE: N-12
 - TYPE: Parent
   VALUE: N-4
+
+[REQUIREMENT]
+UID: R-ARC-9
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: Kinds and actions are files
+STATEMENT: >>>
+What the reader can do with an item shall be written in files, not in the program: one file for each kind of item, such as article, paper or model, and one file for each action, such as the adapter for NotebookLM. A kind names its actions in their order, how it opens, and the questions that the chat suggests. A new action shall need only a new file and its name in a kind. A mistake in a file shall be named with the file. The page shall show which kind has which actions.
+<<<
+RATIONALE: >>>
+Reader, 28 December 2026: define actions for certain kinds of elements, transparent, through config files and the directory structure, for example for a paper the adapter for NotebookLM.
+<<<
+VERIFICATION: >>>
+Automated tests, also with the example of the guide.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-12
 
 [[/SECTION]]
 

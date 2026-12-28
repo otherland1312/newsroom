@@ -1,0 +1,4 @@
+label = "Try it myself"
+hint = "Asks in the chat how you could test the main claim with little effort"
+do = "ask"
+question = "How could I test the main claim of this paper myself with little effort? Name the data, the code that exists, the computer I need, and the smallest experiment that would convince me."

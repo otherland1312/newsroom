@@ -1,0 +1,5 @@
+label = "What do they say?"
+hint = "Asks in the chat for the main points of the discussion"
+do = "ask"
+needs = ["discussion"]
+question = "Show me the discussion on Hacker News. What are the main points, where do people disagree, and which comments are worth reading?"

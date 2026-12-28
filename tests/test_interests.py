@@ -80,7 +80,7 @@ def test_chat_about_the_newsroom(client, claude):   # R-ASK-8   # noqa: F811
     _, ev = say(client, key, "marks please")
     doc = seen[0]["messages"][0]["content"][0]
     mark = next(i for i in client.get(V + "/newsroom").json()["items"] if i["key"] == "url:hamel.dev/1")["mark"]
-    assert ev[-1]["event"] == "done" and "citations" not in doc and f"[[{mark}]] Post (article; Hamel Husain, Hacker News; {YESTERDAY}" in doc["source"]["data"]
+    assert ev[-1]["event"] == "done" and "citations" not in doc and f"[[{mark}]] Post (Article; Hamel Husain, Hacker News; {YESTERDAY}" in doc["source"]["data"]
     assert "THE LIST OF THE DAY" in doc["source"]["data"] and "Never invent a mark" in seen[0]["system"]
     say(client, key)
     assert "three items" in seen[1]["messages"][-1]["content"] and seen[1]["messages"][0] == seen[0]["messages"][0]

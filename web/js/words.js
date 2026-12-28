@@ -1,7 +1,9 @@
 /* The background gives codes and numbers. Here they become words. A view may use its own words instead. */
 /* Requirements: R-CORE-3 */
-/* A kind that is not named here shows its own name. */
-export const KIND = new Proxy({hf: 'HF paper', arxiv: 'arXiv paper', model: 'Model', article: 'Article', substack: 'Substack', newsletter: 'Newsletter', paper: 'Paper', video: 'Video', hn: 'Hacker News'}, {get: (o, k) => o[k] ?? (typeof k === 'string' ? k[0].toUpperCase() + k.slice(1) : undefined)});
+/* The names come from the server. A kind without a name shows its own. */
+const names = {};
+export const nameKinds = kinds => { for (const [k, v] of Object.entries(kinds)) names[k] = v.name };
+export const KIND = new Proxy(names, {get: (o, k) => o[k] ?? (typeof k === 'string' ? k[0].toUpperCase() + k.slice(1) : undefined)});
 export const n = (c, w) => c.toLocaleString('en-GB') + ' ' + w + (c === 1 ? '' : 's');
 export const day = d => { if (!d) return ''; const old = d.slice(0, 4) !== String(new Date().getFullYear()); return old && d.slice(5, 10) === '01-01' ? d.slice(0, 4) : new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString('en-GB', old ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'}) };
 export const longDay = d => d && new Date(d + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}).replace(',', '');

@@ -1,0 +1,7 @@
+label = "Open"
+key = "o"
+hint = "Open the original"
+do = "link"
+url = "{url}"
+done = true                   # opening it counts as read
+main = true                   # the filled button

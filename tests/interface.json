@@ -126,6 +126,115 @@
  },
  "GET /api/v1/newsroom": {
   "answer": {
+   "actions": {
+    "copy-link": {
+     "do": {},
+     "key": {},
+     "label": {},
+     "needs": {},
+     "said": {},
+     "text": {}
+    },
+    "deep-dive": {
+     "do": {},
+     "hint": {},
+     "label": {},
+     "needs": {}
+    },
+    "discussion": {
+     "do": {},
+     "hint": {},
+     "key": {},
+     "label": {},
+     "missing": {},
+     "needs": {},
+     "url": {}
+    },
+    "done": {
+     "do": {},
+     "key": {},
+     "label": {},
+     "mark": {},
+     "needs": {}
+    },
+    "hide": {
+     "do": {},
+     "hint": {},
+     "key": {},
+     "label": {},
+     "mark": {},
+     "needs": {}
+    },
+    "model-files": {
+     "do": {},
+     "hint": {},
+     "label": {},
+     "needs": {},
+     "url": {}
+    },
+    "notebooklm": {
+     "do": {},
+     "hint": {},
+     "item": {},
+     "key": {},
+     "label": {},
+     "label_on": {},
+     "missing": {},
+     "needs": {},
+     "said": {},
+     "site": {}
+    },
+    "open": {
+     "do": {},
+     "done": {},
+     "hint": {},
+     "key": {},
+     "label": {},
+     "main": {},
+     "needs": {},
+     "url": {}
+    },
+    "pdf": {
+     "do": {},
+     "done": {},
+     "hint": {},
+     "label": {},
+     "needs": {},
+     "url": {}
+    },
+    "run-it": {
+     "do": {},
+     "hint": {},
+     "label": {},
+     "needs": {},
+     "question": {}
+    },
+    "star": {
+     "do": {},
+     "hint": {},
+     "key": {},
+     "label": {},
+     "label_on": {},
+     "mark": {},
+     "needs": {}
+    },
+    "try-it": {
+     "do": {},
+     "hint": {},
+     "label": {},
+     "needs": {},
+     "question": {}
+    },
+    "what-they-say": {
+     "do": {},
+     "hint": {},
+     "label": {},
+     "needs": {},
+     "question": {}
+    }
+   },
+   "ai": {},
+   "ai_on": {},
    "api": {},
    "away_days": {},
    "catch_up": {},
@@ -179,6 +288,80 @@
     }
    },
    "kept": {},
+   "kinds": {
+    "article": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "arxiv": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "hf": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "hn": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "model": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "newsletter": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "paper": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "substack": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    },
+    "video": {
+     "actions": {},
+     "chat": {},
+     "name": {},
+     "poster": {},
+     "questions": {},
+     "tile": {}
+    }
+   },
    "state": {},
    "today": {},
    "topics": {},
@@ -476,7 +659,12 @@
  },
  "POST /api/v1/listen": {
   "body": [
+   "at",
    "audio",
+   "drop",
+   "end",
+   "fault",
+   "id",
    "key",
    "languages"
   ],

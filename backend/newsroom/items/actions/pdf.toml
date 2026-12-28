@@ -1,0 +1,5 @@
+label = "PDF"
+hint = "The full paper"
+do = "link"
+url = "{pdf}"
+done = true

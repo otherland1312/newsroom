@@ -1,0 +1,7 @@
+# A model on Hugging Face
+name = "Model"
+poster = true
+chat = true
+tile = ["open", "discussion", "star", "notebooklm", "done"]
+actions = ["open", "model-files", "run-it", "star", "discussion", "notebooklm", "deep-dive", "done", "copy-link", "hide"]
+questions = ["What is it good at, and what not?", "How does it compare with similar models?", "What may I do with it, by its licence?", "What is really new here?"]

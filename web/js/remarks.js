@@ -12,7 +12,7 @@ const own = e => e.closest('#hint,.pin');
 
 /* A short path that finds the element again: inside its item if it has one. */
 function path(e) {
-  const base = e.closest('[data-id]') || e.closest('#story,#head,#page,#foot,#bar') || document.body, out = [];
+  const base = e.closest('[data-id]') || e.closest('#story,#head,#page,#foot') || document.body, out = [];
   for (let x = e; x && x !== base; x = x.parentElement) {
     const same = [...x.parentElement.children].filter(y => y.tagName === x.tagName), c = [...x.classList].filter(y => !['picked', 'cur', 'done', 'starred', 'queued', 'on'].includes(y))[0];
     out.unshift(x.tagName.toLowerCase() + (c ? '.' + c : '') + (same.length > 1 ? `:nth-of-type(${same.indexOf(x) + 1})` : ''));

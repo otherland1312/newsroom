@@ -1,0 +1,10 @@
+# The adapter for NotebookLM: items are collected in a list, then all links are copied at once and the page is opened.
+label = "NotebookLM"
+label_on = "In NotebookLM"
+key = "n"
+hint = "Add it to the NotebookLM list"
+do = "collect"
+item = "{full}"               # one line for each item. For a paper this is the PDF, so that NotebookLM reads the full text
+site = "https://notebooklm.google.com/"
+said = "In NotebookLM: Add source, Website, paste."
+missing = "This item has no public address. NotebookLM cannot load it."

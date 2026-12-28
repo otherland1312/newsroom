@@ -1,0 +1,4 @@
+# A mail. Many have no public address: actions that need one are then not offered.
+like = "article"
+name = "Newsletter"
+poster = false

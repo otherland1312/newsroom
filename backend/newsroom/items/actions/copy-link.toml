@@ -1,0 +1,5 @@
+label = "Copy link"
+key = "c"
+do = "copy"
+text = "{url}"
+said = "Link copied."

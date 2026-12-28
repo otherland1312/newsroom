@@ -85,6 +85,6 @@
   .view-tiles .ctile.cur::after{display:none}.view-tiles .foot .acts{gap:0 6px;justify-content:flex-start}.view-tiles .foot .acts>*{min-width:44px;font-size:14px}.view-tiles .parthead .link{min-height:44px}
 }
 @media print{
-  .view-tiles #head,.view-tiles #foot,.view-tiles #bar,.view-tiles .rail,.view-tiles .close,.view-tiles .part,.view-tiles .acts,.view-tiles .fill,.view-tiles .flags{display:none!important}
+  .view-tiles #head,.view-tiles #foot,.view-tiles .rail,.view-tiles .close,.view-tiles .part,.view-tiles .acts,.view-tiles .fill,.view-tiles .flags{display:none!important}
   .view-tiles .ctile{background:none;border-top:3pt solid;break-inside:avoid}.view-tiles .ctile.cur::after{display:none}
 }

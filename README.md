@@ -65,6 +65,7 @@ The newsroom is made of parts that do not know each other. You can change one an
 | Add a new kind of source, for example another forum or a library | One Python file. [This guide](backend/newsroom/sources/README.md) has a complete example of about ten lines. | One file |
 | Use another language model than Claude, also one on your own computer | `./server.sh model` on the server asks for its address. [This guide](backend/newsroom/llm/README.md) says what then is different. | No |
 | Connect a kind of model that is not there yet | One Python file. The same guide has an example. | One file |
+| Change what you can do with a paper, an article or a model, or add an action, for example for another reading tool | One small text file for each kind and each action. [This guide](backend/newsroom/items/README.md) shows them all. | One file |
 | Make a new look | One JavaScript file and one CSS file. [This guide](web/views/README.md) shows how. | Two files |
 
 It comes with 41 sources: blogs, Substacks, YouTube channels, arXiv, Hugging Face papers and models, and Hacker News. **They are about AI, because that is what it was built for.** For another field, change the interests and sources on the page. Two searches are in files: the one for arXiv in `rules.json`, and the words for Hacker News in [`sources.json`](backend/config/sources.json), which is read only at the first start.
@@ -85,7 +86,7 @@ The rest is there when you want more.
 
 | | |
 |---|---|
-| **Investigate** | One item, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
+| **An open item** | Its poster or its text, large, with Claude at its side. Claude reads the whole source and answers with quotes. When that is not enough, it searches the web and links what it finds. |
 | **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic. A quick one comes first, and the full one when you ask for it: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dives** | A room for each topic, with its own place in the header. Claude searches the libraries and the web, chooses, and explains. [See below](#deep-dives-a-room-for-a-topic). |
@@ -106,7 +107,7 @@ The chat knows all sources of the room and has read the most important ones in f
 <img src="docs/img/room-chat.webp" width="900" alt="The chat window over the room. An answer about castle walls names two sources and shows a quote from page 3 of a paper.">
 </p>
 
-### Investigate one item
+### Open one item
 
 <p align="center">
 <img src="docs/img/item.webp" width="900" alt="One paper, large, with its diagram. At its side Claude has summarised it and shows a quote from page 1.">

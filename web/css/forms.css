@@ -180,7 +180,7 @@
 }
 @media print{
   .view-forms{color-scheme:light;--gap:7mm;--cover:#fff;--cover-line:#999;--plate:#fff;--plate-ink:#000;--plate-soft:#444;--mark:#fff}
-  .view-forms #head,.view-forms #bar,.view-forms #foot,.view-forms #toast,.view-forms .acts,.view-forms .end,.view-forms .notice,.view-forms .f-section,.view-forms .pin{display:none!important}
+  .view-forms #head,.view-forms #foot,.view-forms #toast,.view-forms .acts,.view-forms .end,.view-forms .notice,.view-forms .f-section,.view-forms .pin{display:none!important}
   .view-forms #page{padding:0;max-width:none}
   .view-forms .f-cover{padding:0 0 4mm;box-shadow:none}
   .view-forms .f-grid{padding-top:0;row-gap:6mm}

@@ -1,0 +1,4 @@
+label = "Run it myself"
+hint = "Asks in the chat what you need to run this model"
+do = "ask"
+question = "What do I need to run this model myself: memory, graphics card and software? Say what size of files I would load, which smaller versions exist, and show the shortest way to try it."

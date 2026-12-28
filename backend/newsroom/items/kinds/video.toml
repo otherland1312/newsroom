@@ -1,0 +1,6 @@
+name = "Video"
+poster = false
+chat = true
+tile = ["open", "discussion", "star", "notebooklm", "done"]
+actions = ["open", "discussion", "star", "notebooklm", "deep-dive", "done", "copy-link", "hide"]
+questions = ["What is it about?", "Is it worth my time?", "What should I know before I watch it?"]

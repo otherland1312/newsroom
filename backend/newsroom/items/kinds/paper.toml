@@ -1,0 +1,6 @@
+name = "Paper"
+poster = true
+chat = true
+tile = ["open", "discussion", "star", "notebooklm", "done"]
+actions = ["open", "pdf", "notebooklm", "star", "discussion", "try-it", "deep-dive", "done", "copy-link", "hide"]
+questions = ["Explain it in simpler words.", "How strong is the evidence?", "What is really new here?", "Which earlier work does it build on?", "Show me how it works."]

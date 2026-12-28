@@ -9,7 +9,7 @@ import time
 
 from psycopg.types.json import Jsonb
 
-from . import ask, db, figures, llm, pictures, reading, settings, stage
+from . import ask, db, figures, items, llm, pictures, reading, settings, stage
 from .ask import Refused
 from .text import plain
 
@@ -354,7 +354,7 @@ def prepare(keys):
             return
         with db.pool.connection() as c:
             p = c.execute("select s.kind from place p join source s on s.id = p.source_id where p.item_key = %s order by (s.kind = 'hn'), s.tier limit 1", [key]).fetchone()
-            if not p or p["kind"] in ("newsletter", "video") or _failed.get(key, 0) > 1:
+            if not p or not items.kind(p["kind"])["poster"] or _failed.get(key, 0) > 1:
                 continue
             c.execute("delete from poster where item_key = %s and state = 'failed' and html = '' and not unwanted and error like 'The server was restarted%%'", [key])
             if not c.execute("insert into poster (item_key, step) values (%s, 'Making the poster') on conflict do nothing returning 1", [key]).fetchone():

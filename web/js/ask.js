@@ -4,14 +4,15 @@ import {API, S, store, addIdea, byMark, changeIdea, loadIdeas, askItem, forgetTa
 import {btn, ext, h} from './parts.js';
 import {cut, fromFile, linked} from './stage.js';
 import {microphone} from './mic.js';
+import {kindOf} from './items.js';
 
-const panels = new Map(), IDEAS = ['Explain it in simpler words.', 'How strong is the evidence?', 'What is really new here?', 'What could I use from this?', 'Show me how it works.'];
+const panels = new Map();
 const money = d => d < .01 ? 'less than 1 cent' : d < 1 ? Math.round(d * 100) + ' cents' : '$' + d.toFixed(2);
 
 /* place: the same conversation can be on the page and in the chat window. */
 /* After it was away: at the place where the reader was. */
 export const scrollBack = box => { for (const p of panels.values()) if (p.el === box) p.talk.scrollTop = p.up ? p.at : p.talk.scrollHeight };
-export function askPanel(i, first = 'Summarise', ideas = IDEAS, place = 'page') {
+export function askPanel(i, first = 'Summarise', ideas = kindOf(i).questions, place = 'page') {
   const id = place + ' ' + i.key;
   let p = panels.get(id);
   if (!p) {

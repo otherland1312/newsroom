@@ -1,0 +1,4 @@
+label = "Done"
+key = "e"
+do = "mark"
+mark = "done"

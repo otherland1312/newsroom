@@ -2,16 +2,15 @@
 # Requirements: R-ASK-8
 import datetime as dt
 
-from . import topics
+from . import items, topics
 from .today import answer
 
 MOST = 250          # items
-KIND = {"hf": "paper, Hugging Face", "arxiv": "paper, arXiv", "model": "model", "article": "article", "substack": "Substack", "newsletter": "newsletter", "video": "video", "hn": "Hacker News"}
 RULES = """
 
 This conversation is about the whole newsroom of the reader: the list of the day, the other items of the last weeks, and the hot topics in the media.
 - Each item starts with a mark such as [[a1b2c3d4]]. When you name an item, write its mark right after its title, exactly like that. The page turns the mark into a link. Never invent a mark, and do not explain the marks.
-- You see only the beginning of each text. For details of one item, tell the reader to press Investigate on it and ask there.
+- You see only the beginning of each text. For details of one item, tell the reader to open it and ask there.
 - When you recommend, choose few items and say why each one fits. Do not recommend items that the reader has done, unless asked.
 - You cannot change anything in the newsroom."""
 
@@ -30,7 +29,7 @@ def document():
 
     def line(i, length):
         s = state.get(i["key"], {})
-        facts = [KIND[i["kind"]], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *([f"{i['discussion']['comments']} comments on Hacker News"] if i.get("discussion") else []), *(n for n in ("star", "done", "queued") if s.get(n))]
+        facts = [items.kind(i["kind"])["name"], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *([f"{i['discussion']['comments']} comments on Hacker News"] if i.get("discussion") else []), *(n for n in ("star", "done", "queued") if s.get(n))]
         body = " ".join(i["body"].split())
         return f"[[{i['mark']}]] {' '.join(i['title'].split())} ({'; '.join(facts)})" + (f"\n{body[:length]}" if body else "")
     out = [f"NEWSROOM on {a['day']}. star: the reader keeps it. done: the reader has read it. queued: it waits for NotebookLM.", "THE LIST OF THE DAY"]

@@ -1,0 +1,5 @@
+label = "Hide"
+key = "x"
+hint = "Never show it again. Similar items count a little less"
+do = "mark"
+mark = "hidden"

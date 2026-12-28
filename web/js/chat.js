@@ -6,7 +6,7 @@ import {store as data, askItem, loadTalk, talks} from './store.js';
 
 const IDEAS = ['What is new about agents this week?', 'I have 20 minutes. What do I read?', 'What does everybody talk about, and is it important?', 'Which items disagree with each other?'];
 const root = document.querySelector('#chat'), store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch {} };
-let env, open = false, large = store('chat-large') === '1', home = null, side = null, room = null, day = '', docked = false, waits = false;      // home: null is the whole newsroom, or the room that is open. side: the item that the chat stands beside
+let env, open = false, large = store('chat-large') === '1', home = null, side = null, room = null, day = '', docked = false, waits = false, still = false;      // home: null is the whole newsroom, or the room that is open. side: the item that the chat stands beside
 const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s };
 const ICON = {talk: 'M4 4h16v12H10l-5 4v-4H4z', close: 'M6 6l12 12M18 6L6 18', large: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', small: 'M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6'};
 
@@ -16,24 +16,25 @@ const box = h('section', {class: 'chat-box', role: 'dialog', 'aria-label': 'Chat
 root.append(box, bubble);
 
 function draw() {
-  box.hidden = !open; root.className = docked ? 'open docked' : open ? large ? 'open large' : 'open' : '';
-  bubble.setAttribute('aria-expanded', String(open));
+  box.hidden = !open; root.className = docked ? still ? 'open docked still' : 'open docked' : open ? large ? 'open large' : 'open' : '';
+  bubble.setAttribute('aria-expanded', String(open)); document.querySelector('#story')?.classList.toggle('still', docked && still);
   if (!open) return body.replaceChildren();      // what is typed stays in the panel
   size.replaceChildren(svg(large ? ICON.small : ICON.large)); size.setAttribute('aria-label', large ? 'Make the chat smaller' : 'Make the chat larger'); size.title = size.getAttribute('aria-label');
   const tab = (label, on, f) => btn(label, f, on ? 'on' : null, {'aria-pressed': String(on), title: label});
   tabs.replaceChildren(...docked ? [h('h2', {class: 'on', tabindex: '-1', title: side.title}, side.title)] : room ? [tab('Room: ' + room.title, home === room, () => talkAbout(room)), tab('Newsroom', !home, () => talkAbout(null))] : [h('h2', {class: 'on', tabindex: '-1'}, 'Newsroom')]);
   day = env.day();
-  const panel = docked ? askPanel({key: side.key}, 'Summarise', undefined, 'chat') : home ? askPanel({key: home.key}, 'Give me an overview', home.questions, 'chat') : askPanel({key: 'news:' + day}, 'What should I read first today?', IDEAS, 'chat');
+  const panel = docked ? askPanel(side, 'Summarise', undefined, 'chat') : home ? askPanel({key: home.key}, 'Give me an overview', home.questions, 'chat') : askPanel({key: 'news:' + day}, 'What should I read first today?', IDEAS, 'chat');
   if (body.firstChild !== panel) { body.replaceChildren(panel); scrollBack(panel) }
 }
 function talkAbout(r) { home = r; draw(); focus() }
 const focus = () => { if (!matchMedia('(pointer:coarse)').matches) body.querySelector('textarea')?.focus({preventScroll: true}) };
 export const chatOpen = () => open, isDocked = () => docked, chatKey = () => docked ? side.key : home ? home.key : 'news:' + env.day();
 /* Beside an open item stands the talk about this item, and only that. The talk about the newsroom waits, and is there again when the item is closed. */
-export function dockChat(d, i) {
-  side = i;
+/* quiet: it comes with the item. The keyboard stays free, and on a narrow screen there is only the field, until the reader uses it. */
+export function dockChat(d, i, quiet) {
+  side = i; still = !!quiet && matchMedia('(max-width:1000px)').matches;
   if (!docked) { waits ||= open; docked = open = true; d.append(root); d.classList.add('with-chat'); body.replaceChildren() }
-  draw(); focus();
+  draw(); if (!quiet) focus();
 }
 /* closed: the item is closed too, not only the talk about it. */
 export function undockChat(closed = true) {
@@ -72,8 +73,9 @@ export function setUpChat(e) {
     env.open(i);
     if (phone) waits = !!document.querySelector('#story')?.open;
   });
+  for (const x of ['focusin', 'click']) root.addEventListener(x, ev => { if (still && ev.target.closest('.askrow')) { still = false; draw(); env.undocked() } });
   root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !docked) { ev.stopPropagation(); toggleChat(false) } });
   let began = null;
   addEventListener('pointerdown', ev => { began = ev.target });
-  addEventListener('click', ev => { if (open && began?.isConnected && !root.contains(began) && !root.contains(ev.target) && ev.target.isConnected && !ev.target.closest('dialog,#toast,#bar,[data-id],button,a,input,select,label')) toggleChat(false) }, true);
+  addEventListener('click', ev => { if (open && began?.isConnected && !root.contains(began) && !root.contains(ev.target) && ev.target.isConnected && !ev.target.closest('dialog,#toast,[data-id],button,a,input,select,label')) toggleChat(false) }, true);
 }

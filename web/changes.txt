@@ -1,3 +1,10 @@
+1.20.0, 28 December 2026
+
+New: an item opens large, with its poster and the chat beside it. On a phone there is the poster and a question field, and the talk opens when you use it.
+New: what you can do with an item stands in one line at the bottom, the same under the poster and the text. The line for NotebookLM no longer covers the page: the list is under More, and b copies it.
+New: papers have “Try it myself”, models have “Files” and “Run it myself”, Hacker News posts have “What do they say?”.
+New: kinds of items and their actions are small files, in backend/newsroom/items. The page Sources shows which kind can do what.
+
 1.19.0, 28 December 2026
 
 New: the words appear while you speak. At the end a more careful reading of the whole recording replaces them. You can press “Ask” while you still speak.

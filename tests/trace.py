@@ -37,7 +37,7 @@ def tests():
         for m in re.finditer(rf"^def (test_\w+)\(.*?#.*?({IDS}).*\n(?:(?:[ \t].*)?\n)*", t, re.M):
             first = t.count("\n", 0, m.start()) + 1
             yield f.name, m[1][5:].replace("_", " "), ids(m[2]), (first, first + m[0].rstrip().count("\n"))
-    for f in ("browser.mjs", "page.mjs"):
+    for f in ("browser.mjs", "page.mjs", "phone.mjs"):
         t = (ROOT / "tests" / f).read_text()
         for m in re.finditer(r"/\* ([^*]*?R-[^*]*?) \*/(?: ok\((?:T\()?'([^']+)')?", t):
             line = t.count("\n", 0, m.start()) + 1
@@ -48,7 +48,7 @@ def code():
     """Source files and the requirements that they name."""
     for d in ("backend/newsroom", "web", "deploy", "skill", "tests"):
         for f in sorted((ROOT / d).rglob("*")):
-            if f.suffix in (".py", ".js", ".css", ".sh", ".yaml") and "__pycache__" not in f.parts and (m := re.search(rf"^(?:#|/\*) Requirements: ({IDS})", f.read_text(), re.M)):
+            if f.suffix in (".py", ".js", ".css", ".sh", ".yaml", ".toml") and "__pycache__" not in f.parts and (m := re.search(rf"^(?:#|/\*) Requirements: ({IDS})", f.read_text(), re.M)):
                 yield str(f.relative_to(ROOT)), ids(m[1])
 
 

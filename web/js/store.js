@@ -1,8 +1,9 @@
 /* Data and actions. All views share this file. It draws nothing. */
 /* Requirements: R-CORE-6, R-CORE-9, R-HOST-10, R-POST-7, R-QUA-2 */
+import {nameKinds} from './words.js';
 export const API = '/api/v1';
 const client = crypto.randomUUID();
-const EMPTY = {day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
+const EMPTY = {kinds: {}, actions: {}, day: '', items: [], today: [], catch_up: [], away_days: 0, topics: [], updated: null, fetching: false, version: ''};
 export const store = {...EMPTY, items: new Map(), order: [], state: {}, remarks: [], sources: null, room: null, rooms: null, roomItems: new Map(), keptItems: new Map(), loaded: false, offline: false, busy: false, caught: '', undo: [], batches: [], outdated: false};
 /* Texts are written with the name of the usual model. Another one is called by its own name. */
 export const named = text => text.replaceAll('Claude', () => store.ai || 'Claude');
@@ -30,6 +31,7 @@ export async function load() {
     if (d.api !== 1) store.outdated = true;
     if (store.caught && !d.away_days) { d.away_days = store.away_days; d.catch_up = store.catch_up }
     const {items, state, kept, ...rest} = d;
+    nameKinds(rest.kinds);
     store.keptItems = new Map(kept.map(i => [i.key, i]));
     Object.assign(store, rest, {items: new Map(items.map(i => [i.key, i])), order: items, loaded: true, offline: false});
     if (!waiting.size && !sending && before === changes) store.state = {...store.room?.state_of, ...state};
@@ -108,11 +110,13 @@ export function search(text) {
 export const act = {
   open: i => { if (!S(i.key).done) change([i.key], {done: true}) },
   star: i => change([i.key], {star: !S(i.key).star}, S(i.key).star ? 'Star removed.' : null),
-  queue: i => change([i.key], {queued: !S(i.key).queued}),
+  queue: i => { const on = !S(i.key).queued; change([i.key], {queued: on}, on ? `On the list, ${queue().length + 1} in total. It is under More.` : 'Taken off the list.') },
   done: i => change([i.key], {done: !S(i.key).done}),
   hide: i => change([i.key], {hidden: true, queued: false}, 'Hidden. Similar items count a little less from tomorrow.'),
   finish: () => change(todayItems().map(i => i.key), {done: true}, 'Finished for today.'),
 };
+/* Ask at once, also when the talk is not loaded yet. */
+export async function askWhenReady(key, question) { if (talks.get(key)?.connected === undefined) await loadTalk(key); if (talks.get(key)?.connected && !talks.get(key).live) askItem(key, question) }
 export async function catchUp(how) { store.caught = how; changed(); try { await call('POST', '/visit', {}) } catch { store.offline = true; changed() } }
 export async function refresh() {
   if (store.busy) return;
@@ -127,15 +131,6 @@ export async function copy(text) {
   let ok = false; try { ok = document.execCommand('copy') } catch {} a.remove();
   if (!ok) message('The browser blocked the clipboard.');
   return ok;
-}
-export async function send(list, go) {
-  const l = list.filter(i => i.full_url);
-  if (!l.length) return message(list.length ? 'These items have no public address. NotebookLM cannot load them.' : 'The NotebookLM list is empty. Press n on an item to add it.');
-  const text = l.map(i => i.full_url).join('\n');
-  if (!await copy(text)) return;
-  store.batches.unshift({n: l.length, text, at: new Date().toTimeString().slice(0, 5)});
-  change(l.map(i => i.key), {queued: false, sent: true, done: true}, `${l.length} ${l.length > 1 ? 'links' : 'link'} copied. In NotebookLM: Add source, Website, paste.` + (l.length < list.length ? ' Mails without a public address were left out.' : ''));
-  if (go) window.open('https://notebooklm.google.com/', '_blank', 'noopener');
 }
 export const fullText = async i => (await call('GET', '/items/text?nice=true&key=' + encodeURIComponent(i.key))).body;
 export const pictureOf = (i, n = 0) => `${API}/picture?key=${encodeURIComponent(i.key)}&n=${n}`;
@@ -165,7 +160,7 @@ export async function loadPoster(key) {
   tell(key, old, p);
 }
 /* Opening an item starts its quick poster (R-POST-7). Not for mail, which is private, and not for videos, of which only the description can be read. */
-export const mayPoster = i => !/^(newsletter|video)$/.test(i.kind);
+export const mayPoster = i => (store.kinds[i.kind] || store.kinds.article)?.poster;
 export const autoPoster = on => { try { if (on === undefined) return localStorage.getItem('autoposter') !== 'off'; localStorage.setItem('autoposter', on ? 'on' : 'off'); changed() } catch { return true } };
 export const heldBack = new Map();      // why the poster of an item did not start by itself
 export async function posterAlone(i) {

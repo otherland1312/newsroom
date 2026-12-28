@@ -1,0 +1,4 @@
+label = "Files"
+hint = "The files of the model on Hugging Face"
+do = "link"
+url = "https://huggingface.co/{model}/tree/main"

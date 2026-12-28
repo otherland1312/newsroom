@@ -1,6 +1,7 @@
 /* The page for sources and newsletters. */
 /* Requirements: R-BOX-2, R-CORE-5, R-QUA-8 */
 import {store, addSource, changeSource, chooseSender, message} from './store.js';
+import {table} from './items.js';
 import {btn, ext, h} from './parts.js';
 import * as w from './words.js';
 
@@ -28,5 +29,6 @@ export function sourcesPage(intro) {
     h('table', {class: 'table'}, h('tbody', {}, h('tr', {}, ['Source', 'Kind', 'Last answer', 'Rank', ''].map(x => h('th', {}, x))),
       d.sources.map(s => h('tr', {class: s.enabled ? null : 'off'}, h('td', {}, s.site ? ext(s.name, s.site) : s.name), h('td', {}, w.KIND[s.kind]),
         h('td', {class: s.last_error && s.enabled ? 'neg' : null}, !s.enabled ? 'Off' : s.last_error ? `No answer (${s.last_error})` + (s.last_ok ? ', last good ' + w.when(s.last_ok) : '') : s.last_ok ? w.when(s.last_ok) + ', ' + w.n(s.last_count, 'item') : 'Not yet'),
-        h('td', {}, tier(s)), h('td', {}, btn(s.enabled ? 'Turn off' : 'Turn on', () => changeSource(s.id, {enabled: !s.enabled}), 'link'))))))];
+        h('td', {}, tier(s)), h('td', {}, btn(s.enabled ? 'Turn off' : 'Turn on', () => changeSource(s.id, {enabled: !s.enabled}), 'link')))))),
+    h('h2', {class: 'h'}, 'Kinds of items, and what you can do with them'), h('p', {class: 'meta'}, 'Set in the files in backend/newsroom/items on the server.'), table()];
 }

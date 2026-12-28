@@ -108,7 +108,7 @@
 }
 @media print{
   .view-fit{--bg:#fff;--ink:#000;--soft:#444;--rule:#999;--acc:#000}
-  .view-fit :is(#head,#bar,#foot,#toast,.acts,.f-end,.f-sec,.f-tile.cur::after){display:none!important}
+  .view-fit :is(#head,#foot,#toast,.acts,.f-end,.f-sec,.f-tile.cur::after){display:none!important}
   .view-fit .f-row,.view-fit .f-tile,.view-fit .f-under,.view-fit .f-text{display:block!important;columns:auto!important}
   .view-fit .f-tile{break-inside:avoid;border-top:.5pt solid #000}.view-fit .f-tile::before,.view-fit .f-tile::after{display:none}
   /* the fit belongs to the screen, on paper the lines run on */

@@ -1,0 +1,6 @@
+label = "Star"
+label_on = "Starred"
+key = "s"
+hint = "Keep it. It stays under Starred"
+do = "mark"
+mark = "star"

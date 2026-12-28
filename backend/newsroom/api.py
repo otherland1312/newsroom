@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, llm, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
+from . import API_VERSION, __version__, ask, ears, fetch, figures, ideas, interests, items, llm, pictures, poster, reading, rooms, settings, stage, today, topics, web_get
 from .db import migrate, pool
 from .sources import feed, inbox
 
@@ -53,6 +53,7 @@ async def life(app):
     pool.open()
     fetch.seed()
     rooms.wake()
+    items.all_()      # a mistake in the files is found at the start
     poster.wake()
     stop.clear()
     ear = asyncio.create_task(listen())
@@ -161,7 +162,7 @@ def health():
 
 @app.get(V + "/newsroom")
 def newsroom():
-    return {"api": API_VERSION, "version": __version__, "ai": llm.name(), **today.answer()}
+    return {"api": API_VERSION, "version": __version__, "ai": llm.name(), "ai_on": bool(llm.service()), **items.all_(), **today.answer()}
 
 
 @app.get(V + "/items/text")
