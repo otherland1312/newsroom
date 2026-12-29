@@ -1,4 +1,5 @@
-/* Pictures of the demo for the README. node demo/shots.mjs <page> <debug address> <folder> */
+/* Pictures of the demo for the README. node demo/shots.mjs <page> <debug address> <folder>
+   In the README, today-*, dark, phone-today and poster show a real day, 29 December 2026: do not replace them with pictures of the demo by accident. */
 import {writeFileSync} from 'node:fs';
 const [U, B, OUT] = process.argv.slice(2), sl = ms => new Promise(r => setTimeout(r, ms));
 let t; for (let i = 0; i < 60 && !t; i++) try { t = await (await fetch(B + '/json/new?about:blank', {method: 'PUT'})).json() } catch { await sl(150) }

@@ -8,10 +8,10 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 <p align="center">
-<img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour: a yellow lead tile with a chart, a pink video tile with a voxel castle, and a row of coloured squares that shows the picks.">
+<img src="docs/img/today-tiles.webp" width="900" alt="The page Today in the look Colour, on 29 December 2026: an orange lead tile, Claymation with Three.js, with a breakfast made of clay, a blue tile with a paper about AI agents, and a row of coloured squares that shows the 15 picks.">
 </p>
 
-<sub>All screenshots show the demo. Its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start it yourself with one command: `demo/run.sh`.</sub>
+<sub>A real day: 29 December 2026, with [Claymation with Three.js](https://github.com/fournarin/claymation) from Hacker News in the lead. The pictures of the page Today and of the poster show this day, and what they show belongs to its authors. All other screenshots show the demo: its titles, outlets, numbers and pictures are invented, and its Claude answers were written as examples. Start the demo yourself with one command: `demo/run.sh`.</sub>
 
 - **Yours:** open source (MIT), on your own small server, for one reader. No ads, no tracking.
 - **Modular:** sources, interests, rules, looks and the language model can each be changed without touching the rest.
@@ -128,10 +128,10 @@ The chat knows all sources of the room and has read the most important ones in f
 ### Learn a topic from a poster
 
 <p align="center">
-<img src="docs/img/poster.webp" width="900" alt="A poster that fills the window: To change a generated world, edit its memory. At the right, two rows of drawings show a cabin that comes back when only the screen was edited, and a cottage that stays when the memory was edited.">
+<img src="docs/img/poster.webp" width="900" alt="A poster with the title: How can plain code look like clay touched by a hand? Below, two drawings of a rabbit head: with separate ears, and with ears that melt into the head. At the side, questions to ask Claude.">
 </p>
 
-A real poster, made from a [paper of 24 December 2026](https://arxiv.org/abs/2612.41455). It goes on below with the steps, a small simulation and the results.
+A real poster, in its quick first version, made from the lead story of that day, [Claymation with Three.js](https://github.com/fournarin/claymation). The full version comes when you ask for it.
 
 ### Show each other things
 
