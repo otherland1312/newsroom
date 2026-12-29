@@ -1,15 +1,16 @@
-1.22.2, 28 December 2026
+0.22.2, 28 December 2026
 
 Fixed: a chart in a deep dive could stay empty when the page changed while the chart was starting, above all on a slow computer or phone.
 Fixed: a chart further down in a deep dive could have the wrong height, so that a part of it was cut off.
+Changed: the numbers of all versions now begin with 0, because the newsroom is not finished yet. What was 1.22.2 is now 0.22.2.
 
-1.22.1, 28 December 2026
+0.22.1, 28 December 2026
 
 Better: installing and running it on a server has its own page in the documentation, and the README begins with how to try it.
 Fixed: the text about privacy now says that posters can also be prepared for all new stories, and that deep dives ask open data services.
 Changed: newer version of the library for Claude.
 
-1.22.0, 28 December 2026
+0.22.0, 28 December 2026
 
 New: a deep dive has a free form. Claude decides what belongs on the table for your topic, in which order, and writes texts between the sources.
 New: exhibits in deep dives, such as charts, key figures, timelines and small models. Claude looks for open data that belongs to the topic, for example the price for a share. It is read again when you open the room later.
@@ -17,149 +18,149 @@ New: a deep dive fills while you watch: what was found, then each part, then eac
 New: while a page loads you see the form of what comes, and a line under the header moves while the sources are fetched.
 New: “Build it again” at the end of a deep dive searches anew and uses the new form. Until you press it, your present ones stay as they are.
 
-1.21.0, 28 December 2026
+0.21.0, 28 December 2026
 
 New: each item shows a small sign for its poster: none, quick, full, waiting, or being made with a line that grows.
 New: the page Posters, under More. It shows what a poster needs in tokens and time, measured from the last ones, and which posters of today are there.
 New: choose there what is prepared in advance: nothing, the list of the day or all new stories, also with the full poster, and at which use of your plan it stops.
 New: make all missing posters with one press, after seeing about how many tokens this needs. Stop ends it for today.
 
-1.20.0, 28 December 2026
+0.20.0, 28 December 2026
 
 New: an item opens large, with its poster and the chat beside it. On a phone there is the poster and a question field, and the talk opens when you use it.
 New: what you can do with an item stands in one line at the bottom, the same under the poster and the text. The line for NotebookLM no longer covers the page: the list is under More, and b copies it.
 New: papers have “Try it myself”, models have “Files” and “Run it myself”, Hacker News posts have “What do they say?”.
 New: kinds of items and their actions are small files, in backend/newsroom/items. The page Sources shows which kind can do what.
 
-1.19.0, 28 December 2026
+0.19.0, 28 December 2026
 
 New: the words appear while you speak. At the end a more careful reading of the whole recording replaces them. You can press “Ask” while you still speak.
 Fixed: speaking on a phone. The question of the browser for the permission stopped the recording without a word. Now one tap starts and one tap ends, and when the microphone does not work, the reason stands beside the field.
 
-1.18.1, 28 December 2026
+0.18.1, 28 December 2026
 
 Fixed: when the computer of a model has no free memory, the page says so. It said before that the text was too long.
 
-1.18.0, 28 December 2026
+0.18.0, 28 December 2026
 
 New: the language model is an exchangeable part. Beside Claude, any model with a "chat completions" interface works, also one on your own computer. The page then uses its name.
 
 New: the requirements are web pages, with links from each one to its code and its tests. Each version is a release on GitHub.
 
-1.17.0, 28 December 2026
+0.17.0, 28 December 2026
 
 Better: the chat beside an item is only about this item. The chat about the newsroom stays open while you open an item, and is there again, at the same place, when you close it. Only a click on the empty background closes it.
 
-1.16.2, 28 December 2026
+0.16.2, 28 December 2026
 
 Better: a new kind of source now really is one file. A guide with a complete example shows how. The front page of the project says more clearly what you can change.
 
-1.16.1, 28 December 2026
+0.16.1, 28 December 2026
 
 Better: more room for the conversation beside a poster or an item. Suggestions and small print scroll with the talk. On a phone the buttons of the poster make room for the chat, and while you type the chat has the whole screen.
 
-1.16.0, 28 December 2026
+0.16.0, 28 December 2026
 
 New: the header has four pages. Today, Hot topics and Everything are for every day, Deep dives stand on their own. All others are behind "More", with the settings. The number keys follow the new order: 3 Everything, 4 Deep dives, 7 Ideas, 0 Remarks (R-CORE-10).
 Better: nothing changes any more while you look at it. An item with a poster opens with it. A new poster is offered in a line above the text and comes when you press it. The full poster is made only when you ask for it (R-POST-7, R-POST-8).
 
-1.15.0, 28 December 2026
+0.15.0, 28 December 2026
 
 New: the back button and the back gesture close what is open, for example a poster, and lead back to the page behind it. They leave the newsroom only from Today (R-READ-2, remark 5).
 
-1.14.1, 27 December 2026
+0.14.1, 27 December 2026
 
 Better: long papers are prepared from the text of their first part, which costs much less. The full poster still reads all pages.
 
-1.14.0, 27 December 2026
+0.14.0, 27 December 2026
 
 New: the takeaway and the quick poster for the list of the day are prepared at night. Opening an item shows them at once, and the full poster starts then (R-POST-9).
 
-1.13.1, 27 December 2026
+0.13.1, 27 December 2026
 
 Better: "What to take away" stands below the title.
 Fixed: with it, the full text of an article could stay short.
 
-1.13.0, 27 December 2026
+0.13.0, 27 December 2026
 
 New: posters come in stages. A quick first version, then the full poster that builds on it. What you ask Claude to change in between is put into the full one too (R-POST-8).
 New: opening an item starts its poster by itself, and the poster takes the window when it is ready. After some seconds you see "What to take away" at the top. Mail and videos start only with the button. "Do not start posters by themselves" switches it off (R-POST-7).
 
-1.12.1, 27 December 2026
+0.12.1, 27 December 2026
 
 Fixed: articles that you had talked about with Claude before were still shown without headings.
 
-1.12.0, 27 December 2026
+0.12.0, 27 December 2026
 
 New: the poster is a way into the topic. "Page 5" on it opens the PDF at page 5, other marks open the article at these words, a figure or the discussion. Each section has a question for Claude (R-POST-5).
 New: Claude knows the poster beside the chat and can change it. Say what you want: "move the evidence to the top", "explain this more simply", "add a drawing of it". "Undo the last change" goes back (R-POST-6).
 Better: while a poster is made anew, the present one stays. Claude also sees the pages of a very large PDF, not only its text. On a wide screen the text of a poster is larger. Two posters can be made at the same time.
 
-1.11.0, 27 December 2026
+0.11.0, 27 December 2026
 
 New: posters. "Make a poster" on an item (key p): a second Claude reads the whole source and makes a large poster that teaches the topic, with drawings, something to try, the evidence, the limits and questions to check yourself. It takes some minutes and you can go on reading. The poster stays with the item and is shown first when you open it. "Change it" makes it again with your wish (R-POST).
 Better: the full text of an article and the answers of Claude have paragraphs, lists and headings (R-READ-1, remarks 2, 3 and 4).
 
-1.10.3, 27 December 2026
+0.10.3, 27 December 2026
 
 Better: in the look Fit, the text under the picture of a finished item can be read again (R-QUA-6).
 Better: each requirement now has a test or a written manual check, and the tests stop when one is missing (R-QUA-4).
 
-1.10.2, 27 December 2026
+0.10.2, 27 December 2026
 
 Better: the top bar keeps its shape on computers with wider letters.
 
-1.10.0, 27 December 2026
+0.10.0, 27 December 2026
 
 New: ideas. Talk with Claude about an item, ask what exists already and what is missing, then press "Make this an idea". Claude writes a handover of about one page. You save it, change it and approve it on the new page Ideas (key 0). Nothing starts by itself.
 New: in Claude Code on your computer, /ideas shows the ideas in every project and turns an approved one into a project. Its progress comes back to the page Ideas.
 
-1.9.0, 27 December 2026
+0.9.0, 27 December 2026
 
 New: you choose how many picks a day you want, on the page Interests. It starts at 15. The number is now a real limit: a strong interest takes the place of the weakest pick and does not make the list longer.
 New: the page Interests shows the words that keep papers and Hacker News posts out of the list, and each item they keep out. You can change or empty them. A strong interest in the title now counts more than these words.
 Better: a star or another mark no longer disappears for a moment when the page loads news at the same time. A long word in a title no longer makes the Newspaper look too wide on a small phone.
 
-1.8.1, 23 December 2026
+0.8.1, 23 December 2026
 
 Better: the microphone recognises the language of short sentences more often, also when they have English names in them.
 
-1.8.0, 23 December 2026
+0.8.0, 23 December 2026
 
 New: speak in place of typing. In a question field, hold the space bar while you speak, or use the microphone button (also on the phone). Release, and your words stand in the field. Escape stops without writing. English, German and many other languages work.
 The speech is turned into text on your own server and is not stored.
 
-1.7.0, 23 December 2026
+0.7.0, 23 December 2026
 
 New: Claude can search the web in every conversation, when you ask for it or when the sources do not have the answer. You see what it searches for, and each statement from the web has a link to its page.
 
-1.6.0, 23 December 2026
+0.6.0, 23 December 2026
 
 New: ask Claude to put the Hacker News discussion on the stage. You see all comments with their answers, can fold threads, and can select a comment to show it to Claude. Claude can also open it at the comments of one person.
 
-1.5.0, 23 December 2026
+0.5.0, 23 December 2026
 
 New: the stage. In "Investigate" the large side belongs to both of you. Ask Claude to show or draw something: a figure or a page of the paper, a chart, a comparison, a small simulation to play with, a 3D scene. Everything that was shown has a tab at the top.
 New: show Claude something. Select a passage, drag over a part of a figure or page, use "Show Claude" below a figure, or paste, drop or choose a picture of your own (+). "Show Claude what I see" gives Claude the present state of its own drawing.
 What Claude makes runs in a closed frame, without internet and without access to the newsroom.
 
-1.4.0, 23 December 2026
+0.4.0, 23 December 2026
 
 New: "Investigate" in place of "Summarise" (or the key a). The item opens large, with all its figures and its full text, and Claude is at its side and knows the item. With j and k you go to the next one, and Claude goes along.
 New: when the chat is open and you open an item, the chat moves to its side. It goes back when you close the item.
 New: in the chat about the newsroom or a room you can say "this". Claude knows which item is selected.
 Changed: a click on an item does not close the chat any more. A click on the background still does.
 
-1.3.2, 23 December 2026
+0.3.2, 23 December 2026
 
 Changed: the menu shows no numbers any more. The page itself says how many picks are left.
 Fixed: the note for a new remark covered the menu. It is at the bottom now, so you can also remark on the menu, and it has a button to cancel.
 
-1.3.1, 23 December 2026
+0.3.1, 23 December 2026
 
 Fixed: two items could get the same mark by chance. Then Claude had to leave both out of a room or an answer.
 
-1.3.0, 23 December 2026
+0.3.0, 23 December 2026
 
 New: the page Deep dive. Open a room for a topic, and Claude finds the best articles, papers and talks of all years, puts them in a good reading order and says why each one is there. "Go deeper" adds more about one side of the topic. The chat knows the sources of the room. An opened item has a button to start a room from it.
 New: chat. The bubble at the bottom right (or the key t) opens a window where you can ask about everything in the newsroom, or about the selected item. Buttons in the answers open the items. The window can be made larger.
@@ -168,14 +169,14 @@ New: a first interest of this kind, 3D worlds and games, with 11 new sources. A 
 Changed: a click on the background closes an opened window.
 Changed: the pages have the keys 1 to 9 now. The list of keys and the time of the last update moved to the bottom of the page (or press ?).
 
-1.2.0, 23 December 2026
+0.2.0, 23 December 2026
 
 New: the page Hot topics. It shows which stories most outlets around the world write about, in World, Economy, and AI and tech, and what people talk about on X, Bluesky, Mastodon, Hacker News and in Google searches.
 New: "Write an overview" gives the general drift of the day in words. You can ask questions about it.
 New: summaries and questions also work with your Claude plan (a Claude Code token), not only with an API key.
 Changed: the keys 2 to 7 moved by one place, because Hot topics is number 2.
 
-1.1.0, 23 December 2026
+0.1.0, 23 December 2026
 
 New: figures. Papers, articles, Substacks, models and Hacker News links show pictures and diagrams from the source.
 New: an opened item shows all its figures with captions. Click one to see it in full size.
@@ -186,7 +187,7 @@ Fixed: a picture could be missing when many were loaded at once.
 Fixed: texts no longer begin with "Download PDF" or have stray spaces before punctuation.
 Fixed: a "<" in a text no longer swallows the words after it.
 
-1.0.0, 23 December 2026
+0.0.0, 23 December 2026
 
 New: the newsroom runs on its own server, always on, for all your devices.
 New: remarks. Press r or "Remark", click a place, write what should be better.

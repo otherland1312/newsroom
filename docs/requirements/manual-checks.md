@@ -5,11 +5,11 @@ What a program cannot check, or not completely. "Not done" is an open point, not
 | Requirement | Check | When | Result |
 |---|---|---|---|
 | R-QUA-4 | `tests/trace.py` stops the tests when a built requirement has neither a test nor a line here. | 2026-12-27 | It runs before each update and on GitHub. |
-| R-HOST-2 | `tests/server.sh`: the private address answers over HTTPS. | 2026-12-27 | Passed with 1.10.3. |
+| R-HOST-2 | `tests/server.sh`: the private address answers over HTTPS. | 2026-12-27 | Passed with 0.10.3. |
 | R-HOST-2 | Open the address on a phone with mobile data. | open | Not done. |
-| R-HOST-3 | `tests/server.sh`: not open to the internet, no direct door at the addresses of the server. | 2026-12-27 | Passed with 1.10.3. |
-| R-HOST-1 | `tests/server.sh`: stop the program, it comes back. | 2026-12-27 | Passed with 1.10.3, back after 4 seconds. |
-| R-HOST-6 | `tests/server.sh`: read the backup into an empty database and compare with the data. | 2026-12-27 | Passed with 1.10.3. The copy on a second machine ran today. |
+| R-HOST-3 | `tests/server.sh`: not open to the internet, no direct door at the addresses of the server. | 2026-12-27 | Passed with 0.10.3. |
+| R-HOST-1 | `tests/server.sh`: stop the program, it comes back. | 2026-12-27 | Passed with 0.10.3, back after 4 seconds. |
+| R-HOST-6 | `tests/server.sh`: read the backup into an empty database and compare with the data. | 2026-12-27 | Passed with 0.10.3. The copy on a second machine ran today. |
 | R-READ-2 | Use the back gesture on a phone: poster, chat, page. | open | Not done. The automated test uses the history of a browser on a computer. |
 | R-CORE-9 | Paste the copied links into NotebookLM. | open | Not done. |
 | R-ASK-1 | Read ten real summaries and compare them with the source. | open | Not done. |

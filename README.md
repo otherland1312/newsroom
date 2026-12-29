@@ -199,6 +199,7 @@ The newsroom itself costs nothing. Claude is optional. With a token of a Claude 
 
 ## Limits
 
+- It is not finished: the version begins with 0, new features come often, and things can still change from one version to the next.
 - It starts with AI as its field. Another field needs your own interests and sources.
 - One reader. There are no accounts for several people.
 - To read real news you need a server, or some work of your own. The demo has invented items only.
