@@ -4,7 +4,7 @@
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/otherland1312/newsroom)](../../releases)
-[![Requirements](../../actions/workflows/requirements.yml/badge.svg)](https://otherland1312.github.io/newsroom/)
+[![Requirements](../../actions/workflows/requirements.yml/badge.svg)](https://otherland1312.github.io/newsroom/requirements/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 <p align="center">
@@ -176,7 +176,7 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources). The newsroom finds it by itself, and nothing else has to change.
 - **Each kind of model is one file** in [`llm`](backend/newsroom/llm). There is one for a Claude plan, one for the key of Anthropic, and one for every "chat completions" interface, such as Ollama or OpenAI.
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
-- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland1312.github.io/newsroom/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
+- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland1312.github.io/newsroom/requirements/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
 
 ## Run it for yourself
 

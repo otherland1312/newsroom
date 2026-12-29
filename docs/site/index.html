@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsroom: a private front page for one reader</title>
+<meta name="description" content="Every day a short list from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read. Open source, on your own server.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Newsroom: a private front page for one reader">
+<meta property="og:description" content="Every day a short list from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read.">
+<meta property="og:url" content="https://otherland1312.github.io/newsroom/">
+<meta property="og:image" content="https://otherland1312.github.io/newsroom/img/share.png">
+<meta property="og:image:alt" content="1,575 small squares, one for each item found on 29 December 2026, and 15 large ones for the list of that day.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/icon.svg">
+<style>
+@font-face{font-family:Grotesk;src:url(fonts/familjen-grotesk-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Serif;src:url(fonts/source-serif-4-text.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1012);--ink:light-dark(#111214,#f3f3f1);--soft:light-dark(#565a61,#a8adb5)}
+.papers{--hue:#8fb5ff}.writing{--hue:#ffd23f}.video{--hue:#ff9fbc}.models{--hue:#6fd2a1}.talk{--hue:#ff9a5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Grotesk,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ol,figure,pre{margin:0;padding:0}
+a{color:inherit;text-underline-offset:.15em;text-decoration-thickness:.07em}
+a:hover{text-decoration-thickness:.14em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.w{width:min(1240px,100% - 40px);margin-inline:auto}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;padding:18px 0;border-bottom:2px solid}
+nav b{font-size:22px;letter-spacing:-.02em}nav div{display:flex;gap:24px}nav a{padding:3px 0}
+h1{font-size:clamp(44px,8.2vw,116px);line-height:.94;letter-spacing:-.045em;margin:clamp(26px,3.4vw,46px) 0 22px;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,68px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 40px;align-items:end}.top .lede{margin-bottom:26px}
+.lede{font-size:clamp(19px,1.7vw,23px);line-height:1.42;max-width:44em}
+.note{font-size:15px;line-height:1.45;color:var(--soft);max-width:46em}
+
+/* the day: one square for each item */
+.stage{position:relative;margin-top:14px}
+.day{position:relative}.day svg{display:block;width:100%;height:auto}
+.day rect{fill:light-dark(color-mix(in oklab,var(--hue) 50%,#fff),color-mix(in oklab,var(--hue) 34%,#131416))}
+.day .cut{stroke:var(--bg);stroke-width:1.6;fill:none}.day text{font:600 14px Grotesk,sans-serif;fill:var(--soft)}
+.day button{position:absolute;border:2px solid var(--bg);padding:0;background:var(--hue);cursor:pointer;box-shadow:inset 0 0 0 2.5px light-dark(#111214,#0f1012)}
+.day button[aria-pressed=true]{background:var(--ink);box-shadow:inset 0 0 0 5px var(--hue)}
+.day button:focus-visible{outline-offset:1px;z-index:1}
+.across{display:none}
+.now{list-style:none;position:absolute;right:0;top:0;width:39%;height:47%}
+.now li{display:none;background:light-dark(var(--hue),color-mix(in oklab,var(--hue) 24%,#131416));padding:16px 20px 18px;font-size:16px;line-height:1.4}
+.now li.on{display:block}
+.now .kind{font-weight:700;font-size:15px}.now .t{font-weight:700;font-size:clamp(20px,2vw,27px);line-height:1.1;letter-spacing:-.018em;margin:4px 0 10px;overflow-wrap:break-word}.now .pts{font-weight:700}
+.now .long .t{font-size:clamp(17px,1.5vw,20px);line-height:1.15}.now li{padding-block:13px 14px}
+.stage+.note{margin:14px 0 0}
+
+.band{padding:clamp(44px,6vw,88px) 0;margin-top:clamp(44px,6vw,80px)}.band+.band{margin-top:0}
+.hue{background:light-dark(var(--hue),color-mix(in oklab,var(--hue) 22%,#131416))}
+.hue .note{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(28px,4vw,64px);align-items:start}
+.two.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two.flip{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}.two.flip>:first-child{order:2}
+.two p{margin-top:18px}
+img{display:block;width:100%;height:auto;background:#fff}
+.shot{box-shadow:0 0 0 2px #111214}
+.end{background:#111214;color:#f3f3f1}.end :focus-visible{outline-color:#f3f3f1}.end .note{color:#b9bdc4}
+pre{overflow-x:auto;margin:26px 0 14px;font:clamp(14px,1.5vw,20px)/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-left:12px solid #ffd23f;padding:4px 0 4px 20px}
+.links{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 40px;margin-top:44px;font-size:16px;line-height:1.4;color:#b9bdc4}
+.links a{display:block;font-size:22px;font-weight:700;letter-spacing:-.015em;color:#f3f3f1;margin-bottom:2px}
+@media(max-width:1160px){
+  .up{display:none}.across{display:block}.across button{border-width:1.5px}.top{display:block}
+  .stage{display:flex;flex-direction:column;gap:22px;max-width:620px}
+  .now{order:-1;position:sticky;top:0;z-index:2;width:auto;height:auto}.now li{min-height:190px}
+}
+@media(max-width:860px){.two,.two.flip,.two.even{grid-template-columns:minmax(0,1fr)}.two.flip>:first-child{order:0}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="w">
+<nav aria-label="Main"><b>Newsroom</b><div><a href="https://github.com/otherland1312/newsroom#readme">Read more</a><a href="#try">Try it</a><a href="https://github.com/otherland1312/newsroom">GitHub</a></div></nav>
+</header>
+<main>
+<section class="w">
+<div class="top"><h1><!--FOUND--> found.<br><!--PICKED--> picked.</h1>
+<p class="lede">Newsroom is a private front page for one reader. It collects papers, articles, Substacks, videos, AI models and Hacker News, and makes a list every day by rules you can read. <strong>You set how long it is, from 5 to 40 picks.</strong> On this day it was set to <!--PICKED-->.</p></div>
+<div class="stage" id="day">
+<!--DAY-->
+<ol class="now" aria-live="polite"><!--PICKS--></ol>
+</div>
+<p class="note">A real day, 29 December 2026. Each small square is one item, and the large ones are the list of that day. Choose a large one to see why it was picked. Blue is a paper, green a model, yellow an article or a Substack, pink a video, orange a post on Hacker News. Points alone do not decide: every kind gets a share of the list.</p>
+</section>
+
+<section class="band hue talk"><div class="w two">
+<div><h2>The list ends.</h2>
+<p>It is made once a day. What comes in later waits until tomorrow. When you want more today, set a higher number, and the next best are added at the end.</p>
+<p>This picture is from the morning, with 1,529 items. When the squares above were counted, there were 46 more. The list was still the same.</p>
+<p class="note">In the lead: <a href="https://github.com/fournarin/claymation">Claymation with Three.js</a>, found on Hacker News. What the pictures show belongs to its authors.</p></div>
+<img class="shot" src="img/today-tiles.webp" width="2040" height="1350" alt="The page Today: a large orange tile with a breakfast made of clay, a blue tile with a paper about AI agents, and a row of 15 coloured squares for the picks.">
+</div></section>
+
+<section class="band hue papers"><div class="w two flip">
+<div><h2>Open one, and learn it.</h2>
+<p>Connect Claude, or another model, and an open item becomes a poster that explains the topic, with links to the original. You can ask questions beside it.</p>
+<p>The model never chooses your list. The daily page works without one.</p>
+<p class="note">A real poster in its quick first version, made from the lead story of that day.</p></div>
+<img class="shot" src="img/poster.webp" width="2040" height="1350" loading="lazy" alt="A poster asks: How can plain code look like clay touched by a hand? Two drawn rabbit heads show ears that are only attached, and ears that melt into the head. Beside it is a field for questions.">
+</div></section>
+
+<section class="band hue writing"><div class="w two even">
+<div><h2>Stay with a topic.</h2>
+<p>Name something you want to understand. A deep dive collects good sources of any age, says why each one is there, and explains what lies between them.</p>
+<p class="note">This one is from the demo: its texts were written as an example.</p></div>
+<img class="shot" src="img/room.webp" width="1425" height="1610" loading="lazy" alt="A deep dive about sourdough bread: a short introduction, five parts, a first source, and a curve that shows why a new starter seems to die after three days.">
+</div></section>
+
+<section class="band end" id="try"><div class="w">
+<h2>Try it on your computer.</h2>
+<pre><code>git clone https://github.com/otherland1312/newsroom &amp;&amp; cd newsroom
+demo/run.sh</code></pre>
+<p class="note">Needs Docker and <a href="https://docs.astral.sh/uv/">uv</a>. Then open localhost:8780. The demo has invented items and fetches no news. For real news it needs a small server of your own.</p>
+<ul class="links">
+<li><a href="https://github.com/otherland1312/newsroom#readme">README</a>What it does, and how it works</li>
+<li><a href="https://github.com/otherland1312/newsroom#limits">Limits</a>It is not finished, and it starts with AI as its field</li>
+<li><a href="https://github.com/otherland1312/newsroom/blob/main/docs/server.md">Your own server</a>How to install and update it</li>
+<li><a href="requirements/index.html">Requirements</a>Each with links to its code and its tests</li>
+</ul>
+</div></section>
+</main>
+<script>
+{ // the square that was chosen shows its item
+  const day = document.querySelector('#day'), all = [...day.querySelectorAll('button')];
+  const show = n => {
+    for (const b of all) b.setAttribute('aria-pressed', b.dataset.n === n);
+    for (const li of day.querySelectorAll('.now li')) li.classList.toggle('on', li.id === 'pick-' + n);
+  };
+  for (const b of all) b.onclick = () => show(b.dataset.n);
+  show('0');
+}
+</script>
+</body>
+</html>

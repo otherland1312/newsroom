@@ -11,13 +11,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   render:
-    name: Web pages from StrictDoc
+    name: Start page and requirements
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: docs/requirements/render.sh "$RUNNER_TEMP/pages"
+      - run: docs/site/build.sh "$RUNNER_TEMP/pages"
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: ${{ runner.temp }}/pages
