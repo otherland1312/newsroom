@@ -27,7 +27,8 @@ def make(client, key=POST, wish=""):
     return r.status_code, ready(client, key)
 
 
-def test_poster_is_made_from_the_whole_source(client, claude):   # R-POST-1, R-POST-2   # noqa: F811
+def test_poster_is_made_from_the_whole_source(client, claude):   # noqa: F811
+    """@relation(R-POST-1, R-POST-2, scope=function)"""
     assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none" and seen == []      # nothing without the reader
     code, p = make(client)
     assert code == 202 and p["quick"] and len(seen) == 1
@@ -41,7 +42,8 @@ def test_poster_is_made_from_the_whole_source(client, claude):   # R-POST-1, R-P
     assert last()["messages"][0]["content"][0]["source"]["media_type"] == "application/pdf"
 
 
-def test_poster_is_changed_and_an_old_one_stays_when_that_fails(client, claude):   # R-POST-3   # noqa: F811
+def test_poster_is_changed_and_an_old_one_stays_when_that_fails(client, claude):   # noqa: F811
+    """@relation(R-POST-3, scope=function)"""
     make(client)
     _, p = make(client, wish="to be about checks")
     assert "check itself" in p["html"] and "test itself" in str(last()["messages"]) and "to be about checks" in str(last()["messages"])
@@ -51,7 +53,8 @@ def test_poster_is_changed_and_an_old_one_stays_when_that_fails(client, claude):
     assert client.get(V + "/poster", params={"key": POST}).json()["state"] == "none"
 
 
-def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # R-POST-3   # noqa: F811
+def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # noqa: F811
+    """@relation(R-POST-3, scope=function)"""
     del claude["https://arxiv.org/pdf/2612.00001"]
     _, p = make(client, "arxiv:2612.00001")
     assert p["state"] == "failed" and "could not be read" in p["error"]
@@ -68,7 +71,8 @@ def test_poster_errors_are_plain(client, claude, monkeypatch, caplog):   # R-POS
     assert KEY not in caplog.text
 
 
-def test_poster_with_the_plan(client, plan, monkeypatch):   # R-POST-1   # noqa: F811
+def test_poster_with_the_plan(client, plan, monkeypatch):   # noqa: F811
+    """@relation(R-POST-1, scope=function)"""
     with db.pool.connection() as c:
         c.execute("insert into poster (item_key, state, html, quick) values (%s, 'ready', '<h1>Quick</h1>', true)", [POST])
     _, p = make(client)
@@ -78,7 +82,8 @@ def test_poster_with_the_plan(client, plan, monkeypatch):   # R-POST-1   # noqa:
     assert a[a.index("--effort") + 1] == "high" and a[a.index("--tools") + 1] == "" and s["env"]["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "60000" and "learning posters" in " ".join(a)
 
 
-def test_item_with_a_poster_is_kept(client, claude, net):   # R-POST-3   # noqa: F811
+def test_item_with_a_poster_is_kept(client, claude, net):   # noqa: F811
+    """@relation(R-POST-3, scope=function)"""
     make(client)
     with db.pool.connection() as c:
         c.execute("update item set first_seen = current_date - 90")
@@ -88,7 +93,8 @@ def test_item_with_a_poster_is_kept(client, claude, net):   # R-POST-3   # noqa:
         assert [r["key"] for r in c.execute("select key from item")] == [POST]
 
 
-def test_steps_are_told():   # R-POST-2
+def test_steps_are_told():
+    """@relation(R-POST-2, scope=function)"""
     assert poster.step_of("thinking") == "" and poster.step_of("<poster title='x'><h1>One") == "Drawing the poster"
     assert poster.step_of("<poster><h1>One</h1><h2>The <b>second</b></h2><h2>Th") == "Drawing “The second”"
 
@@ -96,7 +102,8 @@ def test_steps_are_told():   # R-POST-2
 PAGE = b"<html><body><nav><h2>Menu</h2><ul><li><a>One</a></li><li>Two</li></ul></nav><article><h1>T</h1><p>First part, long enough to be read.</p><h2>What we did</h2><p>We tested.</p><ul><li><p>one thing</p></li><li>two things</li><li></li></ul><p>" + b"More words here. " * 60 + b"</p></article></body></html>"
 
 
-def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa: F811
+def test_text_keeps_its_form(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-READ-1, scope=function)"""
     claude["https://hamel.dev/1"] = PAGE
     t = client.get(V + "/items/text", params={"key": POST, "nice": True}).json()["body"].split("\n\n")
     assert t[1:6] == ["First part, long enough to be read.", "## What we did", "We tested.", "- one thing", "- two things"] and "Menu" not in str(t)
@@ -106,7 +113,8 @@ def test_text_keeps_its_form(client, claude, monkeypatch):   # R-READ-1   # noqa
     assert reading.readable("arxiv:2612.00001") is None
 
 
-def test_pages_of_a_very_large_pdf_are_seen(client, claude, monkeypatch):   # R-POST-1   # noqa: F811
+def test_pages_of_a_very_large_pdf_are_seen(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-1, scope=function)"""
     monkeypatch.setattr(reading, "PDF_MOST", 10)
     monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1]\nWe show a method. " * 20)
     make(client, "arxiv:2612.00001")
@@ -122,7 +130,8 @@ def ask_it(client, text):
     return ready(client)
 
 
-def test_claude_changes_the_poster_in_the_chat(client, claude):   # R-POST-6   # noqa: F811
+def test_claude_changes_the_poster_in_the_chat(client, claude):   # noqa: F811
+    """@relation(R-POST-6, scope=function)"""
     ask_it(client, "What is it about?")
     assert "present_poster" not in str(last()["messages"]) and "<poster wish=" in str(last()["system"])
     _, first = make(client)
@@ -137,7 +146,8 @@ def test_claude_changes_the_poster_in_the_chat(client, claude):   # R-POST-6   #
     assert client.post(V + "/poster/back", params={"key": POST}, json={}).status_code == 409
 
 
-def test_a_change_must_fit_exactly():   # R-POST-6
+def test_a_change_must_fit_exactly():
+    """@relation(R-POST-6, scope=function)"""
     one = "<replace><old>{}</old><new>{}</new></replace>"
     assert poster.changed("<a><b><b>", one.format("<a>", "<c>") + one.format("<c>", "<d>")) == "<d><b><b>"
     assert poster.changed("<a><b><b>", one.format("<b>", "x")) is None and poster.changed("<a>", one.format("", "x")) is None and poster.changed("<a>", one.format("<a>", "")) == ""
@@ -147,7 +157,8 @@ def plan_used(monkeypatch, used, about=llm.about):
     monkeypatch.setattr(llm, "about", lambda: {**about(), "used": used})
 
 
-def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, monkeypatch):   # R-POST-7, R-ASK-6   # noqa: F811
+def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-7, R-ASK-6, scope=function)"""
     def alone():
         return client.post(V + "/poster", params={"key": POST}, json={"alone": True}).status_code
     plan_used(monkeypatch, {"percent": 90, "window": "week"})
@@ -167,7 +178,8 @@ def test_opening_starts_the_poster_and_says_what_to_take_away(client, claude, mo
     assert make(client)[1]["state"] == "ready" and len(seen) == 2      # but with the button
 
 
-def test_full_poster_grows_from_the_quick_one_and_can_be_undone(client, claude, monkeypatch):   # R-POST-8, R-POST-6   # noqa: F811
+def test_full_poster_grows_from_the_quick_one_and_can_be_undone(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-8, R-POST-6, scope=function)"""
     _, first = make(client)
     real = poster.draw
 
@@ -186,7 +198,8 @@ def test_full_poster_grows_from_the_quick_one_and_can_be_undone(client, claude, 
     assert p["quick"] and "Try it first" in p["html"] and first["html"] != p["html"]      # the quick one, with its change
 
 
-def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch):   # R-POST-8   # noqa: F811
+def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-8, scope=function)"""
     make(client)
 
     def draw(*a):
@@ -196,7 +209,8 @@ def test_quick_poster_stays_when_the_full_one_fails(client, claude, monkeypatch)
     assert p["state"] == "ready" and p["quick"] and p["html"] and "limit" in p["error"]
 
 
-def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9, R-ASK-6   # noqa: F811
+def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-9, R-ASK-6, scope=function)"""
     def get(key=POST):
         return client.get(V + "/poster", params={"key": key}).json()
 
@@ -228,7 +242,8 @@ def test_list_of_the_day_is_prepared(client, claude, monkeypatch):   # R-POST-9,
     assert get("arxiv:2612.00001")["quick"]
 
 
-def test_a_long_paper_is_prepared_from_its_first_part(client, claude, monkeypatch):   # R-POST-9   # noqa: F811
+def test_a_long_paper_is_prepared_from_its_first_part(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-9, scope=function)"""
     monkeypatch.setattr(poster, "LONG", 0)
     monkeypatch.setattr(poster, "PART", 50)
     monkeypatch.setattr(reading, "pdf_text", lambda b: "[page 1] We show a method. " * 20)
@@ -237,7 +252,8 @@ def test_a_long_paper_is_prepared_from_its_first_part(client, claude, monkeypatc
     assert poster.ask.documents("arxiv:2612.00001")[0]["kind"] == "pdf"      # the full poster gets all pages
 
 
-def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatch):   # R-POST-10, R-POST-9   # noqa: F811
+def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-10, R-POST-9, scope=function)"""
     def page():
         return client.get(V + "/posters").json()
 
@@ -265,7 +281,8 @@ def test_posters_are_shown_measured_and_made_together(client, claude, monkeypatc
     assert client.post(V + "/posters", json={"which": "all"}).status_code == 422
 
 
-def test_what_waits_is_seen_and_can_be_stopped(client, claude, monkeypatch):   # R-POST-10   # noqa: F811
+def test_what_waits_is_seen_and_can_be_stopped(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-POST-10, scope=function)"""
     prepare._failed.clear()
     prepare._now["stopped"] = None
     monkeypatch.setattr(settings, "OFFLINE", True)      # nothing starts beside the test

@@ -1,5 +1,7 @@
-"""RSS and Atom: blogs, Substacks and YouTube channels."""
-# Requirements: R-CORE-1, R-QUA-3
+"""RSS and Atom: blogs, Substacks and YouTube channels.
+
+@relation(R-CORE-1, R-QUA-3, scope=file)
+"""
 import html
 import re
 import urllib.parse

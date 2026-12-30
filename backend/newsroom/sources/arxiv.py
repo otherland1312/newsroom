@@ -1,4 +1,7 @@
-# Requirements: R-CORE-1, R-INT-4
+"""arXiv: new papers and their search, one request at a time.
+
+@relation(R-CORE-1, R-INT-4, scope=file)
+"""
 import logging
 import re
 import time

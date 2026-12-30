@@ -15,7 +15,8 @@ from test_background import V
 TOOL = Path(__file__).parents[1] / "skill" / "ideas" / "ideas.py"
 
 
-def test_life_of_an_idea(client, claude):   # R-IDEA-2   # noqa: F811
+def test_life_of_an_idea(client, claude):   # noqa: F811
+    """@relation(R-IDEA-2, scope=function)"""
     i = client.post(V + "/ideas", json={"title": " A checker ", "body": "## Idea\nx", "key": "url:hamel.dev/1"}).json()
     assert (i["title"], i["state"], i["goes_to"], i["from_title"], i["from_url"]) == ("A checker", "draft", "later", "Post", "https://hamel.dev/1")
     one = f"{V}/ideas/{i['id']}"
@@ -30,7 +31,8 @@ def test_life_of_an_idea(client, claude):   # R-IDEA-2   # noqa: F811
     assert client.get(V + "/ideas").json() == []
 
 
-def test_claude_knows_the_ideas_and_saves_nothing(client, claude):   # R-IDEA-1   # noqa: F811
+def test_claude_knows_the_ideas_and_saves_nothing(client, claude):   # noqa: F811
+    """@relation(R-IDEA-1, scope=function)"""
     client.post(V + "/ideas", json={"title": "Paper reader"})
     code, ev = say(client, POST, "make an idea")
     assert code == 200 and ev[-1]["event"] == "done"
@@ -56,7 +58,8 @@ def tool(client, tmp_path, monkeypatch):
     t.join(5)
 
 
-def test_command(client, tool, tmp_path):   # R-IDEA-3, R-IDEA-4
+def test_command(client, tool, tmp_path):
+    """@relation(R-IDEA-3, R-IDEA-4, scope=function)"""
     folder = tmp_path / "ways" / "ideas"
     assert "No open ideas" in tool("list").stdout
     assert "draft" in tool("add", "First: a thing", "-", input="## Idea\nIt: works\n---\nmore").stdout

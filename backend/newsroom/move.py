@@ -1,5 +1,7 @@
-"""Move the data of the first version (files) into the database: python -m newsroom.move <data folder>"""
-# Requirements: R-HOST-5
+"""Move the data of the first version (files) into the database: python -m newsroom.move <data folder>
+
+@relation(R-HOST-5, scope=file)
+"""
 import json
 import sys
 from pathlib import Path

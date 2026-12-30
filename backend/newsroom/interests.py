@@ -1,5 +1,7 @@
-"""The interests of the reader (R-INT): plain words in the database, and the rules made from them."""
-# Requirements: R-INT-1, R-INT-2, R-INT-3, R-INT-4, R-INT-5, R-INT-6
+"""The interests of the reader (R-INT): plain words in the database, and the rules made from them.
+
+@relation(R-INT-1, R-INT-2, R-INT-3, R-INT-4, R-INT-5, R-INT-6, scope=file)
+"""
 import json
 import re
 

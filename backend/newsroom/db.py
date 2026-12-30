@@ -1,5 +1,7 @@
-"""Connection pool and migrations. A migration runs in one transaction: all of it or nothing."""
-# Requirements: R-HOST-8, R-QUA-2
+"""Connection pool and migrations. A migration runs in one transaction: all of it or nothing.
+
+@relation(R-HOST-8, R-QUA-2, scope=file)
+"""
 import re
 import sys
 

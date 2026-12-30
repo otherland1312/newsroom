@@ -1,5 +1,7 @@
-"""Search by topic instead of by day (R-ROOM-2): paper databases, Hacker News, Wikipedia. Everything here is free and needs no login."""
-# Requirements: R-ROOM-2
+"""Search by topic instead of by day (R-ROOM-2): paper databases, Hacker News, Wikipedia. Everything here is free and needs no login.
+
+@relation(R-ROOM-2, scope=file)
+"""
 import html
 import json
 import logging

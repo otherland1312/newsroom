@@ -1,5 +1,5 @@
 /* The shell: header, pages, keys. It finds the views by itself: a file in /views is a view. */
-/* Requirements: R-ARC-8, R-ASK-9, R-CORE-10, R-POST-4, R-POST-5, R-POST-7 */
+/* @relation(R-ARC-8, R-ASK-9, R-CORE-10, R-POST-4, R-POST-5, R-POST-7, scope=file) */
 import * as st from './store.js';
 import {store, S, act, named} from './store.js';
 import {btn, detail, h, readable, skeleton} from './parts.js';

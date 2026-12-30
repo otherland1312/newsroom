@@ -56,7 +56,8 @@ def real(client, monkeypatch):
     return client
 
 
-def test_every_source_answers_and_every_kind_is_on_the_page(real):   # R-CORE-1
+def test_every_source_answers_and_every_kind_is_on_the_page(real):
+    """@relation(R-CORE-1, scope=function)"""
     sources = [s for s in real.get(V + "/sources").json()["sources"] if s["enabled"]]
     assert {s["kind"] for s in sources} >= {"arxiv", "hf", "model", "article", "substack", "video", "hn"}
     assert [s["id"] for s in sources if s["last_error"] or not s["last_ok"]] == []
@@ -64,7 +65,8 @@ def test_every_source_answers_and_every_kind_is_on_the_page(real):   # R-CORE-1
     assert {i["kind"] for i in items.values()} >= {"arxiv", "hf", "model", "article", "substack", "video", "hn"}
 
 
-def test_what_an_item_says(real):   # R-CORE-1
+def test_what_an_item_says(real):
+    """@relation(R-CORE-1, scope=function)"""
     i = by_key(real)
     paper = i["arxiv:2612.40001"]
     assert paper["title"] == "Agents that check their work" and "and 2 more" in paper["author"] and paper["published"] == DAY

@@ -1,5 +1,7 @@
-"""What the work of the model needs, measured. From it comes what the page says before something is made (R-POST-10)."""
-# Requirements: R-POST-10
+"""What the work of the model needs, measured. From it comes what the page says before something is made (R-POST-10).
+
+@relation(R-POST-10, scope=file)
+"""
 from . import db
 
 GUESS = {"quick poster": (25_000, 60), "full poster": (90_000, 300)}      # tokens and seconds, until something is measured

@@ -1,5 +1,5 @@
 /* The page Deep dive: rooms about one topic, with the best sources of all years (R-ROOM). */
-/* Requirements: R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-8, R-ROOM-9 */
+/* @relation(R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-8, R-ROOM-9, scope=file) */
 import {store, S, closeRoom, drawAgain, exhibitHtml, item, message, named, moreForRoom, newRoom, pictureOf} from './store.js';
 import {btn, ext, h, readable, skeleton} from './parts.js';
 import {exhibit} from './stage.js';

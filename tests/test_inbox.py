@@ -61,7 +61,8 @@ def quiet(monkeypatch):
     monkeypatch.setattr(fetch, "adapters", lambda: dict.fromkeys(adapters(), lambda s, r: []) | {"newsletter": inbox.fetch})
 
 
-def test_only_chosen_senders(client, box, quiet):   # R-BOX-1, 2, 3, 5
+def test_only_chosen_senders(client, box, quiet):
+    """@relation(R-BOX-1, R-BOX-2, R-BOX-3, R-BOX-5, scope=function)"""
     fetch.fetch_all()
     s = {x["address"]: x for x in client.get(V + "/sources").json()["inbox"]["senders"]}
     assert set(s) == {"news@interconnects.ai", "ads@shoes.example"}              # never private mail
@@ -76,7 +77,8 @@ def test_only_chosen_senders(client, box, quiet):   # R-BOX-1, 2, 3, 5
     assert client.get(V + "/newsroom").json()["items"] == []
 
 
-def test_password_stays_out(client, box, quiet, caplog):   # R-BOX-4
+def test_password_stays_out(client, box, quiet, caplog):
+    """@relation(R-BOX-4, scope=function)"""
     client.put(V + "/inbox/news@interconnects.ai", json={"decision": "follow"})
     fetch.fetch_all()
     dump = subprocess.run(["docker", "exec", "newsroom-test-db", "pg_dump", "-U", "newsroom", "newsroom"], capture_output=True, text=True, check=True).stdout

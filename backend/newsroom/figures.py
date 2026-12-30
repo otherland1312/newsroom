@@ -1,5 +1,7 @@
-"""Find the figures of an item at its source, with captions (R-FIG). The most telling one comes first."""
-# Requirements: R-FIG-1, R-FIG-2, R-FIG-4
+"""Find the figures of an item at its source, with captions (R-FIG). The most telling one comes first.
+
+@relation(R-FIG-1, R-FIG-2, R-FIG-4, scope=file)
+"""
 import datetime as dt
 import logging
 import re

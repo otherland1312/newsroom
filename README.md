@@ -3,8 +3,8 @@
 **A private front page for one reader. A short list every day, from papers, articles, Substacks, videos, models and Hacker News, chosen by rules you can read. Every source can be changed, and Claude helps when you want to go deeper.**
 
 [![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/otherland1312/newsroom)](../../releases)
-[![Requirements](../../actions/workflows/requirements.yml/badge.svg)](https://otherland1312.github.io/newsroom/requirements/)
+[![Release](https://img.shields.io/github/v/release/otherland223/newsroom)](../../releases)
+[![Requirements](../../actions/workflows/requirements.yml/badge.svg)](https://otherland223.github.io/newsroom/requirements/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 <p align="center">
@@ -26,7 +26,7 @@
 You need Docker and [uv](https://docs.astral.sh/uv/).
 
 ```sh
-git clone https://github.com/otherland1312/newsroom && cd newsroom
+git clone https://github.com/otherland223/newsroom && cd newsroom
 demo/run.sh      # then open http://localhost:8780
 ```
 
@@ -176,7 +176,7 @@ Colours: blue = AI, amber = human, green = automatic step, plain = code and data
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources). The newsroom finds it by itself, and nothing else has to change.
 - **Each kind of model is one file** in [`llm`](backend/newsroom/llm). There is one for a Claude plan, one for the key of Anthropic, and one for every "chat completions" interface, such as Ollama or OpenAI.
 - **PostgreSQL does real work:** full text search, JSONB, migrations in both directions, and LISTEN/NOTIFY to keep your devices in step.
-- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland1312.github.io/newsroom/requirements/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
+- **Requirements first.** More than 100, each with a way to check it and its state, in [StrictDoc](docs/requirements/newsroom.sdoc). Some are drafts, for things not built yet. [**Read them as web pages**](https://otherland223.github.io/newsroom/requirements/newsroom/docs/requirements/newsroom.sdoc.html): each one has links to its code and its tests, and back. [This table](docs/requirements/TESTS.md) is the short form.
 
 ## Run it for yourself
 
@@ -218,7 +218,7 @@ tests/all.sh
 
 Tests of the background, and checks in a real browser for each of the six looks. They use the invented items of the demo, so the news of the day does not change the result. They need Docker, uv, Node and a headless Chromium (`npx playwright install chromium-headless-shell`). GitHub runs them for each change. `tests/check.sh` has the quick checks only and takes a few seconds.
 
-- **Requirements:** each test and each source file names its requirements. The run stops when something that is built has no code, or no test and no written manual check. The result is [this table](docs/requirements/TESTS.md), open manual checks included.
+- **Requirements:** each test and each source file names its requirements with a marker of StrictDoc, for example `@relation(R-ASK-14, scope=file)`. StrictDoc makes the links from them, in both directions. The run stops when something that is built has no code, or no test and no written manual check. The result is [this table](docs/requirements/TESTS.md), open manual checks included.
 - **No steps back:** `tests/interface.json` records what the looks rely on. A change that takes something away fails.
 - **On your server:** `tests/server.sh` checks the address, that there is no other door, the restart, and that a backup can be read back.
 

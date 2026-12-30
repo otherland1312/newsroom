@@ -1,5 +1,5 @@
 /* Summary of an item and questions about it (R-ASK). The panel stays the same element while the page is drawn again, so that typing is not disturbed. */
-/* Requirements: R-ASK-1, R-ASK-2, R-ASK-4, R-ASK-5, R-ASK-6, R-IDEA-1 */
+/* @relation(R-ASK-1, R-ASK-2, R-ASK-4, R-ASK-5, R-ASK-6, R-IDEA-1, scope=file) */
 import {API, S, store, addIdea, byMark, changeIdea, loadIdeas, askItem, forgetTalk, loadTalk, message, named, onTalk, talks} from './store.js';
 import {btn, ext, h} from './parts.js';
 import {cut, fromFile, linked} from './stage.js';

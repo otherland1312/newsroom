@@ -1,5 +1,5 @@
 /* The page Ideas (R-IDEA): handovers from conversations. They are read, changed and approved here. The work happens elsewhere and reports back. */
-/* Requirements: R-IDEA-2, R-IDEA-3 */
+/* @relation(R-IDEA-2, R-IDEA-3, scope=file) */
 import {store, changeIdea, deleteIdea, message, named} from './store.js';
 import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';

@@ -1,5 +1,7 @@
-"""What the model gets to read: the item itself, not only the teaser (R-ASK-3)."""
-# Requirements: R-ASK-3
+"""What the model gets to read: the item itself, not only the teaser (R-ASK-3).
+
+@relation(R-ASK-3, scope=file)
+"""
 import hashlib
 import json
 import re

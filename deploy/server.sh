@@ -1,5 +1,5 @@
 #!/bin/bash
-# Requirements: R-ASK-7, R-ASK-14, R-BOX-4, R-HOST-6, R-HOST-8
+# @relation(R-ASK-7, R-ASK-14, R-BOX-4, R-HOST-6, R-HOST-8, scope=file)
 # Runs on the server, in the folder of the newsroom.   up TAG | back | restore-test [file] | inbox | claude | model | status
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -63,8 +63,11 @@ def interface(client):
     return out
 
 
-def test_older_views_keep_working(client, net):   # R-ARC-1, R-ARC-7
-    """tests/interface.json is what views and apps rely on. New things may come, nothing may go. NEWSROOM_RECORD=1 adds the new ones."""
+def test_older_views_keep_working(client, net):
+    """tests/interface.json is what views and apps rely on. New things may come, nothing may go. NEWSROOM_RECORD=1 adds the new ones.
+
+    @relation(R-ARC-1, R-ARC-7, scope=function)
+    """
     fill(client, net)
     now = interface(client)
     if os.environ.get("NEWSROOM_RECORD") or not RECORD.exists():
@@ -80,7 +83,8 @@ def test_older_views_keep_working(client, net):   # R-ARC-1, R-ARC-7
     assert sorted(now) == sorted(old), "new requests: record them with NEWSROOM_RECORD=1"
 
 
-def test_views_use_only_the_interface():   # R-ARC-1, R-ARC-3
+def test_views_use_only_the_interface():
+    """@relation(R-ARC-1, R-ARC-3, scope=function)"""
     web = settings.WEB
     for f in [*web.glob("js/*.js"), *web.glob("views/*.js")]:
         t = f.read_text()
@@ -93,7 +97,8 @@ def test_views_use_only_the_interface():   # R-ARC-1, R-ARC-3
         assert not others, f"{f.name} needs the view {others}"
 
 
-def test_background_without_views(client, net, monkeypatch, tmp_path):   # R-ARC-2, R-ARC-3
+def test_background_without_views(client, net, monkeypatch, tmp_path):
+    """@relation(R-ARC-2, R-ARC-3, scope=function)"""
     monkeypatch.setattr(settings, "WEB", tmp_path)
     fill(client, net)
     answer = client.get(V + "/newsroom")
@@ -106,7 +111,8 @@ def test_background_without_views(client, net, monkeypatch, tmp_path):   # R-ARC
 
 # ---------- nothing gets lost ----------
 
-def test_confirmed_changes_survive_a_crash(client, net):   # R-QUA-2
+def test_confirmed_changes_survive_a_crash(client, net):
+    """@relation(R-QUA-2, scope=function)"""
     net["hamel"] = [P(f"Post {n}", f"https://hamel.dev/{n}") for n in range(400)]
     fetch.fetch_all()
     port = 8790
@@ -155,7 +161,8 @@ def tables():
 
 
 @pytest.mark.skipif(not shutil.which("docker"), reason="needs the test container")
-def test_backup_into_an_empty_database(client, net, claude_key):   # R-HOST-6, R-ASK-7, R-BOX-4
+def test_backup_into_an_empty_database(client, net, claude_key):
+    """@relation(R-HOST-6, R-ASK-7, R-BOX-4, scope=function)"""
     fill(client, net)
     before, name, box = tables(), settings.DATABASE.rsplit("/", 1)[1], "newsroom-test-db"
 
@@ -188,7 +195,8 @@ def claude_key(monkeypatch, tmp_path):
 
 # ---------- the server ----------
 
-def test_service_settings():   # R-HOST-1, R-HOST-3, R-HOST-7
+def test_service_settings():
+    """@relation(R-HOST-1, R-HOST-3, R-HOST-7, scope=function)"""
     t = (HERE.parent / "deploy" / "compose.yaml").read_text()
     app = t.split("\n  app:")[1].split("\n  backup:")[0]
     assert t.count("restart: unless-stopped") == 3
@@ -197,7 +205,8 @@ def test_service_settings():   # R-HOST-1, R-HOST-3, R-HOST-7
 
 
 @pytest.mark.parametrize("trouble, words", [("sources", "No source has answered"), ("disk", "GB free"), ("", None)])
-def test_one_message_when_something_is_wrong(client, net, monkeypatch, trouble, words):   # R-HOST-9, R-HOST-7
+def test_one_message_when_something_is_wrong(client, net, monkeypatch, trouble, words):
+    """@relation(R-HOST-9, R-HOST-7, scope=function)"""
     from newsroom import figures, topics
     told, rounds = [], []
     fetch.fetch_all()
@@ -221,8 +230,11 @@ def test_one_message_when_something_is_wrong(client, net, monkeypatch, trouble, 
 
 # ---------- private data ----------
 
-def test_only_searches_leave_the_machine(client, net, monkeypatch):   # R-QUA-5
-    """Stars, remarks, ideas and the name of the reader are in no request to the outside."""
+def test_only_searches_leave_the_machine(client, net, monkeypatch):
+    """Stars, remarks, ideas and the name of the reader are in no request to the outside.
+
+    @relation(R-QUA-5, scope=function)
+    """
     from newsroom import sources
     fill(client, net)
     sent = []

@@ -1,5 +1,5 @@
 /* The background gives codes and numbers. Here they become words. A view may use its own words instead. */
-/* Requirements: R-CORE-3 */
+/* @relation(R-CORE-3, scope=file) */
 /* The names come from the server. A kind without a name shows its own. */
 const names = {};
 export const nameKinds = kinds => { for (const [k, v] of Object.entries(kinds)) names[k] = v.name };

@@ -1,5 +1,5 @@
 /* Data and actions. All views share this file. It draws nothing. */
-/* Requirements: R-CORE-6, R-CORE-9, R-HOST-10, R-POST-7, R-QUA-2 */
+/* @relation(R-CORE-6, R-CORE-9, R-HOST-10, R-POST-7, R-QUA-2, scope=file) */
 import {nameKinds} from './words.js';
 export const API = '/api/v1';
 const client = crypto.randomUUID();

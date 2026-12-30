@@ -42,7 +42,8 @@ def world(client, monkeypatch):
     return net
 
 
-def test_stories_are_counted_by_outlet(client, world):   # R-TOP-1, 3
+def test_stories_are_counted_by_outlet(client, world):
+    """@relation(R-TOP-1, R-TOP-3, scope=function)"""
     assert topics.due() and topics.fetch() and not topics.due()
     a = client.get(V + "/topics").json()
     w, e, _ = a["groups"]
@@ -54,7 +55,8 @@ def test_stories_are_counted_by_outlet(client, world):   # R-TOP-1, 3
         assert c.execute("select count(*) as n from headline where title in ('Old story', 'Best credit cards')").fetchone()["n"] == 0
 
 
-def test_social_lists(client, world):   # R-TOP-2
+def test_social_lists(client, world):
+    """@relation(R-TOP-2, scope=function)"""
     topics.fetch()
     t = {x["id"]: x["items"] for x in client.get(V + "/topics").json()["trends"]}
     assert t["x-us"] == [{"name": "Volcano & ash", "note": "", "url": "https://x.com/search?q=Volcano%20%26%20ash", "volume": 22270}, {"name": "Second", "note": "", "url": "https://x.com/search?q=Second", "volume": None}]
@@ -63,7 +65,8 @@ def test_social_lists(client, world):   # R-TOP-2
     assert t["google-us"][0]["note"] == "It erupts" and t["google-us"][0]["volume"] == 2000 and t["hn"][0]["name"] == "Volcano sim"
 
 
-def test_a_failing_source_keeps_its_list(client, world):   # R-TOP-5
+def test_a_failing_source_keeps_its_list(client, world):
+    """@relation(R-TOP-5, scope=function)"""
     topics.fetch()
     world["t1"], world["f3"] = OSError("down"), b"<html>"
     topics.fetch()
@@ -72,20 +75,23 @@ def test_a_failing_source_keeps_its_list(client, world):   # R-TOP-5
     assert client.get(V + "/newsroom").json()["items"] == []               # headlines do not enter the picks
 
 
-def test_names_say_more_or_less(client):   # R-TOP-3
+def test_names_say_more_or_less(client):
+    """@relation(R-TOP-3, scope=function)"""
     def head(n, title, day):
         return {"outlet": f"o{n}", "country": "GB", "grp": "world", "title": title, "url": f"{n}{title}{day}", "body": "", "published": TODAY - dt.timedelta(days=day)}
     heads = [head(n, "A long day for Iceland and its people", 0) for n in range(12)] + [head(n, "the talks in Peru go on and on", d) for d in range(2, 6) for n in range(12)] + [head(n, "the talks in Peru go on and on", 0) for n in range(6)]
     assert {n["name"]: n["change"] for n in topics.names(heads, TODAY)} == {"Iceland": "new", "Peru": "less"}
 
 
-def test_unrelated_headlines_do_not_join():   # R-TOP-1
+def test_unrelated_headlines_do_not_join():
+    """@relation(R-TOP-1, scope=function)"""
     heads = [{"outlet": o, "country": "GB", "grp": "ai", "url": t, "title": t, "body": "", "published": TODAY} for o, t in
              (("a", "The genius of being human"), ("b", "Hacking with almost no human help"), ("c", "Human rights body proposed to China"), ("d", "Trade high"), ("e", "How to trade it"), ("f", "Trade remains light"))]
     assert drift.stories(heads) == [] and drift.stories([]) == []
 
 
-def test_overview_in_words(client, claude, world, monkeypatch):   # R-TOP-4   # noqa: F811
+def test_overview_in_words(client, claude, world, monkeypatch):   # noqa: F811
+    """@relation(R-TOP-4, scope=function)"""
     from fake_claude import seen
     key = topics.key_of(TODAY)
     assert "no headlines yet" in say(client, key)[1][-1]["text"]

@@ -1,5 +1,5 @@
 /* What the reader can do with an item. The server sends it from the files in backend/newsroom/items (R-ARC-9). */
-/* Requirements: R-ARC-9, R-CORE-9 */
+/* @relation(R-ARC-9, R-CORE-9, scope=file) */
 import {S, act, change, copy, message, named, queue, store} from './store.js';
 import {btn, ext, h} from './parts.js';
 

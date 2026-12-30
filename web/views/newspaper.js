@@ -1,5 +1,5 @@
 /* View: a front page with tiles, then sections. */
-/* Requirements: R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5 */
+/* @relation(R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5, scope=file) */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';
 import * as w from '../js/words.js';
 

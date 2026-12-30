@@ -21,7 +21,8 @@ def listen(client, audio, **k):
     return client.post(V + "/listen", json={"audio": base64.b64encode(audio).decode(), **k})
 
 
-def test_speech_becomes_text(client, claude, speech, monkeypatch):   # R-ASK-13   # noqa: F811
+def test_speech_becomes_text(client, claude, speech, monkeypatch):   # noqa: F811
+    """@relation(R-ASK-13, scope=function)"""
     assert client.get(V + "/ask", params={"key": POST}).json()["ears"]
     assert listen(client, b"").json() == {"text": ""}
     monkeypatch.setattr(settings, "LANGUAGES", ["en", "fr"])
@@ -33,7 +34,8 @@ def test_speech_becomes_text(client, claude, speech, monkeypatch):   # R-ASK-13 
     assert client.post(V + "/listen", json={"audio": "<x>"}).status_code == 422
 
 
-def test_words_while_speaking(client, claude, speech):   # R-ASK-13   # noqa: F811
+def test_words_while_speaking(client, claude, speech):   # noqa: F811
+    """@relation(R-ASK-13, scope=function)"""
     def piece(at, n, **k):
         return client.post(V + "/listen", json={"id": "a1", "at": at, "audio": base64.b64encode(b"x" * n).decode(), "languages": ["en"], **k}).json()
     assert piece(0, 2000) == {"have": 2000, "text": "word0 word1"}
@@ -48,11 +50,13 @@ def test_words_while_speaking(client, claude, speech):   # R-ASK-13   # noqa: F8
     assert client.post(V + "/listen", json={"audio": "", "id": "a1", "drop": True}).status_code == 200 and not ears._going
 
 
-def test_faults_of_the_microphone_are_in_the_log(client, claude, speech, caplog):   # R-ASK-13   # noqa: F811
+def test_faults_of_the_microphone_are_in_the_log(client, claude, speech, caplog):   # noqa: F811
+    """@relation(R-ASK-13, scope=function)"""
     assert client.post(V + "/listen", json={"audio": "", "fault": "NotAllowedError"}).status_code == 200 and "NotAllowedError" in caplog.text
     assert client.post(V + "/listen", json={"audio": "", "fault": "x\ny"}).status_code == 422
 
 
-def test_without_the_program(client, claude, monkeypatch):   # R-ASK-13   # noqa: F811
+def test_without_the_program(client, claude, monkeypatch):   # noqa: F811
+    """@relation(R-ASK-13, scope=function)"""
     monkeypatch.setattr(settings, "EARS", "")
     assert not client.get(V + "/ask", params={"key": POST}).json()["ears"] and listen(client, b"x").status_code == 503

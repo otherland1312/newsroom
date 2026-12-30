@@ -1,5 +1,7 @@
-"""Deep dive rooms (R-ROOM): the best sources about one topic, from all years, chosen and put in order by the model."""
-# Requirements: R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-5, R-ROOM-6, R-ROOM-7, R-ROOM-8, R-ROOM-9
+"""Deep dive rooms (R-ROOM): the best sources about one topic, from all years, chosen and put in order by the model.
+
+@relation(R-ROOM-1, R-ROOM-3, R-ROOM-4, R-ROOM-5, R-ROOM-6, R-ROOM-7, R-ROOM-8, R-ROOM-9, scope=file)
+"""
 import datetime as dt
 import hashlib
 import json

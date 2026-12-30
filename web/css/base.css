@@ -1,4 +1,4 @@
-/* Requirements: R-QUA-6 */
+/* @relation(R-QUA-6, scope=file) */
 :root{color-scheme:light dark;
   --bg:light-dark(#fff,#111516);--ink:light-dark(#15191b,#e6e8e7);--soft:light-dark(#596164,#9ba5a7);--rule:light-dark(#d9dddd,#2b3335);--wash:light-dark(#eef3f3,#1a2224);
   --acc:light-dark(#0b5d63,#74c2c6);--onacc:light-dark(#fff,#0c1415);--warn:light-dark(#8a3b12,#eda67c);

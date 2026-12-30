@@ -1,5 +1,7 @@
-"""The interface between the background and the views. Version 1. Its description is at /api/v1/docs.json."""
-# Requirements: R-ARC-1, R-ARC-7, R-CORE-1, R-HOST-2, R-HOST-4, R-HOST-10, R-QUA-1, R-QUA-3, R-QUA-7
+"""The interface between the background and the views. Version 1. Its description is at /api/v1/docs.json.
+
+@relation(R-ARC-1, R-ARC-7, R-CORE-1, R-HOST-2, R-HOST-4, R-HOST-10, R-QUA-1, R-QUA-3, R-QUA-7, scope=file)
+"""
 import asyncio
 import base64
 import contextlib

@@ -1,5 +1,7 @@
-"""Ask through Claude Code, signed in with a token of the reader's Claude plan. It gets no settings and an empty folder. It can answer and, when allowed, search the web, nothing else."""
-# Requirements: R-ASK-6, R-ASK-7, R-ASK-12, R-ASK-14
+"""Ask through Claude Code, signed in with a token of the reader's Claude plan. It gets no settings and an empty folder. It can answer and, when allowed, search the web, nothing else.
+
+@relation(R-ASK-6, R-ASK-7, R-ASK-12, R-ASK-14, scope=file)
+"""
 import json
 import logging
 import os

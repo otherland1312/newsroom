@@ -1,5 +1,5 @@
 /* View: every kind of item in the form it has in print. A paper is a first page, a model a table, an essay is signed, a discussion is as large as its comment count. */
-/* Requirements: R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5 */
+/* @relation(R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5, scope=file) */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';
 import {S} from '../js/store.js';
 import * as w from '../js/words.js';

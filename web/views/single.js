@@ -1,5 +1,5 @@
 /* View: one item at a time, for the phone or for full attention. */
-/* Requirements: R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5 */
+/* @relation(R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5, scope=file) */
 import {btn, detail, h} from '../js/parts.js';
 
 export const view = {id: 'single', name: 'One at a time', order: 3, version: '2', css: '/css/single.css', detail: 'none',

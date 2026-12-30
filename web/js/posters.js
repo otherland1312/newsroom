@@ -1,5 +1,5 @@
 /* The sign of the poster on each item, and the page Posters: what is prepared, what it needs, how far it is (R-POST-10). */
-/* Requirements: R-POST-9, R-POST-10 */
+/* @relation(R-POST-9, R-POST-10, scope=file) */
 import {store, changePosters, item, onSign, makePosters, message, named, mayPoster, stopPosters} from './store.js';
 import {btn, h, skeleton} from './parts.js';
 import * as w from './words.js';

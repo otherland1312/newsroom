@@ -59,7 +59,8 @@ def test_another_model_answers_about_an_item(client, claude, other):   # noqa: F
     assert client.get(V + "/newsroom").json()["ai"] == "Tiny"
 
 
-def test_key_goes_only_to_its_own_service(other):   # R-ASK-14, R-ASK-7
+def test_key_goes_only_to_its_own_service(other):
+    """@relation(R-ASK-14, R-ASK-7, scope=function)"""
     seen, _ = other
     settings.AI_SECRET.write_text("sk-ant-api03-secret")
     list(llm.ask("s", [{"role": "user", "content": "x"}]))
@@ -68,7 +69,8 @@ def test_key_goes_only_to_its_own_service(other):   # R-ASK-14, R-ASK-7
     assert [s["key"] for s in seen] == [None, "Bearer other-key"]
 
 
-def test_long_documents_and_pictures_are_made_to_fit(other, monkeypatch):   # R-ASK-14
+def test_long_documents_and_pictures_are_made_to_fit(other, monkeypatch):
+    """@relation(R-ASK-14, scope=function)"""
     seen, _ = other
     monkeypatch.setattr(settings, "AI_CONTEXT", 12_000)
     doc = lambda t, n: {"type": "document", "title": t, "source": {"type": "text", "data": t[0] * n}}
@@ -82,7 +84,8 @@ def test_long_documents_and_pictures_are_made_to_fit(other, monkeypatch):   # R-
     assert {"type": "image_url", "image_url": {"url": "data:image/png;base64,QUJD"}} in seen[1]["messages"][1]["content"]
 
 
-def test_thoughts_costs_and_ends(other, monkeypatch):   # R-ASK-14
+def test_thoughts_costs_and_ends(other, monkeypatch):
+    """@relation(R-ASK-14, scope=function)"""
     _, answer = other
     ask = lambda: list(llm.ask("s", [{"role": "user", "content": "x"}]))
     answer["chunks"] = ["<thi", "nk>secret ", "plan</th", "ink>\n\nHello", " you"]
@@ -95,20 +98,25 @@ def test_thoughts_costs_and_ends(other, monkeypatch):   # R-ASK-14
 
 @pytest.mark.parametrize("status,text,said", [(401, "", "does not accept the key"), (404, "", "was not found"), (429, "", "busy"), (400, "", "error (400)"), (400, "maximum context length", "too long"),
                                               (500, "cudaMalloc failed: out of memory, failed to initialize the context", "not enough free memory")])
-def test_errors_are_plain(other, status, text, said):   # R-ASK-14
+def test_errors_are_plain(other, status, text, said):
+    """@relation(R-ASK-14, scope=function)"""
     other[1].update(status=status, text=text)
     with pytest.raises(llm.Failed, match=re.escape(said)):
         list(llm.ask("s", [{"role": "user", "content": "x"}]))
 
 
-def test_not_reachable(other, monkeypatch):   # R-ASK-14
+def test_not_reachable(other, monkeypatch):
+    """@relation(R-ASK-14, scope=function)"""
     monkeypatch.setattr(settings, "AI_URL", "http://127.0.0.1:9/v1")
     with pytest.raises(llm.Failed, match="not reachable"):
         list(llm.ask("s", [{"role": "user", "content": "x"}]))
 
 
-def test_a_new_service_is_one_file(monkeypatch, tmp_path):   # R-ASK-14
-    """The example in the guide works as it stands there."""
+def test_a_new_service_is_one_file(monkeypatch, tmp_path):
+    """The example in the guide works as it stands there.
+
+    @relation(R-ASK-14, scope=function)
+    """
     f = BACKEND / "zz_echo.py"
     monkeypatch.setattr(settings, "AI_SECRET", tmp_path / "key")
     settings.AI_SECRET.write_text("echo-1")

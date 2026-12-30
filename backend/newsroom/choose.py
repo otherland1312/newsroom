@@ -1,5 +1,7 @@
-"""Points and picks. Pure functions: rows in, plain data out. Reasons are codes, each view finds its own words."""
-# Requirements: R-CORE-2, R-CORE-3, R-CORE-4, R-ARC-4, R-INT-3
+"""Points and picks. Pure functions: rows in, plain data out. Reasons are codes, each view finds its own words.
+
+@relation(R-CORE-2, R-CORE-3, R-CORE-4, R-ARC-4, R-INT-3, scope=file)
+"""
 import re
 
 ORDER = ["article", "substack", "newsletter", "video", "hf", "arxiv", "model", "hn"]   # which place names a merged item

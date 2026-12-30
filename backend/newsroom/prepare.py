@@ -1,5 +1,7 @@
-"""Posters that are made before the reader opens the item (R-POST-9), and what the page Posters shows about them (R-POST-10)."""
-# Requirements: R-POST-9, R-POST-10
+"""Posters that are made before the reader opens the item (R-POST-9), and what the page Posters shows about them (R-POST-10).
+
+@relation(R-POST-9, R-POST-10, scope=file)
+"""
 import datetime as dt
 import logging
 import threading

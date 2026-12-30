@@ -16,7 +16,8 @@ def files(tmp_path, monkeypatch):
     items.all_.cache_clear()
 
 
-def test_the_files_reach_the_page(client):   # R-ARC-9
+def test_the_files_reach_the_page(client):
+    """@relation(R-ARC-9, scope=function)"""
     n = client.get(V + "/newsroom").json()
     assert n["kinds"]["arxiv"]["name"] == "arXiv paper" and n["kinds"]["arxiv"]["actions"] == n["kinds"]["paper"]["actions"]       # like = "paper"
     assert "notebooklm" in n["kinds"]["paper"]["actions"] and "model-files" in n["kinds"]["model"]["actions"] and not n["kinds"]["video"]["poster"]
@@ -24,7 +25,8 @@ def test_the_files_reach_the_page(client):   # R-ARC-9
     assert items.kind("lobsters") == {**items.kind("article"), "name": "Lobsters"}
 
 
-def test_the_example_of_the_guide(files):   # R-ARC-9
+def test_the_example_of_the_guide(files):
+    """@relation(R-ARC-9, scope=function)"""
     text = (items.Path(items.__file__).parent / "README.md").read_text()
     (files / "actions" / "alphaxiv.toml").write_text(text.split("```toml\n")[1].split("```")[0])
     p = files / "kinds" / "paper.toml"
@@ -37,7 +39,8 @@ def test_the_example_of_the_guide(files):   # R-ARC-9
     ("actions/x.toml", 'label = "X"\ndo = "dance"', "must be one of"), ("actions/x.toml", 'label = "X"\ndo = "link"', "url is missing"), ("actions/x.toml", 'label = "X"\ndo = "link"\nurl = "javascript:alert(1)"', "begins with https"),
     ("actions/x.toml", 'label = "X"\ndo = "copy"\ntext = "{password}"', "no field password"), ("actions/x.toml", 'label = "X"\ndo = "room"\nkey = "s"', "used already"), ("actions/x.toml", 'label = "X"\ndo = "room"\ncolour = "red"', "not known"),
     ("actions/x.toml", "label = ", "x.toml"), ("kinds/x.toml", 'like = "nothing"', "leads nowhere"), ("kinds/x.toml", 'like = "x"', "leads nowhere"), ("kinds/x.toml", 'like = "paper"\ntile = ["fly"]', "no action"), ("kinds/x.toml", 'name = "X"', "is missing")])
-def test_mistakes_are_named(files, name, text, said):   # R-ARC-9
+def test_mistakes_are_named(files, name, text, said):
+    """@relation(R-ARC-9, scope=function)"""
     (files / name).write_text(text)
     with pytest.raises(items.Wrong, match=said) as ex:
         items.all_()

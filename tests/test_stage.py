@@ -24,7 +24,8 @@ def show(client, key, text, *things):
     return r.status_code, [json.loads(x[6:]) for x in r.text.split("\n\n") if x] if r.status_code == 200 else r.json()
 
 
-def test_reader_shows_things(client, claude):   # R-ASK-10, R-ASK-11   # noqa: F811
+def test_reader_shows_things(client, claude):   # noqa: F811
+    """@relation(R-ASK-10, R-ASK-11, scope=function)"""
     status, ev = show(client, POST, "What is this?", {"label": "my sketch", "picture": png()}, {"label": "a passage", "text": "The agent passed."})
     assert status == 200 and ev[-1]["event"] == "done"
     c = seen[0]["messages"][-1]["content"]
@@ -43,14 +44,16 @@ def test_reader_shows_things(client, claude):   # R-ASK-10, R-ASK-11   # noqa: F
     assert client.get(f"{V}/shown/{n}").status_code == 404
 
 
-def test_only_pictures(client, claude):   # R-ASK-11   # noqa: F811
+def test_only_pictures(client, claude):   # noqa: F811
+    """@relation(R-ASK-11, scope=function)"""
     status, e = show(client, POST, "?", {"label": "x", "picture": base64.b64encode(b"<svg onload=1>").decode()})
     assert status == 422 and "cannot be read" in e["detail"] and seen == []
     assert say(client, POST, "Still works?")[1][-1]["event"] == "done"
     assert show(client, POST, "?", *[{"label": "x", "text": "y"}] * 5)[0] == 422
 
 
-def test_plan_gets_what_was_shown(client, plan):   # R-ASK-10   # noqa: F811
+def test_plan_gets_what_was_shown(client, plan):   # noqa: F811
+    """@relation(R-ASK-10, scope=function)"""
     show(client, POST, "First?", {"label": "blue", "picture": png("blue")})
     assert [b["type"] for b in plan()["content"]][-3:] == ["text", "image", "text"]
     show(client, POST, "Second?", {"label": "green", "picture": png("green")})
@@ -58,7 +61,8 @@ def test_plan_gets_what_was_shown(client, plan):   # R-ASK-10   # noqa: F811
     assert [b["type"] for b in c if b["type"] != "document"].count("image") == 2 and "READER: First?" in json.dumps(c) and c[-1]["text"] == "Second?" and "green" in c[-3]["text"]
 
 
-def test_pages_of_the_paper(client, claude):   # R-ASK-10   # noqa: F811
+def test_pages_of_the_paper(client, claude):   # noqa: F811
+    """@relation(R-ASK-10, scope=function)"""
     assert client.get(V + "/page", params={"key": PAPER, "n": 1}).status_code == 404      # nobody has read it yet
     say(client, PAPER)
     r = client.get(V + "/page", params={"key": PAPER, "n": 1})
@@ -67,13 +71,15 @@ def test_pages_of_the_paper(client, claude):   # R-ASK-10   # noqa: F811
     assert "pages that you can show" in json.dumps(seen[0]["messages"][0]["content"]) and "THE STAGE" in seen[0]["system"]
 
 
-def test_frame_of_the_stage_is_closed(client):   # R-ASK-11
+def test_frame_of_the_stage_is_closed(client):
+    """@relation(R-ASK-11, scope=function)"""
     p = client.get("/stage.html").headers["content-security-policy"]
     assert "sandbox allow-scripts" in p and "allow-same-origin" not in p and "default-src 'none'" in p and "connect-src" not in p
     assert "unsafe-inline" not in client.get("/").headers["content-security-policy"] and "frame-src 'self'" in api.CSP
 
 
-def test_discussion_for_the_stage(client, claude, monkeypatch, tmp_path):   # R-ASK-10   # noqa: F811
+def test_discussion_for_the_stage(client, claude, monkeypatch, tmp_path):   # noqa: F811
+    """@relation(R-ASK-10, scope=function)"""
     monkeypatch.setattr(settings, "CACHE", tmp_path)
     get = lambda k: client.get(V + "/discussion", params={"key": k})   # noqa: E731
     claude["https://hn.algolia.com/api/v1/items/1"] = json.dumps({"title": "T", "points": 5, "author": "ann", "children": [

@@ -1,5 +1,7 @@
-"""Speak in place of typing (R-ASK-13). The speech becomes text on this server and is not stored. The model is in memory only while it is used."""
-# Requirements: R-ASK-13
+"""Speak in place of typing (R-ASK-13). The speech becomes text on this server and is not stored. The model is in memory only while it is used.
+
+@relation(R-ASK-13, scope=file)
+"""
 import base64
 import json
 import logging

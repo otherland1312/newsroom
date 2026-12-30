@@ -1,7 +1,9 @@
 """Any model behind a "chat completions" interface: a local one with Ollama, LM Studio, llama.cpp or vLLM, or a service such as OpenAI, Mistral or OpenRouter.
 
-It has no search on the web and gives no quotes with a page. Documents go in as text."""
-# Requirements: R-ASK-7, R-ASK-14
+It has no search on the web and gives no quotes with a page. Documents go in as text.
+
+@relation(R-ASK-7, R-ASK-14, scope=file)
+"""
 import base64
 import json
 import logging

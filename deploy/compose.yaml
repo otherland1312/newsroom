@@ -1,4 +1,4 @@
-# Requirements: R-HOST-1, R-HOST-3, R-HOST-7
+# @relation(R-HOST-1, R-HOST-3, R-HOST-7, scope=file)
 # The newsroom on the server. Settings with private values are in private.env, which stays there. See private.env.example.
 name: newsroom
 services:

@@ -1,8 +1,9 @@
 """The language model behind the newsroom, as an exchangeable part (R-ASK-14). README.md in this folder shows how to add one.
 
 Each file here connects one kind of service. The rest of the newsroom asks only through ask() and gets the same small events from all of them.
+
+@relation(R-ASK-7, R-ASK-14, scope=file)
 """
-# Requirements: R-ASK-7, R-ASK-14
 import importlib
 import pkgutil
 from dataclasses import dataclass, field

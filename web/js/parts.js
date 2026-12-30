@@ -1,5 +1,5 @@
 /* Building blocks for views. All outside text goes in as text, never as HTML. */
-/* Requirements: R-CORE-11, R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1 */
+/* @relation(R-CORE-11, R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1, scope=file) */
 import {S, fullText, message, named, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
 import {buttons} from './items.js';

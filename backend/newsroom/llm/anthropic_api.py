@@ -1,5 +1,7 @@
-"""Claude through the programming interface of Anthropic, with a key. Paid by use."""
-# Requirements: R-ASK-4, R-ASK-6, R-ASK-12, R-ASK-14
+"""Claude through the programming interface of Anthropic, with a key. Paid by use.
+
+@relation(R-ASK-4, R-ASK-6, R-ASK-12, R-ASK-14, scope=file)
+"""
 import logging
 
 import anthropic

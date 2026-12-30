@@ -1,5 +1,5 @@
 /* View: the front page as a composition of flat tiles. The hue is the kind, its strength is the rank, the size follows rank and figure. */
-/* Requirements: R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5 */
+/* @relation(R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5, scope=file) */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';
 import {S} from '../js/store.js';
 import * as w from '../js/words.js';

@@ -36,7 +36,8 @@ def test_same_item_same_key():
     assert len(item_key("https://x.org/?a=" + "b" * 3000)) < 100
 
 
-def test_hostile_feed():   # R-QUA-3
+def test_hostile_feed():
+    """@relation(R-QUA-3, scope=function)"""
     rss = b'''<rss><channel><item><title>A &amp;amp; B</title><link>https://x.org/p/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate>
       <description>&lt;script&gt;bad()&lt;/script&gt;&lt;p onclick="x"&gt;Hi&lt;/p&gt;&lt;img alt="" src="/a.png"&gt;</description></item>
       <item><title>J</title><link>javascript:alert(1)</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>'''
@@ -48,7 +49,8 @@ def test_hostile_feed():   # R-QUA-3
 
 
 @pytest.mark.parametrize("url", ["http://127.0.0.1/x", "http://192.168.0.1/x.png", "http://[::1]/", "file:///etc/passwd", "http://100.64.0.1/x"])
-def test_home_network_is_out_of_reach(url):   # R-QUA-3
+def test_home_network_is_out_of_reach(url):
+    """@relation(R-QUA-3, scope=function)"""
     with pytest.raises(ValueError):
         web_get.check_public(url)
 
@@ -60,7 +62,8 @@ def test_text_is_clean():
 
 # ---------- choosing ----------
 
-def test_merge_points_and_discussion(client, net):   # R-CORE-3, R-CORE-8, R-ARC-2
+def test_merge_points_and_discussion(client, net):
+    """@relation(R-CORE-3, R-CORE-8, R-ARC-2, scope=function)"""
     net["hamel"] = [P("Evaluating agents", "https://hamel.dev/1")]
     net["hn"] = [hn("Evaluating agents", "https://hamel.dev/1/")]
     fetch.fetch_all()
@@ -79,7 +82,8 @@ def test_weak_story_only_joins(client, net):
     assert list(items) == ["url:hamel.dev/1"] and items["url:hamel.dev/1"]["discussion"]
 
 
-def test_blocked_never_in_today(client, net):   # R-CORE-4
+def test_blocked_never_in_today(client, net):
+    """@relation(R-CORE-4, scope=function)"""
     net["hf"] = [P("Benchmark of clinical agents", "https://huggingface.co/papers/2612.00001", body="agent agent", data={"votes": 90, "trending": True})]
     net["hamel"] = [P("Agents changes everything!!", "https://hamel.dev/2")]
     fetch.fetch_all()
@@ -87,7 +91,8 @@ def test_blocked_never_in_today(client, net):   # R-CORE-4
     assert len(d["items"]) == 2 and d["today"] == []
 
 
-def test_slots(client, net):   # R-CORE-2
+def test_slots(client, net):
+    """@relation(R-CORE-2, scope=function)"""
     net["hamel"] = [P(f"Agent post {n}", f"https://hamel.dev/{n}") for n in range(5)]
     net["metr"] = [P("Other post", "https://metr.org/1")]
     net["hf"] = [P(f"Agent paper {n}", f"https://huggingface.co/papers/2612.0000{n}", body="", data={"votes": n, "trending": False}) for n in range(6)]
@@ -110,7 +115,8 @@ def test_choices_count(client, net):
 
 # ---------- failure, storage, devices ----------
 
-def test_failed_source_keeps_items(client, net):   # R-CORE-5
+def test_failed_source_keeps_items(client, net):
+    """@relation(R-CORE-5, scope=function)"""
     net["hamel"] = [P("Post", "https://hamel.dev/1")]
     fetch.fetch_all()
     net["hamel"] = OSError("down")
@@ -122,7 +128,8 @@ def test_failed_source_keeps_items(client, net):   # R-CORE-5
     assert client.get("/health").json()["failing_sources"] == 2
 
 
-def test_two_devices(client, net):   # R-HOST-10, R-QUA-2
+def test_two_devices(client, net):
+    """@relation(R-HOST-10, R-QUA-2, scope=function)"""
     net["hamel"] = [P(f"Post {n}", f"https://hamel.dev/{n}") for n in range(20)]
     fetch.fetch_all()
     ks = [f"url:hamel.dev/{n}" for n in range(20)]
@@ -135,7 +142,8 @@ def test_two_devices(client, net):   # R-HOST-10, R-QUA-2
     assert not s["star"] and s["done"]
 
 
-def test_change_is_announced(client, net):   # R-HOST-10
+def test_change_is_announced(client, net):
+    """@relation(R-HOST-10, scope=function)"""
     net["hamel"] = [P("Post", "https://hamel.dev/1")]
     fetch.fetch_all()
     with psycopg.connect(settings.DATABASE, autocommit=True) as c:
@@ -177,14 +185,16 @@ def test_search_finds_word_forms_in_full_text(client, net):
     assert "judges" in client.get(V + "/items/text", params={"key": "url:hamel.dev/1"}).json()["body"]
 
 
-def test_migration_down_and_up(client):   # R-HOST-8
+def test_migration_down_and_up(client):
+    """@relation(R-HOST-8, scope=function)"""
     assert db.migrate(0) == 0
     with psycopg.connect(settings.DATABASE) as c:
         assert [r[0] for r in c.execute("select tablename from pg_tables where schemaname = 'public'")] == ["migration"]
     db.migrate()
 
 
-def test_move_from_first_version(client, tmp_path):   # R-HOST-5
+def test_move_from_first_version(client, tmp_path):
+    """@relation(R-HOST-5, scope=function)"""
     from newsroom import move
     move.pool = db.pool
     place = {"title": "A", "url": "https://hamel.dev/1", "date": T.isoformat(), "text": "t", "by": "", "words": 900, "img": None}
@@ -200,7 +210,8 @@ def test_move_from_first_version(client, tmp_path):   # R-HOST-5
 # ---------- access ----------
 
 @pytest.mark.parametrize("headers", [{"tailscale-user-login": ""}, {"tailscale-user-login": "other@example.org"}, {"host": "evil.example"}, {"origin": "https://evil.example"}])
-def test_only_the_reader(client, headers):   # R-HOST-4
+def test_only_the_reader(client, headers):
+    """@relation(R-HOST-4, scope=function)"""
     for path in ("/", V + "/newsroom", V + "/remarks", V + "/docs.json"):
         assert client.get(path, headers=headers).status_code == 403
     assert client.patch(V + "/state", json={"changes": {}}, headers=headers).status_code == 403
@@ -217,7 +228,8 @@ def test_no_files_outside_web(client):
 
 # ---------- remarks ----------
 
-def test_remarks(client):   # R-REM-2, 4, 5, 7, 8
+def test_remarks(client):
+    """@relation(R-REM-2, R-REM-4, R-REM-5, R-REM-7, R-REM-8, scope=function)"""
     place = {"page": "today", "view": "newspaper", "view_version": "1", "element": ".t", "text": "Title", "x": 10, "y": 20, "width": 1440, "height": 900, "mode": "dark", "zoom": 1}
     r = client.post(V + "/remarks", json={"text": "too big\n# fake heading", "place": place, "item_key": "k", "item_title": "Post"}).json()
     assert r["place"] == place and r["app_version"] and r["state"] == "open"
@@ -232,7 +244,8 @@ def test_remarks(client):   # R-REM-2, 4, 5, 7, 8
 
 # ---------- sources ----------
 
-def test_add_and_remove_source(client, net, monkeypatch):   # R-QUA-8
+def test_add_and_remove_source(client, net, monkeypatch):
+    """@relation(R-QUA-8, scope=function)"""
     f = f'<rss><channel><title>My Blog</title><item><title>A</title><link>https://b.org/1</link><pubDate>{T.isoformat()}</pubDate></item></channel></rss>'.encode()
     pages = {"https://b.org": b'<html><link rel="alternate" type="application/rss+xml" href="/x.xml"></html>', "https://b.org/x.xml": f,
              "https://www.youtube.com/@c": b'"channelId":"UC0000000000000000000000","externalId":"UC1111111111111111111111"'}
@@ -261,7 +274,8 @@ def image(w=800, h=500, color="red", fmt="PNG", mode="RGB"):
     return b.getvalue()
 
 
-def test_picture_limit(monkeypatch, tmp_path):   # R-HOST-7
+def test_picture_limit(monkeypatch, tmp_path):
+    """@relation(R-HOST-7, scope=function)"""
     monkeypatch.setattr(settings, "CACHE", tmp_path)
     monkeypatch.setattr(web_get, "get", lambda url, **k: image())
     size = len(pictures.picture("https://x.org/a")[0])
@@ -294,8 +308,11 @@ def test_many_pictures_at_once(monkeypatch, tmp_path):
         assert all(ex.map(pictures.picture, [f"https://x.org/{n % 40}" for n in range(3000)]))
 
 
-def test_new_kind_of_source_is_one_file(client, monkeypatch):   # R-ARC-6
-    """The example in the guide works as it stands there: fetched, joined, with points, in the list, and picked."""
+def test_new_kind_of_source_is_one_file(client, monkeypatch):
+    """The example in the guide works as it stands there: fetched, joined, with points, in the list, and picked.
+
+    @relation(R-ARC-6, scope=function)
+    """
     import sys
     from pathlib import Path
 

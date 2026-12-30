@@ -1,5 +1,7 @@
-"""The kinds of items and what a reader can do with them, as files (R-ARC-9). kinds/ has one file for each kind, actions/ one for each action. README.md in this folder explains both."""
-# Requirements: R-ARC-9, R-CORE-9
+"""The kinds of items and what a reader can do with them, as files (R-ARC-9). kinds/ has one file for each kind, actions/ one for each action. README.md in this folder explains both.
+
+@relation(R-ARC-9, R-CORE-9, scope=file)
+"""
 import functools
 import re
 import tomllib

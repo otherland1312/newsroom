@@ -1,5 +1,7 @@
-"""Exhibits of a deep dive: open data from the web, and what the model draws from it. The data is fetched again when it is old, the drawing stays."""
-# Requirements: R-ROOM-8, R-ROOM-9
+"""Exhibits of a deep dive: open data from the web, and what the model draws from it. The data is fetched again when it is old, the drawing stays.
+
+@relation(R-ROOM-8, R-ROOM-9, scope=file)
+"""
 import csv
 import io
 import json

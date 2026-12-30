@@ -1,5 +1,5 @@
 /* The chat window (R-ASK-8): a bubble that opens to a window. It stays while the page behind it changes. */
-/* Requirements: R-ASK-8, R-ASK-9, R-ROOM-7 */
+/* @relation(R-ASK-8, R-ASK-9, R-ROOM-7, scope=file) */
 import {h, btn} from './parts.js';
 import {askPanel, onOpenItem, scrollBack} from './ask.js';
 import {store as data, askItem, loadTalk, talks} from './store.js';

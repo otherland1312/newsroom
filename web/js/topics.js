@@ -1,5 +1,5 @@
 /* The page Hot topics: what media and social networks talk about (R-TOP). */
-/* Requirements: R-TOP-1, R-TOP-2, R-TOP-3, R-TOP-5 */
+/* @relation(R-TOP-1, R-TOP-2, R-TOP-3, R-TOP-5, scope=file) */
 import {store} from './store.js';
 import {btn, ext, h, skeleton} from './parts.js';
 import {askPanel} from './ask.js';

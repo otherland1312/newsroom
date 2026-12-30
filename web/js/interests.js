@@ -1,5 +1,5 @@
 /* The page Interests: what counts as interesting, in plain words (R-INT). */
-/* Requirements: R-INT-1, R-INT-2, R-INT-5, R-INT-6 */
+/* @relation(R-INT-1, R-INT-2, R-INT-5, R-INT-6, scope=file) */
 import {store, addInterest, changeInterest, changePreference, deleteInterest, message, previewWords, rebuildToday} from './store.js';
 import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';

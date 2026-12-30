@@ -1,5 +1,7 @@
-"""Read the stored items, fix the list of the day, and put the answer for the views together."""
-# Requirements: R-CORE-2, R-ARC-2, R-ARC-4, R-INT-5
+"""Read the stored items, fix the list of the day, and put the answer for the views together.
+
+@relation(R-CORE-2, R-ARC-2, R-ARC-4, R-INT-5, scope=file)
+"""
 import datetime as dt
 import hashlib
 

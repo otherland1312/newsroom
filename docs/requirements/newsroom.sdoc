@@ -58,6 +58,7 @@ ELEMENTS:
     REQUIRED: True
   RELATIONS:
   - TYPE: Parent
+  - TYPE: File
 - TAG: NON_REQUIREMENT
   FIELDS:
   - TITLE: UID

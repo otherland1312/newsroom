@@ -50,7 +50,8 @@ def say(client, key, text=""):
 POST = "url:hamel.dev/1"
 
 
-def test_summary_and_question(client, claude):   # R-ASK-1, 2, 3, 4, 5
+def test_summary_and_question(client, claude):
+    """@relation(R-ASK-1, R-ASK-2, R-ASK-3, R-ASK-4, R-ASK-5, scope=function)"""
     code, ev = say(client, POST)
     assert code == 200 and ev[-1]["event"] == "done"
     docs = seen[0]["messages"][0]["content"]
@@ -70,7 +71,8 @@ def test_summary_and_question(client, claude):   # R-ASK-1, 2, 3, 4, 5
     assert client.get(V + "/ask", params={"key": POST}).json()["messages"] == []
 
 
-def test_paper_is_read_as_pdf_with_pages(client, claude):   # R-ASK-3, 4
+def test_paper_is_read_as_pdf_with_pages(client, claude):
+    """@relation(R-ASK-3, R-ASK-4, scope=function)"""
     _, ev = say(client, "arxiv:2612.00001")
     d = seen[0]["messages"][0]["content"][0]
     assert d["source"]["media_type"] == "application/pdf" and [e["quote"]["page"] for e in ev if e["event"] == "quote"] == [3]
@@ -78,19 +80,22 @@ def test_paper_is_read_as_pdf_with_pages(client, claude):   # R-ASK-3, 4
     assert "small model" in seen[1]["messages"][0]["content"][0]["source"]["data"]
 
 
-def test_says_when_only_a_part_was_read(client, claude):   # R-ASK-3
+def test_says_when_only_a_part_was_read(client, claude):
+    """@relation(R-ASK-3, scope=function)"""
     claude["https://hamel.dev/1"] = b"<html><body><article><p>" + b"Subscribe to read. " * 10 + b"</p></article></body></html>"
     say(client, POST)
     assert client.get(V + "/ask", params={"key": POST}).json()["read"][0]["note"] == "Only a short part of the text is public."
     assert reading.collect({"key": "yt:1", "kind": "video", "title": "V", "url": "https://y", "body": "word " * 50, "discussion": None})[0]["note"]
 
 
-def test_cut_feed_text_is_not_preferred(client, claude):   # R-ASK-3
+def test_cut_feed_text_is_not_preferred(client, claude):
+    """@relation(R-ASK-3, scope=function)"""
     claude["https://x.org/l"] = b"<html><body><article>" + b"<p>A long sentence of the page.</p>" * 750 + b"<p>THE END</p></article></body></html>"
     assert reading.page("https://x.org/l", "T", "word " * 3999 + "…")["body"].endswith("THE END")
 
 
-def test_cost_and_limit(client, claude, monkeypatch):   # R-ASK-6
+def test_cost_and_limit(client, claude, monkeypatch):
+    """@relation(R-ASK-6, scope=function)"""
     assert seen == []                                            # fetching asked nothing
     say(client, POST)
     s = client.get(V + "/ask", params={"key": POST}).json()
@@ -112,7 +117,8 @@ def test_errors_are_plain(client, claude, monkeypatch):
     assert say(client, POST)[0] == 409 and client.get(V + "/ask", params={"key": POST}).json()["connected"] is False
 
 
-def test_conversation_keeps_the_item(client, claude, net):   # R-ASK-5
+def test_conversation_keeps_the_item(client, claude, net):
+    """@relation(R-ASK-5, scope=function)"""
     say(client, POST)
     with db.pool.connection() as c:
         c.execute("update item set first_seen = current_date - 90")
@@ -122,7 +128,8 @@ def test_conversation_keeps_the_item(client, claude, net):   # R-ASK-5
     assert [i["key"] for i in client.get(V + "/newsroom").json()["items"]] == [POST]
 
 
-def test_key_stays_on_the_server(client, claude, caplog):   # R-ASK-7
+def test_key_stays_on_the_server(client, claude, caplog):
+    """@relation(R-ASK-7, scope=function)"""
     say(client, POST)
     say(client, POST, "wrong key")
     assert seen[0]["key"] == KEY
@@ -144,7 +151,8 @@ def plan(claude, monkeypatch, tmp_path):
     return lambda: json.loads((tmp_path / "seen.json").read_text())
 
 
-def test_plan_answers_with_quotes(client, plan):   # R-ASK-1, 2, 4, 6
+def test_plan_answers_with_quotes(client, plan):
+    """@relation(R-ASK-1, R-ASK-2, R-ASK-4, R-ASK-6, scope=function)"""
     _, ev = say(client, "arxiv:2612.00001")
     assert ev[-1]["event"] == "done" and [e["quote"]["page"] for e in ev if e["event"] == "quote"] == [3]
     first = plan()
@@ -156,7 +164,8 @@ def test_plan_answers_with_quotes(client, plan):   # R-ASK-1, 2, 4, 6
     assert t["plan"] and t["used"]["percent"] == 94 and t["spent"] == 0 and len(t["messages"]) == 4 and seen == []
 
 
-def test_plan_gets_only_the_search_and_no_secrets(client, plan):   # R-ASK-7
+def test_plan_gets_only_the_search_and_no_secrets(client, plan):
+    """@relation(R-ASK-7, scope=function)"""
     from pathlib import Path
     say(client, POST)
     s = plan()
@@ -175,7 +184,8 @@ def test_plan_errors_are_plain(client, plan, monkeypatch, caplog):
     assert say(client, POST)[1][-1]["event"] == "done"
 
 
-def test_search_on_the_web(client, claude):   # R-ASK-12
+def test_search_on_the_web(client, claude):
+    """@relation(R-ASK-12, scope=function)"""
     _, ev = say(client, POST, "Please look it up")
     assert [t["name"] for t in seen[0]["tools"]] == ["web_search"] and seen[0]["tools"][0]["max_uses"] == 5
     assert "Searching the web for “agent benchmark”" in [e.get("text") for e in ev if e["event"] == "state"]
@@ -184,7 +194,8 @@ def test_search_on_the_web(client, claude):   # R-ASK-12
     assert m["parts"][-1]["quotes"][0]["url"] == "https://www.good.org/a" and m["parts"][-1]["quotes"][0]["title"] == "Good page"
 
 
-def test_plan_searches_on_the_web(client, plan):   # R-ASK-12
+def test_plan_searches_on_the_web(client, plan):
+    """@relation(R-ASK-12, scope=function)"""
     _, ev = say(client, POST, "Please look it up")
     assert "Searching the web for “agents”" in [e.get("text") for e in ev if e["event"] == "state"] and ev[-1]["event"] == "done" and ev[-1]["stopped"] == ""
     assert "".join(p["text"] for p in client.get(V + "/ask", params={"key": POST}).json()["messages"][-1]["parts"]) == "I will look.\n\nIt says this"

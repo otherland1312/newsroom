@@ -1,5 +1,5 @@
 /* Speak in place of typing (R-ASK-13): press the button, or hold the space bar in a question field. The words appear while you speak. */
-/* Requirements: R-ASK-13 */
+/* @relation(R-ASK-13, scope=file) */
 import {btn, h} from './parts.js';
 import {API} from './store.js';
 

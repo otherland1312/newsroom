@@ -6,8 +6,10 @@ ideas.py show N                  one handover
 ideas.py add "Title" FILE        save a new draft (FILE - reads the standard input)
 ideas.py report N [--state running|done|dropped] [--note TEXT] [--link TEXT]
 
-Address: NEWSROOM_URL, or one line in ~/.config/newsroom/url. Folder: NEWSROOM_IDEAS, or ~/ways/ideas."""
-# Requirements: R-IDEA-4
+Address: NEWSROOM_URL, or one line in ~/.config/newsroom/url. Folder: NEWSROOM_IDEAS, or ~/ways/ideas.
+
+@relation(R-IDEA-4, scope=file)
+"""
 import argparse
 import json
 import os
@@ -87,7 +89,7 @@ def one(l, n):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=__doc__.split("\n@relation")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="do")
     s.add_parser("list").add_argument("--all", action="store_true")
     s.add_parser("show").add_argument("n", type=int)

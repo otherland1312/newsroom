@@ -1,4 +1,7 @@
-# Requirements: R-CORE-1, R-CORE-8
+"""Hacker News: stories with their points and their discussion.
+
+@relation(R-CORE-1, R-CORE-8, scope=file)
+"""
 import json
 import re
 import time

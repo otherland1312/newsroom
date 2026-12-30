@@ -1,5 +1,5 @@
 #!/bin/bash
-# Requirements: R-QUA-4, R-QUA-7
+# @relation(R-QUA-4, R-QUA-7, scope=file)
 # A new version: checks, all tests, install on the server, commit, push, and the tag that makes the release on GitHub.
 # deploy/release.sh "R-POST-9, R-POST-10: what is new, in one line"      first the requirements that it is about, or "Docs:" when it is about none. The version is only in the tag.
 # Before: the new number in backend/pyproject.toml, "uv lock", and its text at the top of web/changes.txt. Without a new number it only commits and pushes: for documentation.

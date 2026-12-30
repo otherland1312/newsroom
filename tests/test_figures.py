@@ -21,7 +21,8 @@ def names(found):
     return [(u.rsplit("/", 1)[-1], c) for u, c in found]
 
 
-def test_paper_page():   # R-FIG-1
+def test_paper_page():
+    """@relation(R-FIG-1, scope=function)"""
     assert names(figures.from_html(PAPER, "https://arxiv.org/html/2612.00001/")) == [
         ("examples.png", "Figure 1: Some examples."), ("a.png", "Figure 2: Overview of our method with x states."), ("b.png", "Figure 2: Overview of our method with x states.")]
 
@@ -35,7 +36,8 @@ def test_paper_addresses(monkeypatch):
     assert [u for u, _ in f] == [f"https://arxiv.org/html/2612.00001v1/{n}.png" for n in ("a", "examples", "b")]
 
 
-def test_only_pictures_that_show_something():   # R-FIG-2
+def test_only_pictures_that_show_something():
+    """@relation(R-FIG-2, scope=function)"""
     assert names(figures.from_html(BLOG, "https://b.org/post")) == [("chart.png", ""), ("lazy.png", "Tokens per second for every model"), ("last.png", "")]
     md = "# M\n![Banner](banner.png)\n[![b](https://img.shields.io/x)](y)\n```\n![no](code.png)\n```\n<img width='9' src=\"fig/results.png\">"
     assert [u for u, _ in figures.from_markdown(md, "https://huggingface.co/a/b/resolve/main/")] == ["https://huggingface.co/a/b/resolve/main/banner.png", "https://huggingface.co/a/b/resolve/main/fig/results.png"]
@@ -56,7 +58,8 @@ def make_pdf():
     return b + b"xref\n0 6\n0000000000 65535 f \n" + b"".join(b"%010d 00000 n \n" % a for a in at) + b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % x
 
 
-def test_figure_from_pdf(monkeypatch, tmp_path):   # R-FIG-1
+def test_figure_from_pdf(monkeypatch, tmp_path):
+    """@relation(R-FIG-1, scope=function)"""
     b = make_pdf()
     (url, caption), = figures.from_pdf(b, "https://arxiv.org/pdf/2612.00001")
     assert caption == "Figure 1: Overview of the system."
@@ -86,6 +89,7 @@ def web(monkeypatch, tmp_path):
 
 
 def test_every_kind_gets_figures(client, net, web):
+    """@relation(R-FIG-4, scope=function)"""
     pages, log = web
     pages |= {"https://arxiv.org/html/2612.00001": PAPER, "https://arxiv.org/pdf/2612.00002": make_pdf(), "https://hamel.dev/1": BLOG, "https://c.org/x": BLOG,
               "https://huggingface.co/a/b/resolve/main/README.md": b"![](small.png) ![](results.png)"}
@@ -104,7 +108,7 @@ def test_every_kind_gets_figures(client, net, web):
     r = client.get(V + "/picture", params={"key": "arxiv:2612.00002"})
     assert r.status_code == 200 and r.headers["content-type"] == "image/webp"
     assert client.get(V + "/picture", params={"key": "arxiv:2612.00002", "n": 5}).status_code == 404
-    before = len(log)                                                          # R-FIG-4: each page once
+    before = len(log)      # each page once
     figures.look_all()
     assert len(log) == before
 
@@ -124,7 +128,8 @@ def test_opened_item_gets_figures_at_once(client, net, web):
     assert len(i["figures"]) == 3
 
 
-def test_arxiv_requests_wait(monkeypatch):   # R-FIG-4
+def test_arxiv_requests_wait(monkeypatch):
+    """@relation(R-FIG-4, scope=function)"""
     monkeypatch.setattr(web_get, "get", lambda u, **k: b"")
     monkeypatch.setattr(figures, "ARXIV_WAIT", 0.2)
     t = time.monotonic()

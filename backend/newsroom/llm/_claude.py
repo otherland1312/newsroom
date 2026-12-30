@@ -1,5 +1,7 @@
-"""The events of Claude, in the small form that the newsroom uses. For both ways to Claude."""
-# Requirements: R-ASK-4
+"""The events of Claude, in the small form that the newsroom uses. For both ways to Claude.
+
+@relation(R-ASK-4, scope=file)
+"""
 import contextlib
 import json
 

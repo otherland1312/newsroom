@@ -1,5 +1,7 @@
-"""Hugging Face: Daily Papers with the trending list, and trending models."""
-# Requirements: R-CORE-1
+"""Hugging Face: Daily Papers with the trending list, and trending models.
+
+@relation(R-CORE-1, scope=file)
+"""
 import datetime as dt
 import json
 import re

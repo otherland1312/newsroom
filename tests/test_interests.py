@@ -16,14 +16,16 @@ def hit(words, text):
     return bool(re.search(interests.pattern(words), text, re.I))
 
 
-def test_plain_words():   # R-INT-1
+def test_plain_words():
+    """@relation(R-INT-1, scope=function)"""
     assert hit(["voxel"], "Voxels everywhere") and not hit(["voxel"], "supervoxelated")
     assert hit(["procedural*"], "Procedurally made") and hit(["text-to-3d"], "Text to 3D now") and hit(["game  engine"], "New game-engines")
     assert hit(["c++", "three.js"], "Learning three.js") and not hit(["three.js"], "threexjs")
     assert not hit([], "anything") and not hit(["*", " - "], "anything") and not hit(["a(b"], "a b")
 
 
-def test_interests_are_managed(client, net):   # R-INT-1, 2
+def test_interests_are_managed(client, net):
+    """@relation(R-INT-1, R-INT-2, scope=function)"""
     net["codrops"] = [P("Making voxel towns in the browser", "https://c/1"), P("Fonts of the week", "https://c/2")]
     net["80-level"] = [P("Quaint harbour diorama", "https://l/1")]
     fetch.fetch_all()
@@ -46,7 +48,8 @@ def test_interests_are_managed(client, net):   # R-INT-1, 2
     assert len(client.get(V + "/interests").json()) == 6                         # deleted ones do not come back
 
 
-def test_strong_interest_is_in_the_list_every_day(client, net):   # R-INT-3
+def test_strong_interest_is_in_the_list_every_day(client, net):
+    """@relation(R-INT-3, scope=function)"""
     for n in range(4):
         net[["simonwillison", "metr", "hamel", "eugeneyan"][n]] = [P(f"Agents and evals, part {n}", f"https://a/{n}")]
     net["80-level"] = [P("Terrain tricks", "https://l/1", published=(dt.date.today() - dt.timedelta(days=12)).isoformat())]
@@ -60,7 +63,8 @@ def test_strong_interest_is_in_the_list_every_day(client, net):   # R-INT-3
     assert "url:l/1" not in client.get(V + "/newsroom").json()["today"]
 
 
-def test_own_interests_are_searched(client, monkeypatch):   # R-INT-4
+def test_own_interests_are_searched(client, monkeypatch):
+    """@relation(R-INT-4, scope=function)"""
     asked = []
     entry = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>http://arxiv.org/abs/2612.0000{}v1</id><title>T</title><published>2026-12-20T00:00:00Z</published><summary>s</summary></entry></feed>'
 
@@ -75,7 +79,8 @@ def test_own_interests_are_searched(client, monkeypatch):   # R-INT-4
     assert hackernews.fetch(hn, r)[0]["weak"] is False
 
 
-def test_chat_about_the_newsroom(client, claude):   # R-ASK-8   # noqa: F811
+def test_chat_about_the_newsroom(client, claude):   # noqa: F811
+    """@relation(R-ASK-8, scope=function)"""
     key = chat.today_key()
     _, ev = say(client, key, "marks please")
     doc = seen[0]["messages"][0]["content"][0]

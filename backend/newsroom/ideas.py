@@ -1,5 +1,7 @@
-"""Ideas for projects (R-IDEA): what Claude is told about them, and how they are kept. Nothing here starts any work."""
-# Requirements: R-IDEA-1, R-IDEA-2, R-IDEA-3
+"""Ideas for projects (R-IDEA): what Claude is told about them, and how they are kept. Nothing here starts any work.
+
+@relation(R-IDEA-1, R-IDEA-2, R-IDEA-3, scope=file)
+"""
 from . import db
 
 FIELDS = ("title", "body", "state", "goes_to", "target", "note", "link")

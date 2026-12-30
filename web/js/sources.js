@@ -1,5 +1,5 @@
 /* The page for sources and newsletters. */
-/* Requirements: R-BOX-2, R-CORE-5, R-QUA-8 */
+/* @relation(R-BOX-2, R-CORE-5, R-QUA-8, scope=file) */
 import {store, addSource, changeSource, chooseSender, message} from './store.js';
 import {table} from './items.js';
 import {btn, ext, h, skeleton} from './parts.js';

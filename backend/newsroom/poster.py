@@ -1,5 +1,7 @@
-"""A poster that teaches the topic of an item (R-POST). A model of its own makes it, beside the chat: a quick one for each item that is opened or on the list of the day, and a full one from the whole source when the reader asks for it."""
-# Requirements: R-POST-1, R-POST-2, R-POST-3, R-POST-6, R-POST-7, R-POST-8, R-POST-9
+"""A poster that teaches the topic of an item (R-POST). A model of its own makes it, beside the chat: a quick one for each item that is opened or on the list of the day, and a full one from the whole source when the reader asks for it.
+
+@relation(R-POST-1, R-POST-2, R-POST-3, R-POST-6, R-POST-7, R-POST-8, R-POST-9, scope=file)
+"""
 import base64
 import contextlib
 import json

@@ -1,5 +1,7 @@
-"""The page Hot topics (R-TOP): collect headlines and trend lists, and count."""
-# Requirements: R-TOP-1, R-TOP-2, R-TOP-4, R-TOP-5
+"""The page Hot topics (R-TOP): collect headlines and trend lists, and count.
+
+@relation(R-TOP-1, R-TOP-2, R-TOP-4, R-TOP-5, scope=file)
+"""
 import collections
 import datetime as dt
 import json

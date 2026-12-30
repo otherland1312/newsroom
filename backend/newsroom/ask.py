@@ -1,5 +1,7 @@
-"""Summaries and questions about an item, with a language model (R-ASK). Nothing is sent without an action of the reader."""
-# Requirements: R-ASK-1, R-ASK-2, R-ASK-3, R-ASK-5, R-ASK-6, R-ASK-12, R-TOP-4
+"""Summaries and questions about an item, with a language model (R-ASK). Nothing is sent without an action of the reader.
+
+@relation(R-ASK-1, R-ASK-2, R-ASK-3, R-ASK-5, R-ASK-6, R-ASK-12, R-TOP-4, scope=file)
+"""
 import base64
 import datetime as dt
 import logging

@@ -1,4 +1,5 @@
-/* The page under a finger: speaking on a phone (R-ASK-13). node tests/phone.mjs <page address> <debug address> <picture folder> */
+/* The page under a finger: speaking on a phone. node tests/phone.mjs <page address> <debug address> <picture folder> */
+/* @relation(R-ASK-13, scope=file) */
 import {opener} from './tab.mjs';
 const [U, B, OUT] = process.argv.slice(2), sl = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'pass' : 'FAIL', n, v ? '' : JSON.stringify(x)) };

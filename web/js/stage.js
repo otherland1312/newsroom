@@ -1,5 +1,5 @@
 /* The stage (R-ASK-10): what Claude shows the reader, and what the reader shows Claude. */
-/* Requirements: R-ASK-10, R-ASK-11, R-POST-4 */
+/* @relation(R-ASK-10, R-ASK-11, R-POST-4, scope=file) */
 import {btn, ext, h} from './parts.js';
 import {API, byMark, named, pictureOf} from './store.js';
 import {when} from './words.js';

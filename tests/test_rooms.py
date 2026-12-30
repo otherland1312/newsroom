@@ -69,7 +69,8 @@ def open_room(client, **k):
     return r.json()["id"]
 
 
-def test_search_by_topic(client, world):   # R-ROOM-2
+def test_search_by_topic(client, world):
+    """@relation(R-ROOM-2, scope=function)"""
     found, failed = library.gather(["voxel worlds"], [{"title": "", "url": "https://good.org/noise", "why": "clear"}, {"title": "Gone", "url": "https://good.org/gone"}, {"title": "Shy", "url": "https://shy.org/a"}, {"url": "file:///etc/passwd"}, "x"])
     assert not failed and set(found) == {"arxiv:2001.00001", "url:good.org/noise", "url:shy.org/a", "url:old.org/voxel", "url:en.wikipedia.org/wiki/Voxel", "url:doi.org/10.1/x"}
     p = found["arxiv:2001.00001"]
@@ -80,7 +81,8 @@ def test_search_by_topic(client, world):   # R-ROOM-2
     assert found["url:old.org/voxel"]["discussion"]["comments"] == 77
 
 
-def test_room_is_built_and_grows(client, world):   # R-ROOM-1, 3, 4
+def test_room_is_built_and_grows(client, world):
+    """@relation(R-ROOM-1, R-ROOM-3, R-ROOM-4, scope=function)"""
     rid = open_room(client, goal="I build a game")
     r = wait(client, rid)
     seen = json.loads((world["dir"] / "seen.json").read_text())
@@ -101,7 +103,8 @@ def test_room_is_built_and_grows(client, world):   # R-ROOM-1, 3, 4
     assert not any(s["id"].startswith("room") for s in client.get(V + "/sources").json()["sources"])
 
 
-def test_items_of_a_room_are_kept(client, world, net):   # R-ROOM-5
+def test_items_of_a_room_are_kept(client, world, net):
+    """@relation(R-ROOM-5, scope=function)"""
     rid = open_room(client)
     r = wait(client, rid)
     k = r["items"][0]["key"]
@@ -119,7 +122,8 @@ def test_items_of_a_room_are_kept(client, world, net):   # R-ROOM-5
     assert [i["key"] for i in client.get(V + "/newsroom").json()["kept"]] == [k]                  # the star survives
 
 
-def test_without_claude(client, world):   # R-ROOM-6
+def test_without_claude(client, world):
+    """@relation(R-ROOM-6, scope=function)"""
     settings.AI_SECRET.write_text("")
     r = wait(client, open_room(client))
     assert r["state"] == "ready" and not r["chosen"] and "No model is connected" in r["error"] and [p["title"] for p in r["parts"]] == ["Articles that readers valued", "Papers that others cite most"]
@@ -134,7 +138,8 @@ def test_without_claude(client, world):   # R-ROOM-6
     assert r["state"] == "failed" and r["items"] == []
 
 
-def test_one_service_fails(client, world):   # R-ROOM-6
+def test_one_service_fails(client, world):
+    """@relation(R-ROOM-6, scope=function)"""
     world["down"].add("openalex")
     found, failed = library.gather(["voxel worlds"], [])
     assert failed == ["OpenAlex"] and "arxiv:2001.00001" in found
@@ -149,7 +154,8 @@ def test_restart_and_input(client, world):
     assert client.post(V + "/rooms", json={"name": " "}).status_code == 422 and client.post(f"{V}/rooms/999/more", json={}).status_code == 409
 
 
-def test_chat_in_a_room(client, world):   # R-ROOM-7
+def test_chat_in_a_room(client, world):
+    """@relation(R-ROOM-7, scope=function)"""
     rid = open_room(client)
     r = wait(client, rid)
     t = client.post(V + "/ask", params={"key": f"room:{rid}"}, json={"text": ""}).text
@@ -199,7 +205,8 @@ def drawn(client, rid):
     raise AssertionError(r)
 
 
-def test_free_form_with_an_exhibit_of_live_data(client, world, prices, monkeypatch):   # R-ROOM-3, R-ROOM-8, R-ROOM-9
+def test_free_form_with_an_exhibit_of_live_data(client, world, prices, monkeypatch):
+    """@relation(R-ROOM-3, R-ROOM-8, R-ROOM-9, scope=function)"""
     rid = open_room(client)
     r = drawn(client, rid)
     p, x = r["parts"][0], r["exhibits"]
@@ -229,7 +236,8 @@ def test_free_form_with_an_exhibit_of_live_data(client, world, prices, monkeypat
     assert client.post(f"{V}/rooms/{rid + 1}/exhibits/{n['id']}/again", json={}).status_code == 409
 
 
-def test_data_of_all_forms():   # R-ROOM-8
+def test_data_of_all_forms():
+    """@relation(R-ROOM-8, scope=function)"""
     c = json.loads(exhibits.compact(b"\xef\xbb\xbfYear,Share\n2020,1.5\n2021,\n2022,3e2\n"))
     assert c == {"columns": ["Year", "Share"], "rows": [[2020, 1.5], [2021, None], [2022, 300.0]]}
     long = json.loads(exhibits.compact(json.dumps({"t": list(range(3000)), "v": [x * 2 for x in range(3000)]}).encode()))
@@ -240,7 +248,8 @@ def test_data_of_all_forms():   # R-ROOM-8
     assert len(exhibits.services()) >= 5 and "SYMBOL" in exhibits.advice()
 
 
-def test_parts_appear_one_after_the_other():   # R-ROOM-1
+def test_parts_appear_one_after_the_other():
+    """@relation(R-ROOM-1, scope=function)"""
     got, at, text = [], 0, ""
     for t in ('Well: {"intro": "a {b', '} c"}\n{"part"', ': "x", "blocks": [{"text": "}"}]}', '\n{"questions": ['):
         text += t

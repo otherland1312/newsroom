@@ -1,5 +1,7 @@
-"""All requests to the outside go through here."""
-# Requirements: R-FIG-4, R-QUA-3, R-QUA-5
+"""All requests to the outside go through here.
+
+@relation(R-FIG-4, R-QUA-3, R-QUA-5, scope=file)
+"""
 import ipaddress
 import socket
 import time

@@ -2,8 +2,9 @@
 
 The mailbox is opened read-only. First only sender, subject and mailing-list marks are read.
 The text is read only for senders that the reader follows.
+
+@relation(R-BOX-1, R-BOX-2, R-BOX-3, R-BOX-4, R-BOX-5, scope=file)
 """
-# Requirements: R-BOX-1, R-BOX-2, R-BOX-3, R-BOX-4, R-BOX-5
 import datetime as dt
 import email
 import email.policy

@@ -1,5 +1,7 @@
-"""Hot topics (R-TOP): what many outlets write about at the same time. Plain counting of words, no model."""
-# Requirements: R-TOP-1, R-TOP-3
+"""Hot topics (R-TOP): what many outlets write about at the same time. Plain counting of words, no model.
+
+@relation(R-TOP-1, R-TOP-3, scope=file)
+"""
 import collections
 import math
 import re
