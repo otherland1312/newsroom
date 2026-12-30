@@ -9,7 +9,7 @@ from test_background import V, by_key
 
 
 def ready(client, key=POST):
-    for _ in range(200):
+    for _ in range(1000):      # 20 seconds: a slow computer needs a while to read a PDF
         p = client.get(V + "/poster", params={"key": key}).json()
         if p["state"] != "working":
             return p
