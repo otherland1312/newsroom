@@ -806,6 +806,25 @@ RELATIONS:
 - TYPE: Parent
   VALUE: N-15
 
+[REQUIREMENT]
+UID: R-ASK-15
+STATUS: Implemented
+PRIORITY: Should
+RELEASE: R1
+TITLE: The reader sets the size of the chat
+STATEMENT: >>>
+The reader shall be able to move the line between an open item or its poster and the chat, with a finger, with the mouse and with the keyboard. On a wide window the two stand side by side, on a narrow one above each other. Each device shall remember the size, for wide and for narrow windows separately. Neither of the two shall become so small that it cannot be used. One action shall bring back the usual size.
+<<<
+RATIONALE: >>>
+Reader, 30 December 2026, remark 7, on a phone: move the split between chat window and article, for example make it bigger.
+<<<
+VERIFICATION: >>>
+Browser test with mouse, finger and keyboard.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-15
+
 [[/SECTION]]
 
 [[SECTION]]

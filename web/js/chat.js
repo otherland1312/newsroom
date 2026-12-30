@@ -1,5 +1,5 @@
 /* The chat window (R-ASK-8): a bubble that opens to a window. It stays while the page behind it changes. */
-/* @relation(R-ASK-8, R-ASK-9, R-ROOM-7, scope=file) */
+/* @relation(R-ASK-8, R-ASK-9, R-ASK-15, R-ROOM-7, scope=file) */
 import {h, btn} from './parts.js';
 import {askPanel, onOpenItem, scrollBack} from './ask.js';
 import {store as data, askItem, loadTalk, talks} from './store.js';
@@ -13,12 +13,40 @@ const ICON = {talk: 'M4 4h16v12H10l-5 4v-4H4z', close: 'M6 6l12 12M18 6L6 18', l
 const bubble = btn(svg(ICON.talk), () => toggleChat(), 'bubble', {id: 'chat-bubble', 'aria-label': 'Chat with the newsroom', 'aria-expanded': 'false', title: 'Chat (t)'});
 const tabs = h('div', {class: 'chat-tabs', role: 'group', 'aria-label': 'Talk about'}), size = btn('', () => { large = !large; store('chat-large', large ? '1' : '0'); draw() }, 'icon'), body = h('div', {class: 'chat-body'});
 const box = h('section', {class: 'chat-box', role: 'dialog', 'aria-label': 'Chat', hidden: true}, h('header', {}, tabs, size, btn(svg(ICON.close), () => toggleChat(false), 'icon', {'aria-label': 'Close the chat', title: 'Close (Esc)'})), body);
-root.append(box, bubble);
+
+/* The line between an item and its chat: the reader moves it. Wide windows (side by side) and narrow ones (one above the other) keep a size each, on this device. */
+const line = h('div', {class: 'split', role: 'separator', tabindex: '0', 'aria-label': 'Size of the chat', 'aria-valuemin': '0', 'aria-valuemax': '100', title: 'Drag to change the size. Double-click for the usual size.'});
+const way = () => matchMedia('(max-width:1000px)').matches ? 'high' : 'wide', LEAST = {wide: 320, high: 170};      // so much stays for each of the two, in pixels
+const share = () => +store('chat-' + way()) || 0;      // of the window, in percent. 0: the usual size
+function setShare(x) {
+  const d = root.closest('dialog'); if (!d) return;
+  const least = LEAST[way()] / (way() === 'wide' ? d.clientWidth : d.clientHeight) * 100;
+  store('chat-' + way(), x ? Math.max(least, Math.min(100 - least, x)).toFixed(1) : '0'); fitShare();
+}
+function fitShare() {
+  const x = share(), wide = way() === 'wide'; root.classList.toggle('sized', docked && x > 0); root.style.setProperty('--share', x + '%'); line.setAttribute('aria-orientation', wide ? 'vertical' : 'horizontal');
+  const d = docked && root.closest('dialog'); if (d) line.setAttribute('aria-valuenow', Math.round((wide ? root.offsetWidth / d.clientWidth : root.offsetHeight / d.clientHeight) * 100));
+}
+export const chatWidth = () => root.offsetWidth;
+{
+  let from = null;
+  line.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); const r = root.getBoundingClientRect(); from = way() === 'wide' ? ev.clientX - r.left : ev.clientY - r.top; line.setPointerCapture(ev.pointerId); root.closest('dialog').classList.add('moving') });
+  line.addEventListener('pointermove', ev => { if (from === null) return; const r = root.closest('dialog').getBoundingClientRect(); setShare(way() === 'wide' ? (r.right - ev.clientX + from) / r.width * 100 : (r.bottom - ev.clientY + from) / r.height * 100) });
+  for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) line.addEventListener(x, () => { if (from === null) return; from = null; root.closest('dialog')?.classList.remove('moving'); env.sized() });
+  line.addEventListener('dblclick', () => { setShare(0); env.sized() });
+  line.addEventListener('keydown', ev => {
+    const wide = way() === 'wide', by = {[wide ? 'ArrowLeft' : 'ArrowUp']: 4, [wide ? 'ArrowRight' : 'ArrowDown']: -4, Home: -100, End: 100}[ev.key]; if (!by && ev.key !== 'Enter') return;
+    ev.preventDefault(); ev.stopPropagation(); setShare(by ? Math.max(1, +line.getAttribute('aria-valuenow') + by) : 0); env.sized();
+  });
+  addEventListener('resize', () => { if (docked) fitShare() });
+}
+root.append(line, box, bubble);
 
 function draw() {
   box.hidden = !open; root.className = docked ? still ? 'open docked still' : 'open docked' : open ? large ? 'open large' : 'open' : '';
   bubble.setAttribute('aria-expanded', String(open)); document.querySelector('#story')?.classList.toggle('still', docked && still);
   if (!open) return body.replaceChildren();      // what is typed stays in the panel
+  fitShare();
   size.replaceChildren(svg(large ? ICON.small : ICON.large)); size.setAttribute('aria-label', large ? 'Make the chat smaller' : 'Make the chat larger'); size.title = size.getAttribute('aria-label');
   const tab = (label, on, f) => btn(label, f, on ? 'on' : null, {'aria-pressed': String(on), title: label});
   tabs.replaceChildren(...docked ? [h('h2', {class: 'on', tabindex: '-1', title: side.title}, side.title)] : room ? [tab('Room: ' + room.title, home === room, () => talkAbout(room)), tab('Newsroom', !home, () => talkAbout(null))] : [h('h2', {class: 'on', tabindex: '-1'}, 'Newsroom')]);

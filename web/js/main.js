@@ -11,7 +11,7 @@ import {topicsPage} from './topics.js';
 import {ideasPage, openIdea} from './ideas.js';
 import {buttons, byKey, kindOf, run as runAction, send, waiting} from './items.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
-import {chatKey, chatKeys, chatOpen, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
+import {chatKey, chatKeys, chatOpen, chatWidth, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
 import {fillExhibits, look, onStage, placeOf} from './stage.js';
 import {setUpBack} from './back.js';
@@ -210,7 +210,7 @@ function posterOf(i) {
     wait: !made && h('div', {class: 'stage-wait'}, state && h('p', {class: 'state'}, state), p?.state === 'working' && h('p', {class: 'meta'}, 'You can read the original meanwhile.'))};
 }
 /* The line at the bottom of an open item, the same under the poster and under the text: what the reader can do, how the poster is doing, and More. */
-const room = () => Math.max(2, Math.floor(((isDocked() && !narrow() ? innerWidth - 480 : innerWidth) - 330) / 118));
+const room = () => Math.max(2, Math.floor(((isDocked() && !narrow() ? innerWidth - Math.max(480, chatWidth()) : innerWidth) - 330) / 118));
 const footMark = i => [moreOnPoster, room(), isDocked(), i.talked, JSON.stringify(S(i.key))].join();
 function posterFoot(i, p, look) {
   const made = !!p?.html, busy = made && p.state === 'working', b = (label, f, on, c = 'link', more) => btn(label, on, c, {'data-f': f, ...more}), anew = () => st.makePoster(i.key), whole = made && (p.quick || p.shown?.quick), all = buttons(i, ctx(), 'open'), first = all.splice(0, room());
@@ -322,7 +322,7 @@ let pressed = null;
 addEventListener('pointerdown', e => { pressed = e.target });
 addEventListener('click', e => { const d = e.target; if (d.tagName === 'DIALOG' && pressed === d) { const b = d.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) d.close() } });
 setUpRooms({go: enter, talk: talkInRoom, redraw: render});
-setUpChat({undocked: () => { if ($('#story')) fillStory() }, day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') { story(); if (chatOpen() && !isDocked()) { dockChat($('#story'), i); fillStory() } } else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
+setUpChat({undocked: () => { if ($('#story')) fillStory() }, sized: () => fillStage(), day: () => store.day, room: () => { const r = inRoom() && store.room; return r && r.parts.length ? {key: r.key, title: r.name, questions: r.questions} : null }, item: () => st.item(current), open: i => { current = i.key; open = true; render(); if (side()) find(); else if (view.detail !== 'none') { story(); if (chatOpen() && !isDocked()) { dockChat($('#story'), i); fillStory() } } else if (!shown().some(x => x.key === i.key)) { const f = st.filter; f.kind.clear(); f.topic.clear(); f.done = true; st.search(''); page = 'all'; limit = Math.max(30, st.everything().findIndex(x => x.key === i.key) + 1); current = i.key; render() } }});
 st.onChange(render);
 /* What the back gesture closes, the last one first. The chat counts only where it covers the page. */
 setUpBack(() => [page !== 'today' && (() => { go('today'); scrollTo(0, todayAt) }), inRoom() && (() => enter(null)), $('#story')?.open && (() => $('#story')?.close()), chatOpen() && !isDocked() && matchMedia('(max-width:640px)').matches && (() => toggleChat(false)),

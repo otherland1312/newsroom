@@ -1,3 +1,7 @@
+0.23.0, 30 December 2026
+
+New: the line between an item or its poster and the chat can be moved, with a finger, the mouse or the arrow keys. Each device remembers the size. Two taps on the line bring back the usual size.
+
 0.22.3, 30 December 2026
 
 Changed: the links from each requirement to its code and its tests are now made by StrictDoc, from its own markers in the code. For readers of the news nothing changes.
