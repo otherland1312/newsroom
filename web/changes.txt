@@ -1,3 +1,10 @@
+0.24.0, 30 December 2026
+
+New: you set how many picks you want a day above the list of today, with − and +. More count at once, fewer from tomorrow. At the end of the list you can take 5 more, just for today.
+New: "Save for later" replaces the star. What you save stands at the top under Saved, until you remove it: first what you have not read yet, then what you have.
+New: "More like this" and "Not for me" teach the newsroom, and it says what it learned. The page Interests lists every answer, and you can take each one back. Saving no longer changes your picks.
+Changed: there is no second list for NotebookLM. Under Saved you tick what you want and send it.
+
 0.23.0, 30 December 2026
 
 New: the line between an item or its poster and the chat can be moved, with a finger, the mouse or the arrow keys. Each device remembers the size. Two taps on the line bring back the usual size.

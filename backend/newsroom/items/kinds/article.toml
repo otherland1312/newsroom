@@ -2,6 +2,6 @@
 name = "Article"
 poster = true                 # a poster can be made, and the item opens with it
 chat = true                   # the item opens with the chat at its side
-tile = ["open", "discussion", "star", "notebooklm", "done"]                              # below the item in a list
-actions = ["open", "discussion", "star", "notebooklm", "deep-dive", "done", "copy-link", "hide"]   # when it is open. The first ones get a button, the rest is behind "More"
+tile = ["open", "discussion", "star"]                              # below the item in a list
+actions = ["open", "discussion", "star", "deep-dive", "more-like-this", "hide", "copy-link", "done"]   # when it is open. The first ones get a button, the rest is behind "More"
 questions = ["Explain it in simpler words.", "How strong is the evidence?", "What is really new here?", "What could I use from this?", "Show me how it works."]

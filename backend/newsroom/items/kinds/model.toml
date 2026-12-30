@@ -2,6 +2,6 @@
 name = "Model"
 poster = true
 chat = true
-tile = ["open", "discussion", "star", "notebooklm", "done"]
-actions = ["open", "model-files", "run-it", "star", "discussion", "notebooklm", "deep-dive", "done", "copy-link", "hide"]
+tile = ["open", "discussion", "star"]
+actions = ["open", "model-files", "run-it", "star", "discussion", "deep-dive", "more-like-this", "hide", "copy-link", "done"]
 questions = ["What is it good at, and what not?", "How does it compare with similar models?", "What may I do with it, by its licence?", "What is really new here?"]

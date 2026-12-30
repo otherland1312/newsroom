@@ -8,7 +8,8 @@ import hashlib
 from . import choose, interests
 from .db import pool
 
-FLAGS = ("star", "done", "hidden", "queued", "sent")
+FLAGS = ("star", "done", "hidden", "queued", "sent", "more")      # star: saved. queued: saved by a page before 0.24, which had a list of its own for NotebookLM
+MOST = 60      # picks on one day, also when the reader asks for more again and again
 SHORT = 750      # characters of text in lists, the full text has its own address
 
 
@@ -28,15 +29,18 @@ def chosen(c, day, built, state, rules, have=()):
     return choose.pick(built, rules["slots"], skip, rules["max_age"], rules["min_score"], rules["strong"], rules["picks"], have)
 
 
-def longer():
-    """The reader wants more picks: the list of today keeps its items and gets new ones at the end."""
+def longer(extra=0):
+    """The reader wants more picks: the list of today keeps its items and gets new ones at the end. extra: so many more, only today. Returns how many came."""
     day, have, built, _, state, rules = edition()
-    if len(have) >= rules["picks"]:
-        return
+    n = min(MOST, len(have) + extra) if extra else rules["picks"]
+    if len(have) >= n:
+        return 0
+    rules = {**rules, "picks": n}
     with pool.connection() as c:
         more = [k for k in chosen(c, day, built, state, rules, set(have)) if k not in have]
         for n, k in enumerate(more):
             c.execute("insert into edition (day, position, item_key) values (%s,%s,%s) on conflict do nothing", [day, len(have) + n, k])
+    return len(more)
 
 
 def edition(day=None):
@@ -78,7 +82,7 @@ def answer(day=None):
         talked = {r["item_key"] for r in c.execute("select distinct item_key from message")}
         signs = poster.signs(c)
         posters = {k for k, s in signs.items() if s["have"]}
-    keep = talked | posters | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"]}
+    keep = talked | posters | set(today) | set(caught) | {k for k, v in state.items() if v["star"] or v["queued"] or v["more"] or v["hidden"]}
     out = []
     for i in built:
         if i["key"] in keep or i["age"] <= 30 or i["kind"] == "model":

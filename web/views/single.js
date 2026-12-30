@@ -3,7 +3,7 @@
 import {btn, detail, h} from '../js/parts.js';
 
 export const view = {id: 'single', name: 'One at a time', order: 3, version: '2', css: '/css/single.css', detail: 'none',
-  today: (items, ctx) => [h('p', {class: 'meta single-head'}, `${ctx.title}. ${ctx.summary}`), ctx.notice, one(items, ctx), ctx.end],
+  today: (items, ctx) => [h('p', {class: 'meta single-head'}, ctx.title + '. ', ctx.summary), ctx.notice, one(items, ctx), ctx.end],
   items: (items, ctx) => one(items, ctx)};
 
 function one(items, ctx) {

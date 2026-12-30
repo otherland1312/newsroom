@@ -9,7 +9,7 @@ import {sourcesPage} from './sources.js';
 import {interestsPage} from './interests.js';
 import {topicsPage} from './topics.js';
 import {ideasPage, openIdea} from './ideas.js';
-import {buttons, byKey, kindOf, run as runAction, send, waiting} from './items.js';
+import {buttons, byKey, canSend, collector, kindOf, run as runAction, send} from './items.js';
 import {prefill, roomPage, roomsPage, setUpRooms} from './rooms.js';
 import {chatKey, chatKeys, chatOpen, chatWidth, dockChat, isDocked, setUpChat, talkInRoom, toggleChat, undockChat} from './chat.js';
 import {giveClaude, onOpenIdea, onStageNews, prepareQuestion, showsOf} from './ask.js';
@@ -19,7 +19,7 @@ import {postersPage} from './posters.js';
 
 const $ = s => document.querySelector(s), body = document.body;
 /* The pages (R-CORE-10): what is new each day, what stays, and behind "More" what is kept and what sets the newsroom up. The number keys follow this order. */
-const GROUPS = [['Every day', [['today', 'Today'], ['hot', 'Hot topics'], ['all', 'Everything']]], ['Stays', [['rooms', 'Deep dives']]], ['Kept', [['star', 'Starred'], ['notebook', 'NotebookLM list'], ['ideas', 'Ideas']]], ['Set-up', [['interests', 'Interests'], ['sources', 'Sources'], ['remarks', 'Remarks'], ['posters', 'Posters']]]];
+const GROUPS = [['Every day', [['today', 'Today'], ['hot', 'Hot topics'], ['all', 'Everything']]], ['Stays', [['rooms', 'Deep dives'], ['star', 'Saved']]], ['Kept', [['ideas', 'Ideas']]], ['Set-up', [['interests', 'Interests'], ['sources', 'Sources'], ['remarks', 'Remarks'], ['posters', 'Posters']]]];
 const PAGES = GROUPS.flatMap(g => g[1]);
 let moreOpen = false;
 let views = [], view, page = 'today', current = null, open = false, limit = 30, roomId = null;
@@ -37,6 +37,7 @@ const ctx = () => ({current, asking: $('#story.with-chat') ? current : null, poi
   ask: (i, question) => { current = i.key; open = true; render(); story(); dockChat($('#story'), i); fillStory(); if (question) st.askWhenReady(i.key, question) },
   poster: i => { current = i.key; open = true; render(); story(); poster(i) },
   openInline: i => view.detail === 'side' && narrow() && open && current === i.key ? detail(i, ctx()) : null,
+  collect: () => { sending = true; go('star') },
   dive: i => { closeStory(); go('rooms'); prefill(i.title) },
   seeAll: kinds => { st.filter.kind = new Set(kinds); st.filter.topic.clear(); st.search(''); go('all') }});
 
@@ -49,7 +50,7 @@ function run(name, i) {
 
 function sections() { return (view.sections || []).map(([name, kinds, n]) => ({name, kinds, items: st.extras(kinds, n)})).filter(s => s.items.length) }
 const inRoom = () => page === 'rooms' && roomId !== null, visible = i => i && !S(i.key).hidden;
-function list() { return {rooms: () => inRoom() && store.room ? [...new Set([...store.room.parts.flatMap(p => p.items), ...(view.detail === 'none' ? [] : store.room.fresh)])].map(st.item).filter(visible) : [], today: () => st.away() ? [] : st.todayItems(), all: st.everything, star: st.starred, notebook: st.queue}[page]?.() || [] }
+function list() { return {rooms: () => inRoom() && store.room ? [...new Set([...store.room.parts.flatMap(p => p.items), ...(view.detail === 'none' ? [] : store.room.fresh)])].map(st.item).filter(visible) : [], today: () => st.away() ? [] : st.todayItems(), all: st.everything, star: st.saved}[page]?.() || [] }
 function shown() {
   if (page === 'all') return list().slice(0, limit);
   return page === 'today' && !st.away() ? [...list(), ...sections().flatMap(s => s.items)] : list();
@@ -65,11 +66,18 @@ function today() {
       h('div', {class: 'btns'}, btn(`Show the best ${store.catch_up.length}`, () => st.catchUp('gap'), 'b main'), btn('Only today', () => st.catchUp('today'), 'b')))];
   const l = list(), left = l.filter(i => !S(i.key).done).length, c = ctx();
   c.title = store.caught === 'gap' ? `The last ${store.away_days} days` : w.longDay(store.day);
-  c.summary = `${w.n(l.length, 'pick')} from ${w.n(store.items.size, 'item')}. ${left ? left + ' left.' : 'All done.'}`;
+  c.summary = [h('span', {class: 'count'}, `${w.n(l.length, 'pick')} from ${w.n(store.items.size, 'item')}. ${left ? left + ' not read yet.' : 'All read.'}`), store.caught !== 'gap' && amount()];
   c.sections = sections();
-  c.end = left ? end(null, 'That is the whole list for today.' + (c.sections.length ? ' The sections below are extra.' : ''), btn('Finish: mark the list as done', act.finish, 'b')) : end('You are up to date', 'The next list comes tomorrow morning.', !c.sections.length && btn('Browse everything', () => go('all'), 'b'));
+  c.end = left ? end(null, 'That is the whole list for today.' + (c.sections.length ? ' The sections below are extra.' : ''), h('div', {class: 'btns'}, five(), btn('Mark the whole list as read', act.finish, 'b'))) : end('You are up to date', 'The next list comes tomorrow morning.', five(), ' ', !c.sections.length && btn('Browse everything', () => go('all'), 'b'));
   return view.today(l, c);
 }
+/* How many picks a day: set where they are seen. */
+function amount() {
+  const n = store.preference?.picks; if (!n) return null;
+  const to = d => () => st.setAmount(Math.max(5, Math.min(40, (d > 0 ? Math.floor(n / 5) : Math.ceil(n / 5)) * 5 + d)));
+  return h('span', {class: 'amount', role: 'group', 'aria-label': 'How many picks a day'}, btn('−', to(-5), null, {id: 'fewer', 'aria-label': 'Fewer a day', title: 'Fewer a day, from tomorrow', disabled: n <= 5}), h('b', {}, `${n} a day`), btn('+', to(5), null, {id: 'more-picks', 'aria-label': 'More a day', title: 'More a day, from now on', disabled: n >= 40}));
+}
+const five = () => store.caught !== 'gap' && btn('5 more today', st.moreToday, 'b', {id: 'five-more', title: 'Only today. The number for each day stays'});
 function everything() {
   const f = st.filter, all = st.everything(), vis = all.slice(0, limit), reset = () => { limit = 30; st.changed() };
   const flip = (set, v, label) => btn(label, () => { set.has(v) ? set.delete(v) : set.add(v); reset() }, null, {'aria-pressed': String(set.has(v))});
@@ -78,19 +86,29 @@ function everything() {
   const done = h('input', {type: 'checkbox'}); done.checked = f.done; done.addEventListener('change', () => { f.done = done.checked; reset() });
   const sort = h('select', {'aria-label': 'Order'}, h('option', {value: 'best'}, 'Best first'), h('option', {value: 'new'}, 'Newest first')); sort.value = f.sort; sort.addEventListener('change', () => { f.sort = sort.value; reset() });
   const kinds = [...new Set([...Object.keys(w.KIND), ...store.order.map(i => i.kind)])].filter(k => store.order.some(i => i.kind === k) || f.kind.has(k)), up = s => s[0].toUpperCase() + s.slice(1);
-  return [intro('Everything', `${w.n(all.length, 'item')}${f.done ? '' : ' not done'}, from the last 30 days.`),
-    h('div', {class: 'filters'}, q, h('div', {class: 'grp', role: 'group', 'aria-label': 'Kind'}, kinds.map(k => flip(f.kind, k, w.KIND[k]))), h('div', {class: 'grp', role: 'group', 'aria-label': 'Topic'}, store.topics.map(t => flip(f.topic, t, up(t)))), sort, h('label', {}, done, ' Show done items')),
-    vis.length ? view.items(vis, ctx()) : end('Nothing matches', 'Remove a filter or show done items.', btn('Clear filters', () => { f.kind.clear(); f.topic.clear(); f.done = true; st.search('') }, 'b')),
-    all.length > vis.length ? end(null, null, btn(`Show ${Math.min(30, all.length - vis.length)} more`, () => { limit += 30; render() }, 'b')) : vis.length > 0 && end(null, null, btn(`Mark these ${vis.length} as done`, () => st.change(vis.map(i => i.key), {done: true}, w.n(vis.length, 'item') + ' marked done.'), 'b'))];
+  return [intro('Everything', `${w.n(all.length, 'item')}${f.done ? '' : ' not read yet'}, from the last 30 days.`),
+    h('div', {class: 'filters'}, q, h('div', {class: 'grp', role: 'group', 'aria-label': 'Kind'}, kinds.map(k => flip(f.kind, k, w.KIND[k]))), h('div', {class: 'grp', role: 'group', 'aria-label': 'Topic'}, store.topics.map(t => flip(f.topic, t, up(t)))), sort, h('label', {}, done, ' Show what I have read')),
+    vis.length ? view.items(vis, ctx()) : end('Nothing matches', 'Remove a filter, or show what you have read.', btn('Clear filters', () => { f.kind.clear(); f.topic.clear(); f.done = true; st.search('') }, 'b')),
+    all.length > vis.length ? end(null, null, btn(`Show ${Math.min(30, all.length - vis.length)} more`, () => { limit += 30; render() }, 'b')) : vis.length > 0 && end(null, null, btn(`Mark these ${vis.length} as read`, () => st.change(vis.map(i => i.key), {done: true}, w.n(vis.length, 'item') + ' marked as read.'), 'b'))];
 }
-function star() { const l = list(); return [intro('Starred', 'Kept until you remove the star, even when the source no longer lists them.'), l.length ? view.items(l, ctx()) : end('No stars yet', 'Star what you want to keep. After three stars, items like them get one extra point.')] }
-function notebook() {
-  const l = list(), v = l.filter(i => i.kind === 'video'), o = l.filter(i => i.kind !== 'video');
-  return [intro('NotebookLM list', 'Papers go in as PDF links, so that NotebookLM reads the full text, not only the abstract.'),
-    v.some(i => Date.now() - new Date(i.published) < 4 * 864e5) && h('p', {class: 'notice'}, 'A video here is less than 72 hours old. NotebookLM may not accept it yet.'),
-    l.length ? [h('div', {class: 'btns'}, btn(`Copy ${w.n(l.length, 'link')} and open NotebookLM`, () => send(l, true), 'b main'), v.length > 0 && o.length > 0 && [btn(`Only the ${w.n(o.length, 'web link')}`, () => send(o), 'b'), btn(`Only the ${w.n(v.length, 'video')}`, () => send(v), 'b')], btn('Clear list', () => st.change(l.map(i => i.key), {queued: false}, 'List cleared.'), 'b')), view.items(l, ctx())]
-      : end('The list is empty', 'Press n, or choose “NotebookLM”, on any paper, article or video.'),
-    store.batches.length > 0 && [h('h2', {class: 'h'}, 'Copied before'), store.batches.map(b => h('p', {class: 'notice'}, `${w.n(b.n, 'link')} at ${b.at}`, btn('Copy again', async () => { if (await st.copy(b.text)) st.message('Copied again.') }, 'link')))]];
+/* What the reader keeps. One list: what is not read yet, then what is read. From here it goes to NotebookLM. */
+let sending = false; const unticked = new Set();
+function savedPage() {
+  const l = list(), fresh = l.filter(i => !S(i.key).done), read = l.filter(i => S(i.key).done), part = (t, l) => l.length > 0 && [h('h2', {class: 'h'}, `${t} (${l.length})`), view.items(l, ctx())];
+  return [intro('Saved', 'What you saved for later. It stays here until you remove it, also when the source no longer lists it.'),
+    !l.length ? end('Nothing is saved yet', 'Press “Save for later” below an article, a paper or a video. Then it waits here for you.', btn('Go to Today', () => go('today'), 'b'))
+      : [toNotebook(l), view.detail === 'none' ? view.items(l, ctx()) : [part('Not read yet', fresh), part('Read', read)]]];
+}
+function toNotebook(l) {
+  const a = collector(); if (!a) return null;
+  const able = l.filter(canSend), on = able.filter(i => !unticked.has(i.key) && !(S(i.key).sent && !unticked.has('+' + i.key))), flip = i => { const s = S(i.key).sent, k = (s ? '+' : '') + i.key; unticked.has(k) ? unticked.delete(k) : unticked.add(k); render() };
+  return h('div', {class: 'to-notebook'}, btn(`Send to ${a.label}`, () => { sending = !sending; render() }, 'b', {id: 'to-notebook', title: `${a.hint}, key ${a.key}`, 'aria-expanded': String(sending), 'aria-controls': 'send'}),
+    sending && h('section', {id: 'send', 'aria-label': `Send to ${a.label}`}, h('p', {class: 'meta'}, `Tick what you want. The links are copied, then ${a.label} opens and you paste them. Papers go in with their full text.`),
+      h('ul', {}, able.map((i, n) => { const x = h('input', {type: 'checkbox', id: 'send-' + n}); x.checked = on.includes(i); x.addEventListener('change', () => flip(i)); return h('li', {}, h('label', {}, x, h('span', {}, i.title, h('span', {class: 'meta'}, ' ' + (w.KIND[i.kind] || 'Item') + (S(i.key).sent ? ', ' + a.label_on : ''))))) })),
+      able.length < l.length && h('p', {class: 'meta'}, `${w.n(l.length - able.length, 'item')} without a public address cannot be sent.`),
+      on.some(i => i.kind === 'video' && Date.now() - new Date(i.published) < 4 * 864e5) && h('p', {class: 'meta'}, `A video here is less than 72 hours old. ${a.label} may not accept it yet.`),
+      btn(on.length ? `Copy ${w.n(on.length, 'link')} and open ${a.label}` : 'Nothing is ticked', () => send(on, true), 'b main', {id: 'send-now', disabled: !on.length}),
+      store.batches.length > 0 && [h('h3', {}, 'Copied before'), store.batches.map(b => h('p', {class: 'notice'}, `${w.n(b.n, 'link')} at ${b.at}`, btn('Copy again', async () => { if (await st.copy(b.text)) st.message('Copied again.') }, 'link')))]));
 }
 
 /* ---------- drawing ---------- */
@@ -107,14 +125,14 @@ function render() {
   if (!vis.some(i => i.key === current) && !$('#story')) { current = (vis.find(i => !S(i.key).done) || vis[0] || {}).key || null; open = false }
   body.className = cls('view-' + view.id, picking() && 'choosing', moreOpen && 'more-open', (store.busy || store.fetching) && 'fetching'); document.title = (inRoom() && store.room?.name || PAGES.find(p => p[0] === page)[1]) + ' · Newsroom';
   const pick = h('select', {id: 'view', 'aria-label': 'View'}, views.map(v => h('option', {value: v.id}, v.name))); pick.value = view.id; pick.addEventListener('change', () => setView(pick.value));
-  const tab = ([id, label]) => h('li', {}, btn(label, () => id === 'rooms' && inRoom() ? enter(null) : go(id), null, {id: 'nav-' + id, 'aria-current': page !== id ? null : id === 'rooms' && inRoom() ? 'true' : 'page'})), inMore = GROUPS.slice(2).some(g => g[1].some(p => p[0] === page));
+  const unread = st.saved().filter(i => !S(i.key).done).length, tab = ([id, label]) => h('li', {}, btn(id === 'star' && unread ? [label, h('span', {class: 'number', title: 'Not read yet'}, String(unread))] : label, () => id === 'rooms' && inRoom() ? enter(null) : go(id), null, {id: 'nav-' + id, 'aria-current': page !== id ? null : id === 'rooms' && inRoom() ? 'true' : 'page'})), inMore = GROUPS.slice(2).some(g => g[1].some(p => p[0] === page));
   $('#head').replaceChildren(h('div', {class: 'wrap'}, h('div', {class: 'brand'}, 'Newsroom'),
     h('nav', {id: 'pages', 'aria-label': 'Pages'}, GROUPS.slice(0, 2).map(([name, l]) => h('ul', {'aria-label': name}, l.map(tab)))),
     h('div', {class: 'tools'}, store.offline && h('span', {}, 'Server not reachable'),
       btn('Remark', startRemark, 'link', {id: 'remark-button'}), btn(store.busy || store.fetching ? 'Updating…' : 'Refresh', st.refresh, 'link', {id: 'refresh-button', title: store.updated ? 'Updated ' + w.when(store.updated) : null}),
       btn('More', () => showMore(!moreOpen), cls('more-button', inMore && 'here'), {id: 'more-button', 'aria-expanded': String(moreOpen), 'aria-controls': 'more'}), morePanel(pick))));
-  const main = !store.loaded ? [store.offline ? intro('The newsroom does not answer', 'The server or the Tailscale connection may be off. Your stars are safe.') : skeleton(9), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
-    : {today, all: everything, star, notebook, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end), posters: () => postersPage(intro, key => { const i = st.item(key); if (i) { current = key; open = true; render(); story(i) } })}[page]();
+  const main = !store.loaded ? [store.offline ? intro('The newsroom does not answer', 'The server or the Tailscale connection may be off. What you saved is safe.') : skeleton(9), store.offline && end(null, null, btn('Try again', st.load, 'b main'))]
+    : {today, all: everything, star: savedPage, hot: () => topicsPage(intro), rooms: () => inRoom() ? roomPage(view, ctx(), visible) : roomsPage(intro), remarks: () => remarksPage(intro, end), interests: () => interestsPage(intro), sources: () => sourcesPage(intro), ideas: () => ideasPage(intro, end), posters: () => postersPage(intro, key => { const i = st.item(key); if (i) { current = key; open = true; render(); story(i) } })}[page]();
   const onSide = side() && vis.length > 0, i = st.item(current), y = $('.stick')?.scrollTop, same = $('.stick')?.dataset.key === current;
   const thePage = $('#page'), before = [...thePage.childNodes];
   thePage.append(h('div', {class: cls('cols', onSide && 'side')}, h('div', {}, notice(), ...[main].flat(9).filter(Boolean)),
@@ -136,7 +154,7 @@ function morePanel(pick) {
   const bad = store.sources ? store.sources.sources.filter(s => s.enabled && s.last_error).length : 0;
   const go2 = id => () => { go(id); const t = $('#page h1') || $('#page'); t.tabIndex = -1; t.focus({preventScroll: true}) };
   const check = (id, label, on, set) => { const x = h('input', {type: 'checkbox', id}); x.checked = on; x.addEventListener('change', () => set(x.checked)); return h('label', {class: 'set'}, label, x) };
-  return h('div', {id: 'more', class: 'panel', hidden: !moreOpen}, h('nav', {'aria-label': 'More pages'}, GROUPS.slice(2).map(([name, l]) => [h('h2', {}, name), h('ul', {}, l.map(([id, label]) => h('li', {}, btn([label, id === 'notebook' && waiting() > 0 && h('span', {class: 'number'}, String(waiting())), id === 'sources' && bad > 0 && h('span', {class: 'neg'}, bad + ' did not answer')], go2(id), 'link', {id: 'nav-' + id, 'aria-current': page === id ? 'page' : null}))))])),
+  return h('div', {id: 'more', class: 'panel', hidden: !moreOpen}, h('nav', {'aria-label': 'More pages'}, GROUPS.slice(2).map(([name, l]) => [h('h2', {}, name), h('ul', {}, l.map(([id, label]) => h('li', {}, btn([label, id === 'sources' && bad > 0 && h('span', {class: 'neg'}, bad + ' did not answer')], go2(id), 'link', {id: 'nav-' + id, 'aria-current': page === id ? 'page' : null}))))])),
     h('label', {class: 'set'}, 'View', pick), check('set-posters', 'Posters when I open an item', st.autoPoster(), on => st.autoPoster(on)), check('set-keys', 'Keyboard shortcuts', keysOn(), on => { remember('keys', on ? 'on' : 'off'); render() }));
 }
 function showMore(on, back) { if (on === moreOpen) return; moreOpen = on; render(); if (back) $('#more-button').focus() }
@@ -213,7 +231,7 @@ function posterOf(i) {
 const room = () => Math.max(2, Math.floor(((isDocked() && !narrow() ? innerWidth - Math.max(480, chatWidth()) : innerWidth) - 330) / 118));
 const footMark = i => [moreOnPoster, room(), isDocked(), i.talked, JSON.stringify(S(i.key))].join();
 function posterFoot(i, p, look) {
-  const made = !!p?.html, busy = made && p.state === 'working', b = (label, f, on, c = 'link', more) => btn(label, on, c, {'data-f': f, ...more}), anew = () => st.makePoster(i.key), whole = made && (p.quick || p.shown?.quick), all = buttons(i, ctx(), 'open'), first = all.splice(0, room());
+  const made = !!p?.html, busy = made && p.state === 'working', b = (label, f, on, c = 'link', more) => btn(label, on, c, {'data-f': f, ...more}), anew = () => st.makePoster(i.key), whole = made && (p.quick || p.shown?.quick), able = buttons(i, ctx(), 'open'), first = able.filter(x => !x.behind).slice(0, room()), all = able.filter(x => !first.includes(x));
   for (const x of all) { x.className = 'link'; x.addEventListener('click', () => closeMore()) }
   const slot = !made ? null : p.shown ? b(whole ? 'Show the full poster' : 'Show the new version', 'slot', () => { showNew(i); placeOf(i.key, 0); fillStage(); $('#story .stage')?.focus({preventScroll: true}) }, 'b main')
     : busy ? h('span', {class: 'meta'}, p.quick ? 'Making the full poster, about 5 minutes' : 'Making the new version, about 5 minutes')
@@ -299,7 +317,7 @@ async function setView(id) {
 const find = () => current && $('#page').querySelector(`[data-id="${CSS.escape(current)}"]`)?.scrollIntoView({block: 'nearest'});
 function move(d) { const l = shown(); if (!l.length) return; current = l[Math.max(0, Math.min(l.length - 1, l.findIndex(i => i.key === current) + d))].key; if (view.detail === 'side' && narrow()) open = true; render(); find() }
 
-const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as done'], ['d', 'show the item large'], ['a', 'the same, and write to the chat'], ['p', 'poster: learn the topic of the item'], ['b', 'copy the NotebookLM list and open NotebookLM'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
+const KEYS = [['j / k', 'next / previous item'], ['Enter or o', 'open the source, counts as read'], ['d', 'show the item large'], ['a', 'the same, and write to the chat'], ['p', 'poster: learn the topic of the item'], ['u', 'undo'], ['t', 'open or close the chat'], ['r', 'write a remark: click a place'], ['m', 'show or hide the marks of remarks'], ['v', 'next view'], ['/', 'search everything'], ['1 to 9, 0', 'change the page']];
 function help() { box('Keys', h('dl', {}, [...KEYS.slice(0, 5), ...Object.values(store.actions).filter(a => a.key && a.key !== 'o').map(a => [a.key, named((a.hint || a.label).replace(/ ?\(\{\w+\}\)/, ''))]), ...KEYS.slice(5)].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))) }
 async function changes() { box('What changed', h('p', {class: 'pre'}, await (await fetch('/changes.txt')).text())) }
 function box(title, content) { const d = h('dialog', {}, h('h2', {}, title), content, btn('Close', () => d.close(), 'b')); d.addEventListener('close', () => { rescueToast(); d.remove() }); body.append(d); d.showModal() }
@@ -310,7 +328,7 @@ addEventListener('keydown', async e => {
   if (a && (['SELECT', 'TEXTAREA'].includes(a.tagName) || a.tagName === 'INPUT' && a.type !== 'checkbox')) { if (k === 'Escape') a.blur(); return }
   if (k === 'Enter' && /^(A|BUTTON)$/.test(a?.tagName)) return;
   const i = st.item(current) && page !== 'remarks' && page !== 'sources' && page !== 'hot' && page !== 'interests' && st.item(current);
-  const any = {j: () => move(1), k: () => move(-1), '/': () => { go('all'); $('#q').focus() }, '?': help, u: st.undo, b: () => send(st.queue(), true), r: startRemark, t: () => $('#story:not(.with-chat)') ? ctx().ask(st.item(current)) : toggleChat(), m: togglePins, v: () => setView(views[(views.indexOf(view) + 1) % views.length].id)};
+  const any = {j: () => move(1), k: () => move(-1), '/': () => { go('all'); $('#q').focus() }, '?': help, u: st.undo, r: startRemark, t: () => $('#story:not(.with-chat)') ? ctx().ask(st.item(current)) : toggleChat(), m: togglePins, v: () => setView(views[(views.indexOf(view) + 1) % views.length].id)};
   const one = {d: () => { open = true; render(); if (!side()) view.detail === 'dialog' ? story(i) : find() }, a: () => ctx().ask(i), p: () => ctx().poster(i), Enter: () => runAction('open', i, ctx())};
   const id = i && !any[k] && !one[k] && byKey(i, k), f = /^[0-9]$/.test(k) ? () => go(PAGES[(+k || 10) - 1][0]) : any[k] || (i && one[k]) || (id && (() => { runAction(id, i, ctx()); if (['done', 'hidden'].includes(store.actions[id].mark)) find() }));
   if (f) { e.preventDefault(); f() }
@@ -330,5 +348,5 @@ setUpBack(() => [page !== 'today' && (() => { go('today'); scrollTo(0, todayAt) 
 views = (await Promise.all((await (await fetch('/views.json')).json()).map(async f => (await import(f)).view))).sort((a, b) => a.order - b.order);
 await setView(remember('view') || 'newspaper');
 await st.load();
-st.loadRemarks(); st.loadSources(); st.live();
+st.loadRemarks(); st.loadSources(); st.loadPreference(); st.live();
 setInterval(() => { if (store.fetching || store.loaded && !store.items.size) st.load() }, 8000);

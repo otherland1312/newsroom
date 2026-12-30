@@ -87,9 +87,9 @@ The daily page is the core. It works without a language model. For the rest this
 
 | | |
 |---|---|
-| **Today** | The picks of the day, chosen once. Each one says why it was picked. New items wait until tomorrow, so you can finish. |
+| **Today** | The picks of the day, chosen once. Each one says why it was picked. New items wait until tomorrow, so you can finish. You set how many you want above the list, from 5 to 40 a day, or take 5 more just for today. |
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
-| **Interests** | Write plain words. You see at once which titles they match. Set how many picks you want. |
+| **Interests** | Write plain words. You see at once which titles they match. *More like this* and *Not for me* teach it more, and you can take each answer back. |
 | **Leave out** | Papers and Hacker News posts about some fields, such as medicine or law, stay out of the list at first. You see the words and each item they keep out, and you can change or empty them. |
 | **Hot topics** | What many outlets in many countries write about at the same time, and for how many days. |
 
@@ -103,7 +103,7 @@ The rest is there when you want more.
 | **Deep dives** | A room for each topic, with its own place in the header. Claude searches the libraries, the web and open data, chooses, explains, and draws. [See below](#deep-dives-a-room-for-a-topic). |
 | **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
 | **Ideas** | Ask Claude what exists already and what is missing. When there is a gap, it writes a handover for a project, about one page. You save, change and approve it. |
-| **NotebookLM list** | Collect links during the day, copy them all at once. |
+| **Saved** | What you keep for later, until you remove it. Tick what you want and send the links to NotebookLM. |
 | **Page of all posters** | Which items have a poster, which are being made, and what they need in tokens. You choose what is prepared in advance: nothing, the list of the day or all new stories. |
 | **Remarks** | Click a place on the page and write what should be better. |
 
@@ -171,7 +171,7 @@ The sixth look, Colour, is at the top of this page.
 
 Colours: blue = AI, amber = human, green = automatic step, plain = code and data.
 
-- **Rules choose, not a model.** Points for the source, the topic, other readers, the age and your own stars. They are in [`rules.json`](backend/config/rules.json).
+- **Rules choose, not a model.** Points for the source, the topic, other readers, the age, and what you taught it. They are in [`rules.json`](backend/config/rules.json).
 - **Background and views are separate.** The [background](backend/newsroom) does not know how things look. A new file in [`web/views`](web/views) is a new look.
 - **Each kind of source is one file** in [`sources`](backend/newsroom/sources). The newsroom finds it by itself, and nothing else has to change.
 - **Each kind of model is one file** in [`llm`](backend/newsroom/llm). There is one for a Claude plan, one for the key of Anthropic, and one for every "chat completions" interface, such as Ollama or OpenAI.

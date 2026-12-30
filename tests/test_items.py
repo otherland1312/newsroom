@@ -20,7 +20,7 @@ def test_the_files_reach_the_page(client):
     """@relation(R-ARC-9, scope=function)"""
     n = client.get(V + "/newsroom").json()
     assert n["kinds"]["arxiv"]["name"] == "arXiv paper" and n["kinds"]["arxiv"]["actions"] == n["kinds"]["paper"]["actions"]       # like = "paper"
-    assert "notebooklm" in n["kinds"]["paper"]["actions"] and "model-files" in n["kinds"]["model"]["actions"] and not n["kinds"]["video"]["poster"]
+    assert n["kinds"]["paper"]["tile"] == ["open", "discussion", "star"] and {"more-like-this", "hide"} <= set(n["kinds"]["paper"]["actions"]) and "model-files" in n["kinds"]["model"]["actions"] and not n["kinds"]["video"]["poster"]
     assert n["actions"]["notebooklm"]["do"] == "collect" and n["actions"]["discussion"]["needs"] == ["comments", "discussion"]
     assert items.kind("lobsters") == {**items.kind("article"), "name": "Lobsters"}
 

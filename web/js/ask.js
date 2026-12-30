@@ -55,7 +55,7 @@ function withLinks(text) {
     if (n % 2 === 0) return linked(x.replace(/\s?\[\[[0-9a-f]{0,8}\]?$/, ''), true);      // a mark that is still arriving
     const i = byMark(x);
     const before = i && all[n - 1].slice(-160).toLowerCase(), named = i && (i.title.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []).some(t => before.includes(t));      // a mark alone gets the title as its text
-    return i ? btn(!named ? i.title.split(/\s+/).slice(0, 5).join(' ') : S(i.key).done ? 'open, done' : 'open', () => openItem(i), 'ref', {title: i.title, 'aria-label': 'Open: ' + i.title}) : '';
+    return i ? btn(!named ? i.title.split(/\s+/).slice(0, 5).join(' ') : S(i.key).done ? 'open, read' : 'open', () => openItem(i), 'ref', {title: i.title, 'aria-label': 'Open: ' + i.title}) : '';
   }).flat();
 }
 

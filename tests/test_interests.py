@@ -93,7 +93,7 @@ def test_chat_about_the_newsroom(client, claude):   # noqa: F811
         c.execute("update reading set fetched_at = now() - interval '4 hours'")
     client.patch(V + "/state", json={"changes": {"url:hamel.dev/1": {"star": True}}})
     say(client, key, "And now?")
-    assert "; star)" in seen[2]["messages"][0]["content"][0]["source"]["data"]
+    assert "; saved)" in seen[2]["messages"][0]["content"][0]["source"]["data"]
     assert [m["role"] for m in client.get(V + "/ask", params={"key": key}).json()["messages"]] == ["reader", "model"] * 3
     client.post(V + "/ask", params={"key": key}, json={"text": "Is this new?", "selected": "url:hamel.dev/1"})      # the item in front of the reader goes along
     q = seen[3]["messages"][-1]["content"]

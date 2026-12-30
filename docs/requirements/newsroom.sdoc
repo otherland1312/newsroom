@@ -381,9 +381,12 @@ UID: R-CORE-6
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R0
-TITLE: Star, done, hide, undo
+TITLE: Save, read, undo
 STATEMENT: >>>
-The reader shall be able to star, finish and hide an item, and to undo the last action.
+The reader shall be able to save an item for later, mark it as read, and undo the last action. To save shall do one thing: the item stands under Saved until the reader removes it. The button, the message after it and the page Saved shall say this in words. What is saved is never deleted. Opening an item marks it as read.
+<<<
+RATIONALE: >>>
+Reader, 30 December 2026: a star is not a clear concept, it means something else on every site. One button has one meaning. Before, a star kept the item and also changed the taste.
 <<<
 VERIFICATION: >>>
 Browser test.
@@ -429,9 +432,9 @@ UID: R-CORE-9
 STATUS: Implemented
 PRIORITY: Must
 RELEASE: R0
-TITLE: Copy links for NotebookLM
+TITLE: Send what is saved to NotebookLM
 STATEMENT: >>>
-The reader shall be able to collect items and copy all their links in one step.
+On the page Saved the reader shall be able to tick items, copy all their links in one step and open NotebookLM. There is no second list.
 <<<
 VERIFICATION: >>>
 Browser test. Pasting into NotebookLM: manual check, not done yet.
@@ -447,7 +450,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Pages in groups
 STATEMENT: >>>
-The header shall show the pages for every day (Today, Hot topics, Everything) and, as a group of its own, the deep dives, which stay for weeks. All other pages and settings shall be behind "More", in the groups "Kept" and "Set-up". All pages in the header shall be visible on a phone without scrolling sideways. "More" shall work with the keyboard, close with Escape, a click beside it and the back gesture. The reader shall be able to switch off the single keys.
+The header shall show the pages for every day (Today, Hot topics, Everything) and, as a group of its own, what stays: the deep dives and Saved, with the number of saved items that are not read yet. All other pages and settings shall be behind "More", in the groups "Kept" and "Set-up". All pages in the header shall be visible on a phone without scrolling sideways. "More" shall work with the keyboard, close with Escape, a click beside it and the back gesture. The reader shall be able to switch off the single keys.
 <<<
 RATIONALE: >>>
 Reader, 28 December 2026: reorganize the tabs in a professional, accessible way. Deep dives are a special category, on the side and persistent, not a day-to-day thing. Pattern: disclosure navigation of the W3C, WCAG 2.2 criteria 2.1.4 and 2.4.2.
@@ -989,7 +992,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Number of picks
 STATEMENT: >>>
-The reader shall set the number of picks for a day, from 5 to 40. A higher number shall add items to the list of today. A lower number shall count from the next day.
+The reader shall see and set the number of picks for a day at the top of the page Today, from 5 to 40. A higher number shall add items to the list of today. A lower number shall count from the next day, and the page shall say so. At the end of the list the reader shall be able to get five more, only for today.
 <<<
 VERIFICATION: >>>
 Automated test of the background, and a browser test.
@@ -1006,6 +1009,25 @@ RELEASE: R1
 TITLE: Words to leave out
 STATEMENT: >>>
 The page shall show the words that keep papers and Hacker News posts out of the list of the day, and each item that they keep out. The reader shall be able to change these words. A strong interest in the title shall count more than these words.
+<<<
+VERIFICATION: >>>
+Automated test of the background, and a browser test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-17
+
+[REQUIREMENT]
+UID: R-INT-7
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: More like this, not for me
+STATEMENT: >>>
+The reader shall be able to teach the newsroom with two buttons that do nothing else: "More like this" and "Not for me". The page shall say at once what it learned, for example the topic. The first answer changes the points of similar items, three answers count double. "Not for me" also takes the item away. The page Interests shall list all answers, and each one can be taken back. Saving an item shall not change the taste.
+<<<
+RATIONALE: >>>
+Reader, 30 December 2026: what a button does must be clear.
 <<<
 VERIFICATION: >>>
 Automated test of the background, and a browser test.
@@ -1380,7 +1402,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: The same items as everywhere
 STATEMENT: >>>
-Star, done, NotebookLM list, figures, summary and questions shall work for sources in a room as for all other items. Sources of rooms do not enter the list of the day. New items of the daily newsroom that fit a room are shown in it.
+Save, read, figures, summary and questions shall work for sources in a room as for all other items. Sources of rooms do not enter the list of the day. New items of the daily newsroom that fit a room are shown in it.
 <<<
 VERIFICATION: >>>
 Automated test. Browser test in every view.
@@ -1547,7 +1569,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Same actions in every view
 STATEMENT: >>>
-Star, done, hide, undo, collect, send and remark shall be built once and used by all views. State shall be the same in every view.
+Save, read, more like this, not for me, undo, send and remark shall be built once and used by all views. State shall be the same in every view.
 <<<
 VERIFICATION: >>>
 Browser test: the same test runs against each view.
@@ -1993,7 +2015,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Move without loss
 STATEMENT: >>>
-Stars, done, hidden and collected items shall move from the first version to the server without loss.
+Saved, read, hidden and collected items shall move from the first version to the server without loss.
 <<<
 VERIFICATION: >>>
 Compare counts and contents before and after.
@@ -2353,7 +2375,7 @@ PRIORITY: Could
 RELEASE: Later
 TITLE: Hugging Face collection
 STATEMENT: >>>
-The reader shall be able to save a starred paper or model to a Hugging Face collection.
+The reader shall be able to send a saved paper or model to a Hugging Face collection.
 <<<
 VERIFICATION: >>>
 Live test.
@@ -2408,13 +2430,13 @@ PRIORITY: Must
 RELEASE: R3
 TITLE: Read without a connection
 STATEMENT: >>>
-The app shall show the last loaded lists and texts without a connection. Stars, done, hides and remarks shall be kept and sent later.
+The app shall show the last loaded lists and texts without a connection. Saved, read, hidden and remarks shall be kept and sent later.
 <<<
 RATIONALE: >>>
 The phone is often out of reach of the private network.
 <<<
 VERIFICATION: >>>
-Device test in flight mode: open, star, finish, reconnect, compare.
+Device test in flight mode: open, save, mark as read, reconnect, compare.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -2619,7 +2641,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Private data stays private
 STATEMENT: >>>
-Stars, remarks and reading behaviour shall stay on the reader's machines. Only items that the reader sends to a service shall go there.
+Saved items, remarks and reading behaviour shall stay on the reader's machines. Only items that the reader sends to a service shall go there.
 <<<
 VERIFICATION: >>>
 Inspection of all outgoing requests during a test session.

@@ -1,6 +1,6 @@
 /* Building blocks for views. All outside text goes in as text, never as HTML. */
 /* @relation(R-CORE-11, R-ARC-5, R-CORE-6, R-CORE-8, R-FIG-3, R-READ-1, scope=file) */
-import {S, fullText, message, named, pictureOf, wantFigures} from './store.js';
+import {isSaved, S, fullText, message, named, pictureOf, wantFigures} from './store.js';
 import * as w from './words.js';
 import {buttons} from './items.js';
 import {sign} from './posters.js';
@@ -27,7 +27,8 @@ export const skeleton = (n = 6, form = 'tiles', label = 'Loading') => h('div', {
 /* The actions of an item, from the files of its kind. style: 'text' for quiet links, 'button' for buttons. */
 export function actions(i, ctx, style = 'text') {
   const big = style === 'button';
-  return h('div', {class: big ? 'btns' : 'acts'}, !big && sign(i), buttons(i, ctx, big ? 'open' : 'tile'), big && btn(named(i.talked ? 'Talk with Claude again' : 'Talk with Claude'), () => ctx.ask(i), 'b', {title: 'Large, with the chat at the side, key a'}));
+  const l = buttons(i, ctx, big ? 'open' : 'tile'), rest = big ? l.filter(x => x.behind) : [];
+  return h('div', {class: big ? 'btns' : 'acts'}, !big && sign(i), l.filter(x => !rest.includes(x)), big && btn(named(i.talked ? 'Talk with Claude again' : 'Talk with Claude'), () => ctx.ask(i), 'b', {title: 'Large, with the chat at the side, key a'}), rest.length > 0 && h('details', {class: 'rest'}, h('summary', {class: 'b'}, 'More'), h('div', {class: 'btns'}, rest)));
 }
 export function picture(i, c) {
   if (!i.picture) return null;
@@ -78,4 +79,4 @@ export function detail(i, ctx, big) {
     i.links.length > 0 && [h('h3', {}, i.sources.length > 1 ? `One item, seen in ${i.sources.length} places` : 'Links'),
       h('div', {class: 'acts'}, i.links.map(l => ext(l.name, l.url)))]);
 }
-export const itemBox = (tag, i, ctx, c, ...kids) => h(tag, {class: cls(c, ctx.current === i.key && 'cur', S(i.key).done && 'done', S(i.key).star && 'starred', S(i.key).queued && 'queued'), 'data-id': i.key}, ...kids);
+export const itemBox = (tag, i, ctx, c, ...kids) => h(tag, {class: cls(c, ctx.current === i.key && 'cur', S(i.key).done && 'done', isSaved(i) && 'starred'), 'data-id': i.key}, ...kids);

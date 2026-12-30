@@ -1,7 +1,7 @@
 /* View: the front page as a composition of flat tiles. The hue is the kind, its strength is the rank, the size follows rank and figure. */
 /* @relation(R-CORE-7, R-ARC-2, R-ARC-3, R-ARC-4, R-ARC-5, scope=file) */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';
-import {S} from '../js/store.js';
+import {isSaved, S} from '../js/store.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'tiles', name: 'C: Colour', order: 6, version: '1', css: '/css/tiles.css', detail: 'dialog',
@@ -58,7 +58,7 @@ function tile(i, ctx, {size, cols, level, wish, n}) {
   const long = i.title.length > (lead ? 95 : 72);
   const e = itemBox('article', i, ctx, ['ctile', size, side && 'beside', long && 'long', !i.body && 'bare'].filter(Boolean).join(' '), !lead && plate,
     h('div', {class: 'in'},
-      h('div', {class: 'kind'}, sign(i.kind), h('span', {}, w.KIND[i.kind] || 'Item'), (s.star || s.queued) && h('span', {class: 'flags'}, s.star && h('b', {}, '★'), s.queued && h('b', {}, 'NotebookLM'))),
+      h('div', {class: 'kind'}, sign(i.kind), h('span', {}, w.KIND[i.kind] || 'Item'), isSaved(i) && h('span', {class: 'flags'}, h('b', {}, 'Saved'))),
       btn(i.title || 'Untitled', () => ctx.show(i), 't'), lead && plate,
       h('div', {class: 'mid'}, i.body && h('p', {class: 'ex'}, i.body.slice(0, 2400)), h('div', {class: 'fill'}, sign(i.kind))),
       h('div', {class: 'foot'}, h('div', {class: 'why'}, w.why(i)), h('div', {class: 'meta'}, w.meta(i)), actions(i, ctx))));

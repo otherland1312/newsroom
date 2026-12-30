@@ -10,10 +10,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 FIELDS = {"url", "full", "pdf", "discussion", "comments", "title", "author", "arxiv", "model"}      # what a text in an action may name, as {url}
 KIND = {"name": str, "poster": bool, "chat": bool, "tile": list, "actions": list, "questions": list}
-COMMON = {"label": str, "label_on": str, "key": str, "hint": str, "do": str, "needs": list, "missing": str, "main": bool}
+COMMON = {"label": str, "label_on": str, "key": str, "hint": str, "do": str, "needs": list, "missing": str, "main": bool, "behind": bool}
 DO = {"link": {"url": str, "done": bool}, "copy": {"text": str, "said": str}, "mark": {"mark": str}, "collect": {"item": str, "site": str, "said": str}, "ask": {"question": str}, "room": {}}
 MAY_MISS = {"done", "said"}
-TAKEN = set("jkdaptbrumv/?0123456789")      # keys of the page itself
+TAKEN = set("jkdaptrumv/?0123456789")      # keys of the page itself
 
 
 class Wrong(Exception):
@@ -50,8 +50,8 @@ def all_():
             raise Wrong(f"{where}: “do” must be one of {', '.join(DO)}")
         form = DO[d["do"]]
         _check(where, d, COMMON | form, {"label"} | set(form) - MAY_MISS)
-        if d.get("mark", "star") not in ("star", "done", "hidden"):
-            raise Wrong(f"{where}: “mark” must be star, done or hidden")
+        if d.get("mark", "star") not in ("star", "done", "hidden", "more"):
+            raise Wrong(f"{where}: “mark” must be star, done, hidden or more")
         named = {x for v in d.values() if isinstance(v, str) for x in re.findall(r"\{(\w+)\}", v)} | set(d.get("needs", []))
         if bad := sorted(named - FIELDS):
             raise Wrong(f"{where}: no field {', '.join(bad)}. Possible: {', '.join(sorted(FIELDS))}")
@@ -73,7 +73,7 @@ def all_():
             raise Wrong(f"kinds/{k}.toml: there is no action “{lost[0]}”")
         kinds[k] = d
     if [a for a, d in actions.items() if d["do"] == "collect"][1:]:
-        raise Wrong("actions: only one action can collect, because an item has only one list")
+        raise Wrong("actions: only one action can collect, because the page Saved has room for one")
     return {"kinds": kinds, "actions": actions}
 
 

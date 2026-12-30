@@ -1,0 +1,7 @@
+label = "More like this"
+label_on = "More like this: on"
+key = "l"
+hint = "Similar items get more points from tomorrow"
+do = "mark"
+mark = "more"
+behind = true                 # stands behind "More"

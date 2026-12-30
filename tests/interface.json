@@ -128,6 +128,7 @@
   "answer": {
    "actions": {
     "copy-link": {
+     "behind": {},
      "do": {},
      "key": {},
      "label": {},
@@ -136,6 +137,7 @@
      "text": {}
     },
     "deep-dive": {
+     "behind": {},
      "do": {},
      "hint": {},
      "label": {},
@@ -151,13 +153,17 @@
      "url": {}
     },
     "done": {
+     "behind": {},
      "do": {},
+     "hint": {},
      "key": {},
      "label": {},
+     "label_on": {},
      "mark": {},
      "needs": {}
     },
     "hide": {
+     "behind": {},
      "do": {},
      "hint": {},
      "key": {},
@@ -171,6 +177,16 @@
      "label": {},
      "needs": {},
      "url": {}
+    },
+    "more-like-this": {
+     "behind": {},
+     "do": {},
+     "hint": {},
+     "key": {},
+     "label": {},
+     "label_on": {},
+     "mark": {},
+     "needs": {}
     },
     "notebooklm": {
      "do": {},
@@ -255,6 +271,7 @@
      "full_url": {},
      "key": {},
      "kind": {},
+     "like": {},
      "links": {
       "each": {
        "name": {},
@@ -798,6 +815,11 @@
   "must": [
    "url"
   ],
+  "query": []
+ },
+ "POST /api/v1/today/more": {
+  "body": [],
+  "must": [],
   "query": []
  },
  "POST /api/v1/today/rebuild": {

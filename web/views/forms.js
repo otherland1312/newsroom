@@ -24,7 +24,7 @@ const formOf = i => FORM[i.kind] || 'article';
 let unfolded = false;
 function cover(items, ctx) {
   const toc = h('details', {class: 'f-toc', open: unfolded || innerWidth > 700}, h('summary', {}, 'In this edition'),
-    h('ol', {}, items.map(i => h('li', {class: S(i.key).done ? 'f-read' : null}, btn([h('span', {class: 'f-k'}, SHORT[i.kind] || w.KIND[i.kind]), h('span', {class: 'f-n'}, i.title), h('span', {'aria-label': S(i.key).done ? 'done' : null}, S(i.key).done ? '✓' : '')], () => jump(i, ctx), null, {title: i.title})))));
+    h('ol', {}, items.map(i => h('li', {class: S(i.key).done ? 'f-read' : null}, btn([h('span', {class: 'f-k'}, SHORT[i.kind] || w.KIND[i.kind]), h('span', {class: 'f-n'}, i.title), h('span', {'aria-label': S(i.key).done ? 'read' : null}, S(i.key).done ? '✓' : '')], () => jump(i, ctx), null, {title: i.title})))));
   toc.addEventListener('toggle', () => { if (innerWidth <= 700) unfolded = toc.open });
   return h('div', {class: 'f-cover'}, h('div', {class: 'f-name'}, h('h1', {}, 'The Newsroom'), h('p', {}, h('span', {}, ctx.title), h('span', {}, ctx.summary))), items.length > 0 && toc);
 }

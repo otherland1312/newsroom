@@ -34,7 +34,7 @@ export const reason = r => ({
   age: () => r.days <= 4 ? 'Four days old or newer' : r.days <= 7 ? 'Up to a week old' : 'Older than a week',
   applied_field: r => r.word ? `Left out because of the word “${r.word}”` : 'Left out',
   clickbait: () => 'Title looks like clickbait',
-  your_choices: () => 'Your stars and hides',
+  your_choices: () => 'What you said: more like this, or not for me',
 }[r.code] || (() => r.code))();
 export const facts = i => i.model && [i.model.task && 'Task: ' + i.model.task.replaceAll('-', ' '), i.model.licence && 'licence: ' + i.model.licence, n(i.model.votes, 'like'), i.model.downloads && n(i.model.downloads, 'download') + ' in 30 days'].filter(Boolean).join(', ') + '.';
 export const textLabel = i => ({paper: 'Abstract, by the authors', hf: 'Abstract, by the authors', arxiv: 'Abstract, by the authors', model: 'From the model card, by its makers', video: 'From the video description', newsletter: 'From the mail', hn: 'Text'})[i.kind] || (i.room ? 'From the page, in the source’s words' : 'From the feed, in the source’s words');

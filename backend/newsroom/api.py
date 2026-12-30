@@ -112,6 +112,7 @@ class Flags(Strict):
     hidden: bool | None = None
     queued: bool | None = None
     sent: bool | None = None
+    more: bool | None = None
 
 
 class StateChange(Strict):
@@ -686,6 +687,15 @@ def rebuild():
         c.execute("delete from edition where day = current_date")
         c.execute("""select pg_notify('newsroom', '{"table": "items"}')""")
     return {"ok": True}
+
+
+@app.post(V + "/today/more")
+def more_today():
+    """Five more for today. The number for each day stays."""
+    n = today.longer(5)
+    with pool.connection() as c:
+        c.execute("""select pg_notify('newsroom', '{"table": "items"}')""")
+    return {"added": n}
 
 
 # ---------- sources ----------

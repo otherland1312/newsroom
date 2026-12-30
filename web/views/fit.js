@@ -2,7 +2,7 @@
 /* View: every headline is fitted to its column by the width of its letters. Size = rank, weight and style = kind, width = the fit.
    The fit of a row is measured once and kept. A later drawing uses it while it builds the page, so nothing moves. */
 import {actions, btn, h, itemBox, picture} from '../js/parts.js';
-import {S} from '../js/store.js';
+import {isSaved, S} from '../js/store.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'fit', name: 'A: Fitted', order: 4, version: '1', css: '/css/fit.css', detail: 'dialog',
@@ -43,7 +43,7 @@ const size = i => { const f = i.figures[0]; return f ? [f.width, f.height, (f.ca
 const tidy = t => (t || '').trim().replace(/\s+([;,.:)…])(?=[\s;,.:)]|$)/g, '$1').replace(/\(\s+/g, '(');   // stray spaces from the text extraction
 function tile(i, ctx, rank) {
   const lead = rank === 1, voice = VOICE[i.kind] || 'article', s = S(i.key), t = btn(i.title || 'Untitled', () => ctx.show(i), 't');
-  const marks = [s.done && 'Done', s.star && 'Starred', s.queued && 'In NotebookLM list'].filter(Boolean).join(', ');
+  const marks = [s.done && 'Read', isSaved(i) && 'Saved'].filter(Boolean).join(', ');
   let text = tidy(i.body);
   if (lead && text.length > 900) text = text.slice(0, 900).replace(/\s+\S*$/, '') + '…';
   const fig = figure(i, ctx), person = i.author && i.kind !== 'model' && !i.sources.some(x => x.includes(i.author)) ? i.author : '';

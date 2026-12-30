@@ -71,6 +71,10 @@ def test_number_of_picks(client, net):
     assert more[:5] == first and 5 < len(more) <= 10       # the first ones stay where they are
     client.patch(V + "/preference", json={"picks": 5})
     assert client.get(V + "/newsroom").json()["today"] == more      # fewer: from tomorrow
+    n = len(more)
+    added = client.post(V + "/today/more", json={}).json()["added"]
+    longer = client.get(V + "/newsroom").json()["today"]
+    assert longer[:n] == more and len(longer) == n + added and added <= 5 and client.get(V + "/preference").json()["picks"] == 5      # only today
     for bad in ({"picks": 4}, {"picks": 41}, {}, {"x": 1}):
         assert client.patch(V + "/preference", json=bad).status_code == 422
 

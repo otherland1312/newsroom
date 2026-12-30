@@ -1,6 +1,6 @@
-label = "Star"
-label_on = "Starred"
+label = "Save for later"
+label_on = "Saved"
 key = "s"
-hint = "Keep it. It stays under Starred"
+hint = "Puts it under Saved, until you remove it"
 do = "mark"
-mark = "star"
+mark = "star"                 # the name of this mark in the database

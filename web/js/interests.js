@@ -1,6 +1,6 @@
 /* The page Interests: what counts as interesting, in plain words (R-INT). */
-/* @relation(R-INT-1, R-INT-2, R-INT-5, R-INT-6, scope=file) */
-import {store, addInterest, changeInterest, changePreference, deleteInterest, message, previewWords, rebuildToday} from './store.js';
+/* @relation(R-INT-1, R-INT-2, R-INT-6, R-INT-7, scope=file) */
+import {store, addInterest, change, changeInterest, changePreference, deleteInterest, message, previewWords, rebuildToday, taught} from './store.js';
 import {btn, ext, h, skeleton} from './parts.js';
 import * as w from './words.js';
 
@@ -33,13 +33,17 @@ function card(i) {
   show(i, false); check();
   return c.el;
 }
-/* The number of picks, and the words that keep papers and discussions out of the list. */
-let avoid = null;
-function daily() {
-  const l = [...new Set([5, 10, 15, 20, 25, 30, 40, store.preference.picks])].sort((a, b) => a - b), s = h('select', {id: 'picks'}, l.map(n => h('option', {value: n}, String(n)))); s.value = store.preference.picks;
-  s.addEventListener('change', async () => { try { await changePreference({picks: +s.value}); message(`At most ${s.value} picks a day.`) } catch { message('Not saved: the server does not answer.') } });
-  return h('p', {class: 'daily'}, h('label', {for: 'picks'}, 'At most'), s, h('span', {}, 'picks a day. More picks count at once, fewer from tomorrow.'));
+/* What the reader taught with "More like this" and "Not for me". Each answer can be taken back. */
+function answers() {
+  const more = taught('more'), less = taught('hidden'), sum = {};
+  for (const [l, d] of [[more, 1], [less, -1]]) for (const i of l) for (const x of i.like || []) sum[x] = (sum[x] || 0) + d;
+  const names = f => Object.keys(sum).filter(x => f(sum[x])).join(', '), up = names(n => n > 0), down = names(n => n < 0);
+  const part = (t, l, back) => l.length > 0 && [h('h3', {}, t), h('ul', {}, l.map(i => h('li', {}, ext(i.title, i.url || i.full_url), ' ', btn('Forget', () => change([i.key], back, 'Forgotten.'), 'link', {'aria-label': 'Forget: ' + i.title}))))];
+  return h('section', {class: 'interest avoid taught'}, h('h2', {}, 'What you taught'), h('p', {class: 'meta'}, more.length + less.length ? [up && `More about: ${up}. `, down && `Less about: ${down}. `, 'It counts from the next day.'].filter(Boolean).join('') : 'Nothing yet. Open an item and press More: there you find “More like this” and “Not for me”.'),
+    part('More like this', more, {more: false}), part('Not for me', less, {hidden: false}));
 }
+/* The words that keep papers and discussions out of the list. */
+let avoid = null;
 function leaveOut() {
   const now = store.preference.avoid, out = store.order.filter(i => i.reasons.some(r => r.code === 'applied_field')), stamp = JSON.stringify(now);
   if (!avoid || avoid.stamp !== stamp && !avoid.dirty) {
@@ -55,6 +59,6 @@ export function interestsPage(intro) {
   const l = store.interests;
   if (!l || !store.preference) return [intro('Interests'), skeleton(6, 'lines')];
   return [intro('Interests', 'Items that match your interests get more points and come first. Write plain words. A star at the end fits every ending: procedural* finds procedural and procedurally.'),
-    h('p', {class: 'notice'}, 'Changes count at once in Everything. The list of today stays as it is until tomorrow.', btn('Choose today’s list again', async () => { try { await rebuildToday(); message('Today’s list is chosen again.') } catch { message('The server does not answer.') } }, 'link')),
-    daily(), card(NEW), h('div', {class: 'interests'}, l.map(card)), leaveOut()];
+    h('p', {class: 'notice'}, 'Changes count at once in Everything. The list of today stays as it is until tomorrow. How many you see a day is set at the top of Today.', btn('Choose today’s list again', async () => { try { await rebuildToday(); message('Today’s list is chosen again.') } catch { message('The server does not answer.') } }, 'link')),
+    card(NEW), h('div', {class: 'interests'}, l.map(card)), answers(), leaveOut()];
 }

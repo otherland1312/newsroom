@@ -122,7 +122,7 @@ def fetch_all(only=None):
                     log.warning("inbox: %s", type(ex).__name__)
             with pool.connection() as c:
                 c.execute("""delete from item i where first_seen < current_date - %s
-                    and not exists (select 1 from item_state s where s.item_key = i.key and (s.star or s.queued))
+                    and not exists (select 1 from item_state s where s.item_key = i.key and (s.star or s.queued or s.more or s.hidden))
                     and not exists (select 1 from message m where m.item_key = i.key)
                     and not exists (select 1 from poster p where p.item_key = i.key and p.html <> '')
                     and not exists (select 1 from room_item r where r.item_key = i.key) and key not like 'room:%%'""", [settings.KEEP_DAYS])

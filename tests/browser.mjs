@@ -10,7 +10,7 @@ const a = await tab(), other = await tab();
 const data = await api('/newsroom'), views = JSON.parse(await a.ev("JSON.stringify([...document.querySelectorAll('#view option')].map(o=>o.value))"));
 for (const t of [a, other]) await t.ev("localStorage.setItem('autoposter','off')");      // the walk opens many items. The start by itself has its own check in page.mjs
 ok('views found by themselves', views.length >= 3, views);
-const reset = async () => { const s = (await api('/newsroom')).state; await fetch(API + '/state', {method: 'PATCH', headers: J, body: JSON.stringify({changes: Object.fromEntries(Object.keys(s).map(k => [k, {star: false, done: false, hidden: false, queued: false, sent: false}]))})}); for (const r of await api('/remarks')) await fetch(API + '/remarks/' + r.id, {method: 'DELETE'}) };
+const reset = async () => { const s = (await api('/newsroom')).state; await fetch(API + '/state', {method: 'PATCH', headers: J, body: JSON.stringify({changes: Object.fromEntries(Object.keys(s).map(k => [k, {star: false, done: false, hidden: false, more: false, queued: false, sent: false}]))})}); for (const r of await api('/remarks')) await fetch(API + '/remarks/' + r.id, {method: 'DELETE'}) };
 const st = async k => (await api('/newsroom')).state[k] || {};
 const pick = v => a.ev(`(()=>{const s=document.querySelector('#view');s.value='${v}';s.dispatchEvent(new Event('change'))})()`);
 let sameToday;
@@ -26,10 +26,13 @@ for (const v of only.length ? only : views) {
   const k = await cur();
   await a.key('s'); await sl(150);
   /* @relation(R-CORE-6, R-ARC-5, scope=line) */
-  ok(T('star'), (await st(k)).star);
+  ok(T('save, and the page says where it is'), (await st(k)).star && /find it at the top under Saved/.test(await a.ev("document.querySelector('#toast').innerText")) && await a.ev("document.querySelector('#nav-star .number')?.textContent==='1'"));
   /* @relation(R-HOST-10, scope=line) */
   ok(T('other device sees it'), await other.until("document.querySelector('#page .starred')"));
-  await a.key('n'); await sl(150); ok(T('collect'), (await st(k)).queued); await a.key('u'); await sl(150); ok(T('undo'), !(await st(k)).queued && (await st(k)).star);
+  { const x = data.items.find(i => data.today.includes(i.key) && i.like.length && i.key !== k); await goTo(x.key); await a.key('l'); await sl(150);
+  /* @relation(R-INT-7, scope=line) */
+  ok(T('more like this, and the page says what it learns'), (await st(x.key)).more && (await a.ev("document.querySelector('#toast').innerText")).includes('you see more about: ' + x.like.join(', ')), await a.ev("document.querySelector('#toast').innerText")); await a.key('u'); await sl(150); ok(T('undo'), !(await st(x.key)).more && (await st(k)).star); await goTo(k);
+    if (['list', 'single'].includes(v)) ok(T('an open item: few buttons, the rest behind More'), await a.ev("(()=>{const d=document.querySelector('.det .rest'),n=[...d.querySelectorAll('.btns>*')].map(b=>b.textContent).join();return !d.open&&/^Deep dive,More like this,Not for me/.test(n)&&!!document.querySelector('.det .btns>[data-f=a-star]')})()")) }
   await a.key('e'); await sl(150); ok(T('done'), (await st(k)).done);
   await a.key('x'); await sl(150); ok(T('hide'), Object.values((await api('/newsroom')).state).some(s => s.hidden)); await a.key('u');
   const i = data.items.find(i => i.discussion && data.today.includes(i.key));
@@ -39,10 +42,12 @@ for (const v of only.length ? only : views) {
   /* a slow answer from before a change does not undo the change on the page */
   await goTo(data.today[1]); await a.ev("window.__f=window.fetch;window.fetch=async(u,o)=>{const r=await window.__f(u,o);if(/newsroom$/.test(String(u)))await new Promise(x=>setTimeout(x,700));return r}");
   await fetch(API + '/preference', {method: 'PATCH', headers: J, body: JSON.stringify({avoid: (await api('/preference')).avoid})}); await sl(300); await a.key('s'); await sl(700);
-  ok(T('a slow answer does not undo a star'), await a.ev(`[...document.querySelectorAll('#page [data-id]')].some(e=>e.dataset.id===${JSON.stringify(data.today[1])}&&(e.classList.contains('starred')||[...e.querySelectorAll('[aria-pressed=true]')].some(b=>/Starred/.test(b.textContent))))`)); await a.ev('window.fetch=window.__f'); await a.key('u'); await sl(150);
-  await a.key('n'); await a.key('b'); await sl(150);
+  ok(T('a slow answer does not undo a star'), await a.ev(`[...document.querySelectorAll('#page [data-id]')].some(e=>e.dataset.id===${JSON.stringify(data.today[1])}&&(e.classList.contains('starred')||[...e.querySelectorAll('[aria-pressed=true]')].some(b=>/Saved/.test(b.textContent))))`)); await a.ev('window.fetch=window.__f'); await a.key('u'); await sl(150);
+  await goTo(data.today[1]); if (!(await st(data.today[1])).star) await a.key('s'); await a.key('5'); await sl(150); ok(T('Saved explains itself and has its parts'), await a.ev("/until you remove it/.test(document.querySelector('.intro').innerText)") && (v === 'single' || /Not read yet \(\d+\)/.test(await a.ev("document.querySelector('#page').innerText"))), await a.ev("document.querySelector('#page').innerText.slice(0,300)")); await a.key('1'); await a.key('n'); await sl(100); ok(T('the key n opens the list for NotebookLM under Saved'), await a.ev("!!document.querySelector('#send')&&document.title.startsWith('Saved')")); await a.shot(v + '-saved');
+  await a.ev("document.querySelector('#send-now').click()"); await sl(150);
   /* @relation(R-CORE-9, scope=line) */
   ok(T('copy for NotebookLM'), /^https:/.test(await a.ev('window.__c')) && (await a.ev('__o.at(-1)')).includes('notebooklm'));
+  await a.key('1'); await sl(150);
   /* a remark: click a title, nothing opens, the place is saved */
   await a.ev('scrollTo(0,0)'); await a.ev('__o.length=0'); const before = JSON.stringify((await api('/newsroom')).state);
   await a.key('r');
@@ -80,7 +85,7 @@ for (const v of only.length ? only : views) {
   /* @relation(R-TOP-4, scope=line) */
   ok(T('overview arrives'), await a.until("document.querySelector('.question')?.innerText==='What is the general drift today?'&&/Cost/.test(document.querySelector('.talk').innerText)", 8000), await a.ev("document.querySelector('.ask')?.innerText")); await a.key('1'); await sl(100);
   /* interests */
-  await a.key('8'); ok(T('interests are listed'), await a.until("document.querySelectorAll('.interest').length>=7&&/3D worlds/.test([...document.querySelectorAll('.interest input')].map(x=>x.value).join())", 5000));
+  await a.key('7'); ok(T('interests are listed'), await a.until("document.querySelectorAll('.interest').length>=7&&/3D worlds/.test([...document.querySelectorAll('.interest input')].map(x=>x.value).join())", 5000));
   await a.ev("document.querySelector('#int-0-n').focus()"); await a.c('Input.insertText', {text: 'Test voxel ' + v}); await a.ev("document.querySelector('#int-0-w').focus()"); await a.c('Input.insertText', {text: 'voxel, zzzz*'});
   ok(T('preview shows what words find'), await a.until("/Would match \\d+ title/.test(document.querySelector('.interest.fresh .hits').innerText)", 4000), await a.ev("document.querySelector('.interest.fresh').innerText")); await a.shot(v + '-interests');
   await a.ev("document.querySelector('.interest.fresh .b.main').click()");
@@ -88,12 +93,14 @@ for (const v of only.length ? only : views) {
   ok(T('interest is added'), await a.until(`[...document.querySelectorAll('.interest:not(.fresh) input')].some(x=>x.value==='Test voxel ${v}')&&document.querySelector('#int-0-n').value===''`, 5000));
   { const l = await (await fetch(API + '/interests')).json(), t = l.find(x => x.name === 'Test voxel ' + v); await a.ev(`document.querySelector('#int-${t.id}-w').value='voxel';document.querySelector('#int-${t.id}-w').dispatchEvent(new Event('input'))`); await a.ev(`document.querySelector('#int-${t.id}-w').closest('.interest').querySelector('.b.main').click()`); await sl(400);
     ok(T('interest is changed'), (await (await fetch(API + '/interests')).json()).find(x => x.id === t.id)?.words.join() === 'voxel'); await fetch(API + '/interests/' + t.id, {method: 'DELETE'}); }
-  await a.ev("(()=>{const s=document.querySelector('#picks');s.value='20';s.dispatchEvent(new Event('change'))})()"); await sl(300);
+  await a.ev('document.activeElement.blur()'); await a.key('1'); await sl(100); await a.ev("document.querySelector('#more-picks').click()"); await a.until("/20 a day/.test(document.querySelector('.amount').innerText)&&!document.querySelector('#toast').hidden", 3000); await sl(300);
   /* @relation(R-INT-5, scope=line) */
-  ok(T('number of picks is saved'), (await api('/preference')).picks === 20 && (await api('/newsroom')).today.slice(0, data.today.length).join() === data.today.join());
-  { const old = (await api('/preference')).avoid; await a.ev("(()=>{const t=document.querySelector('#avoid');t.value='terrain, rivers';t.dispatchEvent(new Event('input'));document.querySelector('.avoid .b.main').click()})()");
+  ok(T('the number a day is set above the list'), (await api('/preference')).picks === 20 && (await api('/newsroom')).today.slice(0, data.today.length).join() === data.today.join());
+  { const n = (await api('/newsroom')).today.length; await a.ev("document.querySelector('#fewer').click()"); ok(T('fewer: from tomorrow, and the page says so'), await a.until("/15 a day from tomorrow/.test(document.querySelector('#toast').innerText)", 3000) && (await api('/newsroom')).today.length === n); await sl(200);
+    await a.ev("document.querySelector('#five-more').click()"); ok(T('five more today'), await a.until("/more for today|no more good ones/.test(document.querySelector('#toast').innerText)", 3000) && (await api('/preference')).picks === 15); await sl(200); await a.key('7'); await a.until("document.querySelector('#avoid')", 3000) }
+  { const old = (await api('/preference')).avoid; await a.ev("(()=>{const t=document.querySelector('#avoid');t.value='terrain, rivers';t.dispatchEvent(new Event('input'));document.querySelector('.avoid:not(.taught) .b.main').click()})()");
     /* @relation(R-INT-6, scope=line) */
-    ok(T('left out items are shown'), await a.until("/left out now/.test(document.querySelector('.avoid summary')?.innerText)&&/Rivers that carve/.test(document.querySelector('.avoid').textContent)", 3000), await a.ev("document.querySelector('.avoid').innerText")); await a.ev("document.querySelector('.avoid details').open=true;document.querySelector('.avoid').scrollIntoView()"); await a.shot(v + '-leave-out');
+    ok(T('left out items are shown'), await a.until("/left out now/.test(document.querySelector('.avoid:not(.taught) summary')?.innerText)&&/Rivers that carve/.test(document.querySelector('.avoid:not(.taught)').textContent)", 3000), await a.ev("document.querySelector('.avoid:not(.taught)').innerText")); await a.ev("document.querySelector('.avoid:not(.taught) details').open=true;document.querySelector('.avoid:not(.taught)').scrollIntoView()"); await a.shot(v + '-leave-out');
     await fetch(API + '/preference', {method: 'PATCH', headers: J, body: JSON.stringify({avoid: old})}) }
   ok(T('interests fit the width'), await a.ev("document.documentElement.scrollWidth<=innerWidth")); await a.ev('document.activeElement.blur()'); await a.key('1'); await sl(100);
   /* deep dive */
@@ -275,7 +282,7 @@ await a.ev("document.querySelector('#foot button').click()");
 /* @relation(R-QUA-7, scope=line) */
 ok('change log with this version', await a.until("document.querySelector('dialog .pre')?.innerText.startsWith('"+data.version+"')")); await a.ev("document.querySelector('dialog').close()"); await sl(80);
 await a.key('/'); await a.c('Input.insertText', {text: 'benchmark'}); ok('search', await a.until("/^[1-9]/.test(document.querySelector('.intro p').innerText)&&document.activeElement.id==='q'"));
-await a.ev('document.activeElement.blur()'); await a.key('8'); await a.until("document.querySelector('.interest.fresh')"); await a.ev("[...document.querySelectorAll('.notice .link')].find(b=>/list again/.test(b.textContent)).click()"); ok('list of today is chosen again', await a.until("/chosen again/.test(document.querySelector('#toast').innerText)", 5000), await a.ev("document.querySelector('#toast').innerText"));
+await a.ev('document.activeElement.blur()'); await a.key('7'); await a.until("document.querySelector('.interest.fresh')"); await a.ev("[...document.querySelectorAll('.notice .link')].find(b=>/list again/.test(b.textContent)).click()"); ok('list of today is chosen again', await a.until("/chosen again/.test(document.querySelector('#toast').innerText)", 5000), await a.ev("document.querySelector('#toast').innerText"));
 /* @relation(R-QUA-5, scope=line) */
 ok('only its own server', [...a.hosts].every(x => x === new URL(U).origin), [...a.hosts]); { const errs = a.errs.filter(x => !/Content Security Policy|nothing is not defined|example\.org/.test(x));      // the drawings of the test do forbidden things on purpose
   ok('no errors in the page', !errs.length, errs.slice(0, 3)) };

@@ -105,12 +105,19 @@ def test_slots(client, net):
     assert client.get(V + "/newsroom").json()["today"] == d["today"]   # fixed for the day
 
 
-def test_choices_count(client, net):
+def test_only_teaching_changes_the_taste(client, net):
+    """@relation(R-INT-7, R-CORE-6, scope=function)"""
     net["hamel"] = [P(f"Post {n}", f"https://hamel.dev/{n}") for n in range(4)]
     fetch.fetch_all()
     before = by_key(client)["url:hamel.dev/3"]["score"]
-    client.patch(V + "/state", json={"changes": {f"url:hamel.dev/{n}": {"star": True} for n in range(3)}})
-    assert by_key(client)["url:hamel.dev/3"]["score"] == before + 1
+    def say(n, **f):
+        client.patch(V + "/state", json={"changes": {f"url:hamel.dev/{n}": f}})
+        return by_key(client)["url:hamel.dev/3"]["score"] - before
+    assert by_key(client)["url:hamel.dev/0"]["like"][0] == "Hamel Husain"      # the page can say what it learns
+    assert [say(n, star=True) for n in range(3)] == [0, 0, 0]                   # saved: for later, nothing else
+    assert [say(n, more=True) for n in range(3)] == [1, 1, 2]                   # one answer counts, three count double
+    assert [say(n, more=False) for n in range(3)] == [1, 1, 0]                  # taken back
+    assert say(0, hidden=True) == -1
 
 
 # ---------- failure, storage, devices ----------
@@ -204,7 +211,7 @@ def test_move_from_first_version(client, tmp_path):
     for _ in range(2):   # twice does no harm
         assert move.move(tmp_path)["state"] == 1
     d = client.get(V + "/newsroom").json()
-    assert d["today"] == ["url:hamel.dev/1"] and d["state"]["url:hamel.dev/1"] == {"star": True, "done": True, "hidden": False, "queued": True, "sent": False}
+    assert d["today"] == ["url:hamel.dev/1"] and d["state"]["url:hamel.dev/1"] == {"star": True, "done": True, "hidden": False, "queued": True, "sent": False, "more": False}
 
 
 # ---------- access ----------

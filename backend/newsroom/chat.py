@@ -31,10 +31,10 @@ def document():
 
     def line(i, length):
         s = state.get(i["key"], {})
-        facts = [items.kind(i["kind"])["name"], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *([f"{i['discussion']['comments']} comments on Hacker News"] if i.get("discussion") else []), *(n for n in ("star", "done", "queued") if s.get(n))]
+        facts = [items.kind(i["kind"])["name"], ", ".join(i["sources"]), i["published"][:10], f"{i['score']} of 10 points", *([f"{i['discussion']['comments']} comments on Hacker News"] if i.get("discussion") else []), *(["saved"] if s.get("star") or s.get("queued") else []), *(["read"] if s.get("done") else []), *(["more"] if s.get("more") else [])]
         body = " ".join(i["body"].split())
         return f"[[{i['mark']}]] {' '.join(i['title'].split())} ({'; '.join(facts)})" + (f"\n{body[:length]}" if body else "")
-    out = [f"NEWSROOM on {a['day']}. star: the reader keeps it. done: the reader has read it. queued: it waits for NotebookLM.", "THE LIST OF THE DAY"]
+    out = [f"NEWSROOM on {a['day']}. saved: the reader keeps it for later. read: the reader has read it. more: the reader wants more like it.", "THE LIST OF THE DAY"]
     out += [line(by[k], 600) for k in today if k in by]
     out.append("OTHER ITEMS OF THE LAST 30 DAYS, best first")
     out += [line(i, 220) for i in rest[:MOST]]

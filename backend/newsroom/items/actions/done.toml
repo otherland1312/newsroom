@@ -1,4 +1,7 @@
-label = "Done"
+label = "Mark as read"
+label_on = "Read"
 key = "e"
+hint = "Opening an item does this too"
 do = "mark"
 mark = "done"
+behind = true                 # stands behind "More"

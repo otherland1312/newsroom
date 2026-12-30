@@ -131,7 +131,6 @@
 
 /* States */
 .view-forms .starred .f-m{background:var(--mark);color:var(--mark-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:-3px 0 0 var(--mark),3px 0 0 var(--mark)}
-.view-forms .queued .f-head b::after{content:", in NotebookLM list";font-weight:400}
 .view-forms .done:not(.f-video){--ink:var(--soft);color:var(--soft)}
 .view-forms .done.f-video{color:var(--plate-soft)}
 .view-forms .f-tile.done .t{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}

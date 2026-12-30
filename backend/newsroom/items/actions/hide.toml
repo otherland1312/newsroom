@@ -1,5 +1,6 @@
-label = "Hide"
+label = "Not for me"
 key = "x"
-hint = "Never show it again. Similar items count a little less"
+hint = "Never show it again. Similar items get fewer points from tomorrow"
 do = "mark"
 mark = "hidden"
+behind = true                 # stands behind "More"

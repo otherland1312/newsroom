@@ -64,7 +64,7 @@ def build(items, state, rules, sources, today):
         me = state.get(key, {})
         tags = ([] if kind in OPEN_KINDS else [sid]) + in_title
         for t in tags:
-            taste[t] = taste.get(t, 0) + bool(me.get("star")) - bool(me.get("hidden"))
+            taste[t] = taste.get(t, 0) + bool(me.get("more")) - bool(me.get("hidden"))
         talk = max((q["data"] for _, q in places if q["data"].get("discussion")), key=lambda q: q["comments"], default=None)
         votes = -d["rank"] if kind == "model" else max(q["data"].get("votes", 0) for _, q in places)
         paper = key[6:] if key.startswith("arxiv:") else None
@@ -82,10 +82,10 @@ def build(items, state, rules, sources, today):
             "discussion": {"url": talk["discussion"], "comments": talk["comments"]} if talk else None,
             "words": d.get("words", 0) if kind != "video" else 0, "picture": any(q["image_url"] for _, q in places),
             "topics": in_title + in_text, "title_topics": in_title, "reasons": why, "blocked": blocked, "age": age,
-            "body": body, "model": {k: d[k] for k in ("task", "licence", "downloads", "votes")} if kind == "model" else None, "_votes": votes, "_tags": tags})
+            "body": body, "model": {k: d[k] for k in ("task", "licence", "downloads", "votes")} if kind == "model" else None, "like": ([] if kind in OPEN_KINDS else [sources[sid]["name"]]) + in_title, "_votes": votes, "_tags": tags})
     for i in out:
         net = max((taste.get(t, 0) for t in i.pop("_tags")), key=abs, default=0)
-        i["reasons"].append(reason("your_choices", 1 if net >= 3 else -1 if net <= -3 else 0))
+        i["reasons"].append(reason("your_choices", (net > 0) - (net < 0) + (net >= 3) - (net <= -3)))      # one answer of the reader counts, three count double
         i["score"] = max(0, min(10, sum(r["points"] for r in i["reasons"])))
     out.sort(key=lambda i: (i["score"], i["_votes"], i["published"], i["key"]), reverse=True)
     return out

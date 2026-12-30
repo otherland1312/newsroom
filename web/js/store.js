@@ -1,5 +1,5 @@
 /* Data and actions. All views share this file. It draws nothing. */
-/* @relation(R-CORE-6, R-CORE-9, R-HOST-10, R-POST-7, R-QUA-2, scope=file) */
+/* @relation(R-CORE-6, R-CORE-9, R-INT-5, R-INT-7, R-HOST-10, R-POST-7, R-QUA-2, scope=file) */
 import {nameKinds} from './words.js';
 export const API = '/api/v1';
 const client = crypto.randomUUID();
@@ -86,8 +86,10 @@ export function undo() {
 export const away = () => store.away_days > 0 && !store.caught;
 export const todayItems = () => (store.caught === 'gap' ? store.catch_up : store.today).map(item).filter(visible);
 const everywhere = () => { const l = new Map([...store.items, ...store.keptItems, ...store.roomItems]); return [...l.values()] };
-export const starred = () => everywhere().filter(i => S(i.key).star && visible(i));
-export const queue = () => everywhere().filter(i => S(i.key).queued && visible(i)).sort((a, b) => (a.kind === 'video') - (b.kind === 'video'));
+/* queued: a page before 0.24 had a second list, for NotebookLM. What was on it is saved. */
+export const isSaved = i => !!(S(i.key).star || S(i.key).queued);
+export const saved = () => everywhere().filter(i => isSaved(i) && visible(i)).sort((a, b) => !!S(a.key).done - !!S(b.key).done);      // what is not read yet comes first
+export const taught = mark => everywhere().filter(i => S(i.key)[mark]);
 export const extras = (kinds, n) => { const used = new Set(todayItems().map(i => i.key));
   return store.order.filter(i => kinds.includes(i.kind) && !i.blocked && !used.has(i.key) && !S(i.key).done && visible(i)).slice(0, n) };
 export const filter = {kind: new Set(), topic: new Set(), text: '', done: false, sort: 'best', found: null};
@@ -109,11 +111,13 @@ export function search(text) {
 /* ---------- actions, the same in every view ---------- */
 export const act = {
   open: i => { if (!S(i.key).done) change([i.key], {done: true}) },
-  star: i => change([i.key], {star: !S(i.key).star}, S(i.key).star ? 'Star removed.' : null),
-  queue: i => { const on = !S(i.key).queued; change([i.key], {queued: on}, on ? `On the list, ${queue().length + 1} in total. It is under More.` : 'Taken off the list.') },
+  star: i => { const on = !isSaved(i); change([i.key], {star: on, queued: false}, on ? 'Saved. You find it at the top under Saved, until you remove it.' : 'Removed from Saved.') },
+  more: i => { const on = !S(i.key).more;
+    if (on && !i.like?.length) return message('Nothing to learn from this one: it has no known topic, and anybody can post in its source.');
+    change([i.key], {more: on}, on ? `From tomorrow you see more about: ${i.like.join(', ')}.` : 'Taken back.') },
   done: i => change([i.key], {done: !S(i.key).done}),
-  hide: i => change([i.key], {hidden: true, queued: false}, 'Hidden. Similar items count a little less from tomorrow.'),
-  finish: () => change(todayItems().map(i => i.key), {done: true}, 'Finished for today.'),
+  hide: i => change([i.key], {hidden: true, star: false, queued: false, more: false}, 'Not shown again.' + (i.like?.length ? ` From tomorrow you see less about: ${i.like.join(', ')}.` : '')),
+  finish: () => change(todayItems().map(i => i.key), {done: true}, 'All read for today.'),
 };
 /* Ask at once, also when the talk is not loaded yet. */
 export async function askWhenReady(key, question) { if (talks.get(key)?.connected === undefined) await loadTalk(key); if (talks.get(key)?.connected && !talks.get(key).live) askItem(key, question) }
@@ -200,6 +204,17 @@ export async function addInterest(i) { await call('POST', '/interests', i); awai
 export async function changeInterest(id, i) { await call('PATCH', '/interests/' + id, i); await Promise.all([loadInterests(), load()]) }
 export async function deleteInterest(id) { await call('DELETE', '/interests/' + id); await Promise.all([loadInterests(), load()]) }
 export async function changePreference(p) { store.preference = await call('PATCH', '/preference', p); await load() }
+/* How many a day. The number on the page changes at once. */
+export async function loadPreference() { try { store.preference = await call('GET', '/preference'); changed() } catch {} }
+export async function setAmount(n) {
+  const old = store.preference, had = store.today.length; store.preference = {...old, picks: n}; changed();
+  try { await changePreference({picks: n}) } catch { store.preference = old; changed(); return message('Not saved: the server does not answer.') }
+  const came = store.today.length - had;
+  message(n < had ? `${n} a day from tomorrow. Today’s list stays as it is.` : came > 0 ? `${n} a day. ${came} more ${came > 1 ? 'stand' : 'stands'} at the end of the list.` : `${n} a day.` + (n > store.today.length ? ' Today there are no more good ones.' : ''));
+}
+export async function moreToday() {
+  try { const {added} = await call('POST', '/today/more', {}); await load(); message(added ? `${added} more for today.` : 'There are no more good ones today. The rest is in Everything.') } catch { message('The server does not answer.') }
+}
 export async function rebuildToday() { await call('POST', '/today/rebuild', {}); await load() }
 
 /* ---------- deep dive rooms ---------- */
