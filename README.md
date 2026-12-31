@@ -102,7 +102,7 @@ The rest is there when you want more.
 | **Posters** | A second Claude reads the whole source and makes a large poster that teaches the topic. A quick one comes first, and the full one when you ask for it: what you need to know first, the central idea as a drawing, something to try, the evidence, the limits, and questions to check yourself. From each place you get to the same place in the original. Claude sits beside it, answers, and rearranges the poster when you ask. |
 | **The stage** | Claude can show you a figure, a page, the discussion, or something it makes: a chart, a small simulation, a 3D scene. You can show Claude a passage or a picture. What Claude makes runs in a closed frame, without internet and without access to your newsroom. |
 | **Deep dives** | A room for each topic, with its own place in the header. Claude searches the libraries, the web and open data, chooses, explains, and draws. [See below](#deep-dives-a-room-for-a-topic). |
-| **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text (Whisper), so it goes to nobody else. |
+| **Chat and microphone** | Ask about the day or a whole topic. Your own server turns speech into text while you speak, in 25 European languages, so it goes to nobody else. |
 | **Ideas** | Ask Claude what exists already and what is missing. When there is a gap, it writes a handover for a project, about one page. You save, change and approve it. |
 | **Saved** | What you keep for later, until you remove it. Tick what you want and send the links to NotebookLM. |
 | **Page of all posters** | Which items have a poster, which are being made, and what they need in tokens. You choose what is prepared in advance: nothing, the list of the day or all new stories. |
@@ -231,4 +231,4 @@ Each version is a [release](../../releases) with what is new in it, and its requ
 
 The PI set the goals, decided and tested. AI agents (Claude Code) wrote the code, the requirements and this page.
 
-Licence: [MIT](LICENSE). The fonts have their own open licence (OFL), next to the files in [`web/fonts`](web/fonts).
+Licence: [MIT](LICENSE). The fonts have their own open licence (OFL), next to the files in [`web/fonts`](web/fonts). The speech model is [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA (CC BY 4.0), as prepared by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).

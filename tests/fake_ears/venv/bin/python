@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""A simulated speech program."""
+"""A simulated speech program. 1000 bytes are one second and one word, five words are a sentence."""
 import base64
 import json
 import os
 import sys
+
+
+def word(x):
+    return ("Word" if x and x % 5 == 0 else "word") + str(x) + ("." if x % 5 == 4 else "")
+
 
 print("{}", flush=True)
 for line in sys.stdin:
@@ -11,8 +16,12 @@ for line in sys.stdin:
     a = base64.b64decode(q["audio"])
     if a == b"crash":
         sys.exit(1)
-    if q.get("glance"):      # the text grows with the recording
-        n = len(a) // 1000
-        print(json.dumps({"parts": [[x + 1, f"word{x}"] for x in range(int(q["since"]), n)], "seconds": n, "language": "en"}), flush=True)
-        continue
-    print(json.dumps({"error": "This recording cannot be read."} if a == b"bad" else {"text": f"I said something about {q['words']}"[:60] if len(a) > 50 else json.dumps([q["words"], q["languages"], sorted(os.environ)])}), flush=True)
+    if a == b"bad":
+        out = {"error": "This recording cannot be read."}
+    elif a == b"env":
+        out = {"words": [[json.dumps(sorted(os.environ)), 0]], "until": 1, "seconds": 1}
+    else:
+        n = len(a) / 1000
+        until = min(n, q["until"])
+        out = {"words": [[word(x), x] for x in range(int(n)) if q["since"] <= x < until], "until": until, "seconds": n}
+    print(json.dumps(out), flush=True)

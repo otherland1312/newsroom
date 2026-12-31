@@ -3,6 +3,7 @@
 @relation(R-ASK-13, scope=file)
 """
 import base64
+import difflib
 import json
 import logging
 import subprocess
@@ -13,9 +14,10 @@ from pathlib import Path
 from . import settings
 
 log = logging.getLogger("newsroom")
-WAIT, IDLE = 90, 600      # seconds: for one answer, and until the model leaves the memory
+WAIT, IDLE = 90, 1800      # seconds: for one answer, and until the model leaves the memory
 LOST, MOST, LARGE = 120, 4, 12_000_000      # recordings that still go on: seconds until a silent one is forgotten, how many, and bytes of one
-SETTLE, FRESH = 12, 2.5      # seconds: when so much is new, the text that is older than FRESH stays as it is
+SETTLE, LONG = 6, 12      # seconds: after so much new speech a finished sentence is not read again, and at the latest after LONG any words
+FRESH, TAIL = 2, .3       # seconds: younger words may still change at once, and the last one is mostly only half a word
 _lock = threading.Lock()
 _p = _rest = None
 _going = {}      # recordings that still go on, only in memory
@@ -60,8 +62,8 @@ def _ready():
         _rest.cancel()
     if not _p or _p.poll() is not None:
         stop()
-        _p = subprocess.Popen([f"{settings.EARS}/venv/bin/python", "-I", str(Path(__file__).with_name("ears_worker.py")), f"{settings.EARS}/model", *([f"{settings.EARS}/fast"] if Path(settings.EARS, "fast").exists() else [])],
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp", "HF_HUB_OFFLINE": "1"}, cwd="/")
+        _p = subprocess.Popen([f"{settings.EARS}/venv/bin/python", "-I", str(Path(__file__).with_name("ears_worker.py")), f"{settings.EARS}/model"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd="/")
         if _line(_p) is None:
             stop()
             raise Bad("The speech program does not start. The log on the server says more.")
@@ -92,39 +94,81 @@ def _ask(q):
     return r
 
 
-def hear(audio, words="", languages=()):
-    """audio: base64 of a recording in any usual format. words: names that may be in it."""
-    return _ask({"audio": audio, "words": words, "languages": list(languages)})["text"]
+def text_of(words):
+    return " ".join(w for w, _ in words)
 
 
-def listen(rid, at, piece, end, words="", languages=()):
+def _new():
+    return {"sound": b"", "settled": [], "since": 0.0, "shown": [], "before": [], "seen": time.monotonic()}
+
+
+def _text(r):
+    return " ".join(w for w, _ in r["settled"] + r["shown"])
+
+
+def hear(audio):
+    """audio: base64 of a whole recording in any usual format."""
+    r = {**_new(), "sound": base64.b64decode(audio)}
+    _on(r, True)
+    return _text(r)
+
+
+def calm(shown, new, before, now):
+    """What the reader sees next. A word that stands there for some time changes only when two readings in a row say so, or else the text would jump to and fro."""
+    a, b, c = [w for w, _ in shown], [w for w, _ in new], "\n".join(["", *(w for w, _ in before), ""])
+    out = []
+    for what, i, j, k, m in difflib.SequenceMatcher(None, a, b, False).get_opcodes():
+        keep = what != "equal" and i < j and shown[i][1] < now - FRESH and "\n".join(["", *b[k:m], ""]) not in c
+        out += shown[i:j] if keep else new[k:m]
+    return out
+
+
+def _place(words, since, now):
+    """Where the words so far are finished: after the last sentence, or when nobody ends one, in the longest pause."""
+    old = [k for k in range(1, len(words)) if words[k][1] < now - FRESH]
+    ends = [k for k in old if words[k - 1][0][-1] in ".!?" and words[k][0][:1].isupper()]
+    if ends and now - since > SETTLE:
+        return ends[-1]
+    return max(old, key=lambda k: words[k][1] - words[k - 1][1], default=0) if now - since > LONG else 0
+
+
+def _on(r, end):
+    """Reads what is new, at most LONG seconds and a little more at once."""
+    audio = base64.b64encode(r["sound"]).decode()
+    while True:
+        a = _ask({"audio": audio, "since": r["since"], "until": r["since"] + LONG + 2})
+        words, now, last = a["words"], a["until"], a["until"] >= a["seconds"]
+        new = words if end or not last else [w for w in words if w[1] < now - TAIL]
+        r["shown"], r["before"] = new if end or not last else calm(r["shown"], new, r["before"], now), new
+        k = _place(r["shown"], r["since"], now)
+        if last and (end or not k):
+            return
+        r["settled"] += r["shown"][:k] if k else r["shown"]
+        r["since"] = max(r["since"], r["shown"][k][1] - .15) if k else now
+        r["shown"], r["before"] = (r["shown"][k:], [w for w in new if w[1] >= r["shown"][k][1]]) if k else ([], [])
+        if last:
+            return
+
+
+def listen(rid, at, piece, end):
     """The next piece of a recording that goes on. Gives how many bytes are here, and the text so far. When at is another place, a piece was lost: the page sends again from there."""
     now = time.monotonic()
     for k in [k for k, r in list(_going.items()) if now - r["seen"] > LOST]:
         _going.pop(k, None)
     if rid not in _going and len(_going) >= MOST:
         raise Bad("Too many recordings at the same time.")
-    r = _going.setdefault(rid, {"sound": b"", "settled": "", "since": 0.0, "language": "", "seen": now})
+    r = _going.setdefault(rid, _new())
     r["seen"] = now
     if at != len(r["sound"]):
         return {"have": len(r["sound"]), "text": None}
     r["sound"] += piece
+    if end or len(r["sound"]) > LARGE:
+        _going.pop(rid, None)
     if len(r["sound"]) > LARGE:
-        _going.pop(rid, None)
         raise Bad("This is too long. Five minutes at a time.")
-    q = {"audio": base64.b64encode(r["sound"]).decode(), "words": words, "languages": list(languages)}
-    if end:      # once more as a whole, with more care
-        _going.pop(rid, None)
-        return {"have": at + len(piece), "text": _ask({**q, "language": r["language"]})["text"] if r["sound"] else ""}
-    a = _ask({**q, "glance": True, "since": r["since"], "language": r["language"]})
-    r["language"] = a["language"]
-    text = " ".join(x for x in [r["settled"], *(t for _, t in a["parts"])] if x)
-    if a["seconds"] - r["since"] > SETTLE:
-        old = [p for p in a["parts"][:-1] if p[0] < a["seconds"] - FRESH]
-        if old:
-            r["settled"] = " ".join(x for x in [r["settled"], *(t for _, t in old)] if x)
-            r["since"] = old[-1][0]
-    return {"have": at + len(piece), "text": text}
+    if r["sound"]:
+        _on(r, end)
+    return {"have": at + len(piece), "text": _text(r)}
 
 
 def forget(rid):

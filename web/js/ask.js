@@ -21,7 +21,7 @@ export function askPanel(i, first = 'Summarise', ideas = kindOf(i).questions, pl
     const grow = () => { input.style.setProperty('height', 'auto'); input.style.setProperty('height', input.scrollHeight + 2 + 'px') };
     input.addEventListener('input', grow);
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() } });
-    const mic = microphone(input, i.key);
+    const mic = microphone(input);
     const file = h('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true, hidden: true}), things = h('ul', {class: 'things', hidden: true});
     const take = async l => { for (const f of [...l].filter(f => f.type.startsWith('image/'))) try { giveClaude(i.key, await fromFile(f)) } catch { message('This picture cannot be read.') } };
     file.addEventListener('change', () => { take(file.files); file.value = '' });
@@ -146,7 +146,7 @@ function draw(p) {
   drawn.set(p, t); if (t) queueMicrotask(() => { t.shown = t.error });
   if (!t) { p.talk.replaceChildren(...p.end); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Loading…')); return }
   p.el.classList.toggle('off', t.connected === false);
-  p.row.hidden = t.connected === false; p.mic.button.hidden = !t.ears;
+  p.row.hidden = t.connected === false; p.mic.button.hidden = !t.ears; if (t.ears && t.connected !== false) p.mic.wake();
   if (t.connected === false) { p.talk.replaceChildren(...p.end); p.foot.replaceChildren(h('span', {class: 'meta'}, 'Summaries and questions: no model is connected yet. It is set once on the server.')); return }
   const count = {n: 0}, all = [...t.messages.map(m => m.role === 'reader' ? said(m.parts[0].text, m.parts[0].shown, key) : [answer(m.parts, t.read, key, count), h('p', {class: 'meta'}, [m.stopped, m.cost > 0 && 'Cost: ' + money(m.cost)].filter(Boolean).join(' '))]),
     t.live && [said(t.live.question, t.live.shown, key), t.live.parts.length > 0 && answer(t.live.parts, t.read, key, count), t.live.state && h('p', {class: 'meta working'}, t.live.state + '…')]];

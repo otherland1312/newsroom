@@ -3,8 +3,8 @@
 import {btn, h} from './parts.js';
 import {API} from './store.js';
 
-const LONGEST = 300_000, PIECE = 400, PAUSE = 300;
-let now = null;      // the running recording: one at a time
+const LONGEST = 300_000, PIECE = 250, PAUSE = 60, AWAKE = 600_000;
+let now = null, woken = 0;      // the running recording: one at a time
 
 const send = async body => { const r = await fetch(API + '/listen', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}), a = await r.json().catch(() => ({})); if (!r.ok) throw Error(typeof a.detail === 'string' ? a.detail : 'The speech could not be read.'); return a };
 const base64 = b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1] || ''); f.readAsDataURL(b) });
@@ -12,9 +12,10 @@ const wait = ms => new Promise(ok => setTimeout(ok, ms));
 const WHY = {NotAllowedError: 'The browser does not allow the microphone for this page. Tap the sign at the left of the address, then Permissions, and allow it. On a phone the browser itself also needs the permission, in the settings of the phone.', NotFoundError: 'There is no microphone.', NotReadableError: 'Another program uses the microphone.'};
 
 /* input: the text field. key: the item that is talked about. Gives the button, the line for messages, and finish(): a promise while a recording runs, for "Ask" in the middle of it. */
-export function microphone(input, key) {
+export function microphone(input) {
   const note = h('span', {class: 'mic-note', role: 'status', hidden: true}), say = (t, bad) => { note.textContent = t; note.hidden = !t; note.classList.toggle('neg', !!bad) };
-  const languages = [...navigator.languages].slice(0, 10);
+  /* The speech program needs about two seconds to start. It does so when the field is shown, not when the first word is spoken. */
+  const wake = () => { if (Date.now() - woken < AWAKE) return; woken = Date.now(); send({audio: ''}).catch(() => { woken = 0 }) };
   /* The words stand where the cursor was. When the reader changes the text meanwhile, theirs counts. */
   const put = (me, t) => {
     if (input.value !== me.last) return false;
@@ -26,7 +27,7 @@ export function microphone(input, key) {
     if (now) return;
     let done; const me = now = {input, id: Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''), parts: [], sent: 0, before: input.value.slice(0, input.selectionStart), after: input.value.slice(input.selectionEnd), last: input.value, touch};
     me.ready = new Promise(ok => { done = ok }); me.done = done;
-    button.classList.add('on'); button.setAttribute('aria-pressed', 'true'); say('Starting…'); send({audio: ''}).catch(() => {});      // the model gets ready while you speak
+    button.classList.add('on'); button.setAttribute('aria-pressed', 'true'); say('Starting…'); wake();
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(Error(), {name: 'NoAccess'});
       me.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}});
@@ -51,7 +52,7 @@ export function microphone(input, key) {
   };
   /* One piece after the other. The answer has the text so far. */
   const piece = async (me, last) => {
-    const all = new Blob(me.parts, {type: me.rec.mimeType}), a = await send({id: me.id, at: me.sent, audio: await base64(all.slice(me.sent)), end: last, key, languages});
+    const all = new Blob(me.parts, {type: me.rec.mimeType}), a = await send({id: me.id, at: me.sent, audio: await base64(all.slice(me.sent)), end: last});
     me.sent = a.have; return a.text;
   };
   const live = async me => {
@@ -94,5 +95,5 @@ export function microphone(input, key) {
   });
   input.addEventListener('keyup', e => { if (e.key === ' ' && held) { held = false; stop() } });
   input.addEventListener('blur', () => { if (held) { held = false; stop() } });
-  return {button, note, finish: () => { if (now?.input !== input) return null; const me = now; stop(); return me.ready }};
+  return {button, note, wake, finish: () => { if (now?.input !== input) return null; const me = now; stop(); return me.ready }};
 }

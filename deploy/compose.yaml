@@ -32,7 +32,6 @@ services:
       NEWSROOM_AI_IMAGES: ${AI_IMAGES:-0}
       NEWSROOM_AI_LIMIT: ${AI_LIMIT:-}
       NEWSROOM_AI_PREPARE: ${AI_PREPARE:-1}
-      NEWSROOM_LANGUAGES: ${LANGUAGES:-}
     ports: ["127.0.0.1:8770:8000"]      # only this machine. Tailscale Serve is the door.
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: [pictures:/pictures]

@@ -13,14 +13,14 @@ const tap = async s => { await touch('touchStart', await at(s)); await sl(60); a
 await tap('.mic'); ok('a tap starts the microphone', await a.until(`${on}&&/Listening/.test(${note})`), await a.ev(note));
 ok('the first words stand there while the reader speaks', await a.until(`/^word0/.test(${field})&&${on}`, 5000), await a.ev(field)); const first = await a.ev(field);
 ok('more words follow', await a.until(`${field}.length>${first.length}&&${on}`, 6000), await a.ev(field)); await a.shot('phone-speaking');
-await tap('.mic'); ok('the second tap ends it, and the better text stands there', await a.until(`/^I said something/.test(${field})&&!${on}`, 6000), await a.ev(field));
+await tap('.mic'); ok('the second tap ends it, and the words stay', await a.until(`/^word0 word1/.test(${field})&&!${on}`, 6000), await a.ev(field));
 ok('the keyboard stays closed', await a.ev("document.activeElement!==document.querySelector('#chat textarea')"));
 /* the question for the permission takes the finger away */
 await a.ev(`(()=>{const x=document.querySelector('#chat textarea');x.value='';window.__g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{await new Promise(r=>setTimeout(r,900));return __g(c)}})()`);
 await touch('touchStart', await at('.mic')); await sl(60); await touch('touchEnd'); await touch('touchStart', [200, 300]); await sl(600); await touch('touchCancel');
 ok('it listens after the question for the permission', await a.until(`/word0/.test(${field})&&${on}`, 6000), await a.ev(note));
 /* Ask in the middle of speaking */
-await tap('.askrow button:last-of-type'); ok('Ask while speaking sends all words', await a.until("/I said something/.test(document.querySelector('#chat .talk').innerText)", 6000) && await a.ev(`${field}===''&&!${on}`), await a.ev(field));
+await tap('.askrow button:last-of-type'); ok('Ask while speaking sends all words', await a.until("/word0/.test(document.querySelector('#chat .talk').innerText)", 6000) && await a.ev(`${field}===''&&!${on}`), await a.ev(field));
 /* faults stay visible */
 await a.ev("navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('x','NotAllowedError')}"); await a.until("!document.querySelector('#chat .live,#chat .working')", 6000); await tap('.mic'); await sl(300);
 ok('a refused microphone says what to do, and the text stays', await a.ev(`/does not allow the microphone/.test(${note})&&document.querySelector('.mic-note').classList.contains('neg')&&!${on}`), await a.ev(note)); await sl(300); await a.shot('phone-refused');
