@@ -79,7 +79,7 @@ The newsroom is made of parts that do not know each other. You can change one an
 | Change what you can do with a paper, an article or a model, or add an action, for example for another reading tool | One small text file for each kind and each action. [This guide](backend/newsroom/items/README.md) shows them all. | One file |
 | Make a new look | One JavaScript file and one CSS file. [This guide](web/views/README.md) shows how. | Two files |
 
-It comes with 41 sources: blogs, Substacks, YouTube channels, arXiv, Hugging Face papers and models, and Hacker News. **They are about AI, because that is what it was built for.** For another field, change the interests and sources on the page. Two searches are in files: the one for arXiv in `rules.json`, and the words for Hacker News in [`sources.json`](backend/config/sources.json), which is read only at the first start.
+It comes with 42 sources: blogs, Substacks, YouTube channels, arXiv, Hugging Face papers and models, Hacker News, and the news about AI. **They are about AI, because that is what it was built for.** For another field, change the interests and sources on the page. Two searches are in files: the one for arXiv in `rules.json`, and the words for Hacker News in [`sources.json`](backend/config/sources.json), which is read only at the first start.
 
 ## What it does
 
@@ -88,6 +88,7 @@ The daily page is the core. It works without a language model. For the rest this
 | | |
 |---|---|
 | **Today** | The picks of the day, chosen once. Each one says why it was picked. New items wait until tomorrow, so you can finish. You set how many you want above the list, from 5 to 40 a day, or take 5 more just for today. |
+| **AI news** | A new model from OpenAI, Anthropic, Google or another maker comes first. Other news counts when at least three outlets report it. One story is one item, with links to the others. |
 | **Figures first** | It finds the diagram in the article, or cuts the figure out of the paper's PDF. |
 | **Interests** | Write plain words. You see at once which titles they match. *More like this* and *Not for me* teach it more, and you can take each answer back. |
 | **Leave out** | Papers and Hacker News posts about some fields, such as medicine or law, stay out of the list at first. You see the words and each item they keep out, and you can change or empty them. |

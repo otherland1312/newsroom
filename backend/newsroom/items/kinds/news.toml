@@ -1,0 +1,3 @@
+like = "article"
+name = "News"
+questions = ["What exactly is new?", "What does it mean for me?", "What do the others report about it?", "What is known, and what is only claimed?"]

@@ -1,3 +1,8 @@
+0.25.0, 31 December 2026
+
+New: AI news in the list of the day. A new model, for example from OpenAI, Anthropic, Google or xAI, comes first. Other news counts when at least three outlets report it. One story is one item, with links to the other outlets.
+Better: Hacker News posts about a new model by its name, such as Grok 5, are found.
+
 0.24.0, 30 December 2026
 
 New: you set how many picks you want a day above the list of today, with − and +. More count at once, fewer from tomorrow. At the end of the list you can take 5 more, just for today.

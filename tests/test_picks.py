@@ -13,7 +13,7 @@ def item(n, kind="article", score=6, topics=("agents",), source=None, blocked=Fa
             "blocked": blocked, "age": 0, "published": "2026-12-27"}
 
 
-def many(kinds=("hf", "arxiv", "model", "article", "substack", "video", "hn"), n=20, **k):
+def many(kinds=("news", "hf", "arxiv", "model", "article", "substack", "video", "hn"), n=20, **k):
     return [item(i, kind, **k) for kind in kinds for i in range(n)]
 
 

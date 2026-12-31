@@ -9,10 +9,11 @@ from psycopg.types.json import Jsonb
 
 T, HERE = dt.date.today(), Path(__file__).parent
 WEB = "https://example.org/"
-SOURCES = [("field-notes", "Field Notes", "article", 1), ("workbench", "The Workbench", "article", 1), ("slow-machines", "Slow Machines", "article", 2), ("tilemaker", "Tilemaker", "article", 1), ("quiet-loop", "The Quiet Loop", "substack", 1),
+SOURCES = [("ai-news", "AI news", "news", 2), ("field-notes", "Field Notes", "article", 1), ("workbench", "The Workbench", "article", 1), ("slow-machines", "Slow Machines", "article", 2), ("tilemaker", "Tilemaker", "article", 1), ("quiet-loop", "The Quiet Loop", "substack", 1),
            ("small-models", "Small Models", "substack", 2), ("worldcraft", "Worldcraft", "video", 1), ("whiteboard", "Whiteboard Hour", "video", 2), ("papers-day", "Papers of the day", "hf", 2), ("preprints", "Preprints", "arxiv", 3), ("models", "Model shelf", "model", 3), ("front-page", "Front page", "hn", 3)]
 # id, source, days old, title, picture, caption, text, facts
 ITEMS = [
+ ("aurel-model", "ai-news", 0, "Aurel releases its new model Heron 4, with open weights", None, "", "The small lab from Halden says that its new model needs half the memory of the last one. Three outlets tried it. All of them like the speed, and one found that it still invents sources.", {"outlets": 4, "votes": 4, "release": True, "others": [{"outlet": "Nordlys Daily", "title": "Heron 4 is fast and open", "url": "https://example.org/nordlys-heron"}, {"outlet": "Lakeside Times", "title": "A small lab opens its new model", "url": "https://example.org/lakeside-heron"}]}),
  ("checker", "field-notes", 0, "Your agent says it is done. Is it?", "chart", "Tasks really solved, over hours of work. The top line is what the agent itself claims.", "We gave the same forty tasks to one coding agent, once alone and once with a separate checker that runs the tests. After seven hours the agent alone had solved half of them and claimed nearly all. The checker closed most of that gap. It did not make the agent smarter. It only took away its right to decide when it is finished.", {"words": 2900, "hn": (612, 288)}),
  ("castle", "worldcraft", 1, "I built a castle that repairs itself", "castle", "", "Walls that follow the ground, towers that know where they are needed, and stones that fall when the hill under them is dug away. A tour of the rules behind a small voxel world.", {}),
  ("dream", "papers-day", 1, "Planning in Dreams: A Small World Model That Tries 500 Futures per Second", "world", "The model predicts the next state, not the next picture. The planner compares many futures and takes the best first step.", "World models that draw every pixel are slow. We predict only a compact state and let a planner try many futures in it. On nine control tasks the agent needs a tenth of the experience of a strong baseline, and it runs on one ordinary graphics card. It fails when small objects matter that the state does not keep.", {"votes": 143, "trending": True}),
@@ -33,7 +34,7 @@ ITEMS = [
  ("skills", "workbench", 5, "Twelve skills I gave my coding agent, and the four I kept", "loop", "", "Most instructions made it slower. The four that stayed are short, concrete, and each one exists because something went wrong first.", {"words": 1700, "hn": (244, 131)}),
  ("noise", "tilemaker", 7, "Terrain that people remember", "terrain", "", "Noise gives you hills. It does not give you a place. Six ways to turn a procedural height map into a landscape with a reason to climb it.", {"words": 2600}),
 ]
-TODAY = ["checker", "castle", "dream", "tiles", "loop", "phone", "bridge", "tools", "tree", "rivers", "skills", "board", "judge", "garden", "memory"]
+TODAY = ["checker", "castle", "aurel-model", "dream", "tiles", "loop", "phone", "bridge", "tools", "tree", "rivers", "skills", "board", "judge", "garden"]
 MORE = [("checker", "bars", "The same tasks with five sizes of model.")]      # a second figure
 OLD = [      # for the room: id, kind, year, title, author, picture, facts, text
  ("r-oatmeal", "article", "2016-02-22", "Ten thousand bowls of the same soup", "", "bowls", {"hn": 780}, "Why a generator that makes a million different things can still bore its players."),

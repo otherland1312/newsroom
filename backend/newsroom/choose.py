@@ -4,8 +4,8 @@
 """
 import re
 
-ORDER = ["article", "substack", "newsletter", "video", "hf", "arxiv", "model", "hn"]   # which place names a merged item
-OPEN_KINDS = {"hf", "arxiv", "model", "hn"}                                            # sources that anybody can enter
+ORDER = ["article", "substack", "newsletter", "news", "video", "hf", "arxiv", "model", "hn"]   # which place names a merged item
+OPEN_KINDS = {"hf", "arxiv", "model", "hn", "news"}                                       # sources that anybody can enter
 AGE = 14                                                                               # days, for a kind that rules.json does not name
 
 
@@ -45,6 +45,10 @@ def build(items, state, rules, sources, today):
                     reason("likes", 1 if d["votes"] >= 500 else 0, likes=d["votes"])]
         else:
             why.append(reason("topics", min(4, 2 * len(in_title) + bool(in_text) + any(t in rules.get("strong", ()) for t in in_title)), title=in_title, text=in_text))
+            if kind == "news":
+                n = d.get("outlets", 1)
+                why.append(reason("outlets", 4 if n >= 8 else 3 if n >= 5 else 2 if n >= 3 else 1, outlets=n))
+                why.append(reason("release", 3 if d.get("release") else 0))
             hn = max((q["data"].get("votes", 0) for s, q in places if sources[s]["kind"] == "hn"), default=0)
             hf = next((q["data"] for s, q in places if sources[s]["kind"] == "hf"), None)
             if hn or hf:
@@ -69,6 +73,7 @@ def build(items, state, rules, sources, today):
         votes = -d["rank"] if kind == "model" else max(q["data"].get("votes", 0) for _, q in places)
         paper = key[6:] if key.startswith("arxiv:") else None
         links = [{"name": sources[s]["name"], "url": q["data"].get("discussion") or q["url"]} for s, q in places if q["url"]]
+        links += [{"name": x["outlet"], "url": x["url"]} for x in d.get("others", [])]
         if paper and not any("arxiv.org" in ln["url"] for ln in links):
             links.append({"name": "arXiv", "url": f"https://arxiv.org/abs/{paper}"})
         if paper:

@@ -6,7 +6,7 @@ import {isSaved, S} from '../js/store.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'fit', name: 'A: Fitted', order: 4, version: '1', css: '/css/fit.css', detail: 'dialog',
-  sections: [['Papers', ['hf', 'arxiv'], 4], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 4], ['Models', ['model'], 4], ['Videos', ['video'], 4], ['Hacker News', ['hn'], 4]],
+  sections: [['AI news', ['news'], 4], ['Papers', ['hf', 'arxiv'], 4], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 4], ['Models', ['model'], 4], ['Videos', ['video'], 4], ['Hacker News', ['hn'], 4]],
   today: (items, ctx) => [
     house('h1', 'f-mast', 'The Newsroom'),
     h('p', {class: 'f-bar'}, h('span', {}, ctx.title), h('span', {}, ctx.summary)), ctx.notice,
@@ -17,7 +17,7 @@ export const view = {id: 'fit', name: 'A: Fitted', order: 4, version: '1', css: 
   after: root => settle(root)};
 
 /* ---------- voices ---------- */
-const VOICE = {article: 'article', substack: 'column', newsletter: 'column', hf: 'paper', arxiv: 'paper', video: 'video', hn: 'forum', model: 'model'};
+const VOICE = {news: 'article', article: 'article', substack: 'column', newsletter: 'column', hf: 'paper', arxiv: 'paper', video: 'video', hn: 'forum', model: 'model'};
 // narrowest, widest and most comfortable width of the letters, in percent
 const RANGE = {article: [56, 150, 86], column: [56, 150, 90], paper: [56, 150, 90], video: [62, 125, 88], forum: [62, 125, 96], model: [62, 125, 100], house: [50, 150, 150]};
 

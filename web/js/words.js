@@ -16,6 +16,8 @@ export function why(i) {
   if (i.room) return i.room.why;
   const out = [], t = by(i, 'topics'), s = by(i, 'source'), r = by(i, 'readers'), m = by(i, 'trending_rank');
   if (m && i.model) return `Number ${m.rank} of Hugging Face’s trending models, ${i.model.votes.toLocaleString('en-GB')} likes.`;
+  const o = by(i, 'outlets'); if (by(i, 'release')?.points) out.push('A new release.');
+  if (o && o.outlets > 1) out.push(`${o.outlets} outlets report it.`);
   if (t && t.title.length) out.push(`Title matches ${t.title.join(' + ')}.`);
   else if (t && t.text.length) out.push(`Text covers ${t.text.join(' + ')}.`);
   if (s.tier === 1) out.push('One of your top sources.');
@@ -31,6 +33,8 @@ export const reason = r => ({
   likes: () => n(r.likes, 'like') + ' (500 or more count)',
   topics: () => r.title.length ? 'Topics in the title: ' + r.title.join(', ') : r.text.length ? 'Topics in the text: ' + r.text.join(', ') : 'No topic match',
   readers: () => [r.hn && `${n(r.hn, 'point')} on Hacker News`, r.hf !== null && `${n(r.hf, 'upvote')} on Hugging Face`].filter(Boolean).join(' and '),
+  outlets: () => `${n(r.outlets, 'outlet')} ${r.outlets === 1 ? 'reports' : 'report'} it`,
+  release: () => r.points ? 'A new model or product' : 'No new model or product',
   age: () => r.days <= 4 ? 'Four days old or newer' : r.days <= 7 ? 'Up to a week old' : 'Older than a week',
   applied_field: r => r.word ? `Left out because of the word “${r.word}”` : 'Left out',
   clickbait: () => 'Title looks like clickbait',

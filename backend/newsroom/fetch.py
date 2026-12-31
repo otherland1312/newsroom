@@ -15,7 +15,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from . import interests, settings
+from . import interests, settings, topics
 from .db import pool
 from .sources import adapters, own_sources, inbox
 from .text import item_key
@@ -140,13 +140,23 @@ def tell(title, text):
             log.warning("ntfy: %s", ex)
 
 
+def fresh_headlines():
+    """Before the sources: the AI news of the day is made from the headlines (R-CORE-12)."""
+    try:
+        if topics.due():
+            topics.fetch()
+    except Exception:
+        log.exception("headlines")
+
+
 def loop(stop: threading.Event):
     """Fetch when it is due, fix the list of the day, and say once when something is wrong for a day."""
-    from . import figures, prepare, topics
+    from . import figures, prepare
     from .today import edition
     told = False
     while not stop.is_set():
         try:
+            fresh_headlines()
             with pool.connection() as c:
                 s = c.execute("select extract(epoch from now() - max(last_try)) as tried, extract(epoch from now() - max(last_ok)) as ok from source").fetchone()
             if s["tried"] is None or s["tried"] > settings.FETCH_EVERY:
@@ -154,8 +164,6 @@ def loop(stop: threading.Event):
             edition()
             if not settings.OFFLINE:
                 prepare.start()      # only what is missing
-            if topics.due():
-                topics.fetch()
             figures.look_all()
             free = shutil.disk_usage(settings.CACHE.parent if settings.CACHE.parent.exists() else "/").free
             wrong = "No source has answered for 24 hours." if s["ok"] and s["ok"] > 86400 else \

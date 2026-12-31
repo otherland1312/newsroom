@@ -5,7 +5,7 @@ import {S} from '../js/store.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'forms', name: 'B: Own forms', order: 5, version: '1', css: '/css/forms.css', detail: 'dialog',
-  sections: [['Papers', ['hf', 'arxiv'], 6], ['Models', ['model'], 5], ['Articles and essays', ['article', 'substack', 'newsletter'], 6], ['Videos', ['video'], 3], ['Discussions', ['hn'], 5]],
+  sections: [['AI news', ['news'], 6], ['Papers', ['hf', 'arxiv'], 6], ['Models', ['model'], 5], ['Articles and essays', ['article', 'substack', 'newsletter'], 6], ['Videos', ['video'], 3], ['Discussions', ['hn'], 5]],
   today: (items, ctx) => [cover(items, ctx), ctx.notice,
     items.length > 0 && h('div', {class: 'f-grid'}, tile(items[0], ctx, 12, true), rows(items.slice(1), ctx)),
     ctx.end,
@@ -16,7 +16,7 @@ export const view = {id: 'forms', name: 'B: Own forms', order: 5, version: '1', 
   after: root => fit(root)};
 
 const FIVE = new Set(['model', 'hn']);
-const FORM = {article: 'article', hf: 'paper', arxiv: 'paper', substack: 'essay', newsletter: 'essay', video: 'video', model: 'model', hn: 'talk'};
+const FORM = {news: 'article', article: 'article', hf: 'paper', arxiv: 'paper', substack: 'essay', newsletter: 'essay', video: 'video', model: 'model', hn: 'talk'};
 const LABEL = {hf: 'Paper, Hugging Face', arxiv: 'Paper, arXiv'}, SHORT = {hf: 'Paper', arxiv: 'Paper', hn: 'Discussion'};
 const formOf = i => FORM[i.kind] || 'article';
 

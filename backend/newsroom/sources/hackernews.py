@@ -7,6 +7,7 @@ import re
 import time
 
 from .. import web_get
+from .news import NAME
 
 KINDS = ("hn",)
 
@@ -14,7 +15,8 @@ KINDS = ("hn",)
 def fetch(source, rules):
     f = source["config"]["filter"]
     url = source["url"].replace("{since_unix}", str(int(time.time()) - 7 * 86400))
-    topic, avoid = re.compile("|".join([f["narrow_regex"], *(rules["topics"][t] for t in rules.get("own", ()))]), re.I), re.compile(f["exclude_url_regex"], re.I)
+    topic, avoid = re.compile("|".join([f["narrow_regex"], NAME + r"[ -]?[\w.]*\d",      # a new model by its name, such as Grok 5
+                                         *(rules["topics"][t] for t in rules.get("own", ()))]), re.I), re.compile(f["exclude_url_regex"], re.I)
     out = []
     for x in json.loads(web_get.get(url))["hits"]:
         u, points = x.get("url") or "", x.get("points") or 0

@@ -11,8 +11,14 @@
   "video-text-to-text",
   "audio-text-to-text"
  ],
- "slots": [{"kinds": ["hf"], "n": 3}, {"kinds": ["arxiv"], "n": 2}, {"kinds": ["model"], "n": 1}, {"kinds": ["article"], "n": 3}, {"kinds": ["substack", "newsletter"], "n": 3}, {"kinds": ["video"], "n": 2}, {"kinds": ["hn"], "n": 1}],
+ "slots": [{"kinds": ["news"], "n": 3}, {"kinds": ["hf"], "n": 3}, {"kinds": ["arxiv"], "n": 1}, {"kinds": ["model"], "n": 1}, {"kinds": ["article"], "n": 3}, {"kinds": ["substack", "newsletter"], "n": 2}, {"kinds": ["video"], "n": 1}, {"kinds": ["hn"], "n": 1}],
  "catchup_slots": [
+  {
+   "kinds": [
+    "news"
+   ],
+   "n": 3
+  },
   {
    "kinds": [
     "hf"
@@ -58,6 +64,7 @@
   }
  ],
  "max_age": {
+  "news": 4,
   "hf": 14,
   "arxiv": 10,
   "model": 45,

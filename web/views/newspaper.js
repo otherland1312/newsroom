@@ -4,7 +4,7 @@ import {actions, btn, h, itemBox, picture} from '../js/parts.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'newspaper', name: 'Newspaper', order: 2, version: '2', css: '/css/newspaper.css', detail: 'dialog',
-  sections: [['Research papers', ['hf', 'arxiv'], 4], ['New models', ['model'], 4], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 4], ['Videos', ['video'], 4], ['Hacker News', ['hn'], 4]],
+  sections: [['AI news', ['news'], 4], ['Research papers', ['hf', 'arxiv'], 4], ['New models', ['model'], 4], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 4], ['Videos', ['video'], 4], ['Hacker News', ['hn'], 4]],
   today: (items, ctx) => [
     h('div', {class: 'mast'}, h('h1', {}, 'The Newsroom'), h('p', {}, h('span', {}, ctx.title), h('span', {}, ctx.summary))), ctx.notice,
     items.length > 0 && h('ul', {class: 'tiles'}, tile(items[0], ctx, 'big', 7), items.length > 1 && h('li', {class: 'pair'}, h('ul', {}, items.slice(1, 3).map(i => tile(i, ctx, 'mid', 12))))),

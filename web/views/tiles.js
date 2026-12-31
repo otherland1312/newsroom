@@ -5,7 +5,7 @@ import {isSaved, S} from '../js/store.js';
 import * as w from '../js/words.js';
 
 export const view = {id: 'tiles', name: 'C: Colour', order: 6, version: '1', css: '/css/tiles.css', detail: 'dialog',
-  sections: [['Papers', ['hf', 'arxiv'], 3], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 3], ['Models', ['model'], 3], ['Videos', ['video'], 3], ['Hacker News', ['hn'], 3]],
+  sections: [['AI news', ['news'], 3], ['Papers', ['hf', 'arxiv'], 3], ['Articles and newsletters', ['article', 'substack', 'newsletter'], 3], ['Models', ['model'], 3], ['Videos', ['video'], 3], ['Hacker News', ['hn'], 3]],
   today: (items, ctx) => [
     h('div', {class: 'cmast'}, h('h1', {}, 'The Newsroom'), h('p', {}, ctx.title)),
     h('div', {class: 'rail'}, h('p', {}, ctx.summary), h('div', {class: 'daybar', 'aria-hidden': 'true'}, items.map(i => h('i', {'data-fam': FAM[i.kind], class: S(i.key).done ? 'off' : null})))),
@@ -14,8 +14,8 @@ export const view = {id: 'tiles', name: 'C: Colour', order: 6, version: '1', css
   items: (items, ctx) => rows(items, ctx, '3'),
   after: fit};
 
-const FAM = {article: 'writing', substack: 'writing', newsletter: 'writing', hf: 'papers', arxiv: 'papers', video: 'video', model: 'models', hn: 'talk'};
-const SIGN = {article: 'M0 0h24v4H0zM0 6.7h24v4H0zM0 13.3h24v4H0zM0 20h14v4H0z', substack: 'M0 2h11v11a9 9 0 0 1-9 9H0v-5h1a4 4 0 0 0 4-4H0zM13 2h11v11a9 9 0 0 1-9 9h-2v-5h1a4 4 0 0 0 4-4h-5z',
+const FAM = {news: 'news', article: 'writing', substack: 'writing', newsletter: 'writing', hf: 'papers', arxiv: 'papers', video: 'video', model: 'models', hn: 'talk'};
+const SIGN = {news: 'M0 0h24v24H0zM4 4v7h16V4zM4 14v2h16v-2zM4 18v2h10v-2z', article: 'M0 0h24v4H0zM0 6.7h24v4H0zM0 13.3h24v4H0zM0 20h14v4H0z', substack: 'M0 2h11v11a9 9 0 0 1-9 9H0v-5h1a4 4 0 0 0 4-4H0zM13 2h11v11a9 9 0 0 1-9 9h-2v-5h1a4 4 0 0 0 4-4h-5z',
   newsletter: 'M0 3h24v3l-12 8L0 6zM0 9.5l12 8 12-8V21H0z', hf: 'M1 0h14v8h8v16H1zM17 0l6 6h-6z', arxiv: 'M0 0h8l4 6.5L16 0h8l-7.7 12L24 24h-8l-4-6.5L8 24H0l7.7-12z', video: 'M2 0l22 12L2 24z', hn: 'M12 0l12 12h-7v12H7V12H0z',
   model: [3, 12, 21].flatMap(y => [3, 12, 21].map(x => `M${x - 3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0-6 0z`)).join('')};
 function sign(kind) {

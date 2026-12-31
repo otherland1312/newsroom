@@ -301,10 +301,29 @@ PRIORITY: Must
 RELEASE: R0
 TITLE: Sources on one page
 STATEMENT: >>>
-The newsroom shall show items from arXiv, Hugging Face papers and models, selected blogs, Substacks, YouTube channels and Hacker News on one page.
+The newsroom shall show items from arXiv, Hugging Face papers and models, selected blogs, Substacks, YouTube channels, Hacker News and the news about AI on one page.
 <<<
 VERIFICATION: >>>
 Fetch report: every configured source is listed with its last good answer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-CORE-12
+STATUS: Implemented
+PRIORITY: Must
+RELEASE: R1
+TITLE: AI news in the list of the day
+STATEMENT: >>>
+The list of the day shall contain news about AI, and first of all the release of a new model by its maker or as reported by an outlet. Other news shall count when at least three outlets report it. A story is one item, with links to the other outlets, and stays the same item while it grows. An outlet whose text can be read shall be preferred to one behind a paywall. The page shall say how many outlets report it. No model chooses the news.
+<<<
+RATIONALE: >>>
+Reader, 31 December 2026: it would have been nice to have some news mixed in, for example the new models of Grok, OpenAI and Anthropic. They were only on the page Hot topics.
+<<<
+VERIFICATION: >>>
+Automated tests with invented headlines.
 <<<
 RELATIONS:
 - TYPE: Parent

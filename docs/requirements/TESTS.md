@@ -2,11 +2,12 @@
 
 Written by `tests/trace.py write`. Do not edit. The requirements are in [newsroom.sdoc](newsroom.sdoc), the manual checks in [manual-checks.md](manual-checks.md).
 
-107 requirements are built. 105 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
+108 requirements are built. 106 have an automated test, 2 only a manual check. 25 are drafts, not built yet.
 
 | Requirement | Title | Code | Automated tests | Manual checks |
 |---|---|---|---|---|
-| R-CORE-1 | Sources on one page | [api.py](../../backend/newsroom/api.py)<br>[fetch.py](../../backend/newsroom/fetch.py)<br>[sources/arxiv.py](../../backend/newsroom/sources/arxiv.py)<br>[sources/feed.py](../../backend/newsroom/sources/feed.py)<br>[sources/hackernews.py](../../backend/newsroom/sources/hackernews.py)<br>[sources/huggingface.py](../../backend/newsroom/sources/huggingface.py) | [test_sources.py](../../tests/test_sources.py) every source answers and every kind is on the page<br>[test_sources.py](../../tests/test_sources.py) what an item says |  |
+| R-CORE-1 | Sources on one page | [api.py](../../backend/newsroom/api.py)<br>[fetch.py](../../backend/newsroom/fetch.py)<br>[sources/arxiv.py](../../backend/newsroom/sources/arxiv.py)<br>[sources/feed.py](../../backend/newsroom/sources/feed.py)<br>[sources/hackernews.py](../../backend/newsroom/sources/hackernews.py)<br>[sources/huggingface.py](../../backend/newsroom/sources/huggingface.py)<br>[sources/news.py](../../backend/newsroom/sources/news.py) | [test_sources.py](../../tests/test_sources.py) every source answers and every kind is on the page<br>[test_sources.py](../../tests/test_sources.py) what an item says |  |
+| R-CORE-12 | AI news in the list of the day | [sources/news.py](../../backend/newsroom/sources/news.py) | [test_news.py](../../tests/test_news.py) a release is recognised<br>[test_news.py](../../tests/test_news.py) one story is one item<br>[test_news.py](../../tests/test_news.py) the maker comes before the outlets<br>[test_news.py](../../tests/test_news.py) news stands in the list of the day<br>[test_news.py](../../tests/test_news.py) the headlines are loaded before the list is fixed |  |
 | R-CORE-2 | Short list for the day | [choose.py](../../backend/newsroom/choose.py)<br>[today.py](../../backend/newsroom/today.py) | [test_background.py](../../tests/test_background.py) slots<br>[test_picks.py](../../tests/test_picks.py) the number is exact<br>[test_picks.py](../../tests/test_picks.py) strong interests replace the weakest |  |
 | R-CORE-3 | Reason for each pick | [choose.py](../../backend/newsroom/choose.py)<br>[web/js/words.js](../../web/js/words.js) | [test_background.py](../../tests/test_background.py) merge points and discussion |  |
 | R-CORE-4 | No clickbait in Today | [choose.py](../../backend/newsroom/choose.py) | [test_background.py](../../tests/test_background.py) blocked never in today |  |

@@ -9,7 +9,7 @@
 .view-tiles .intro h1{font-size:clamp(34px,4vw,60px);line-height:1;letter-spacing:-.03em;margin-bottom:8px}
 .view-tiles .b,.view-tiles .tools select,.view-tiles dialog,.view-tiles #toast,.view-tiles input:not([type=checkbox]),.view-tiles textarea,.view-tiles .filters select{border-radius:0}
 .view-tiles :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.view-tiles [data-fam=writing]{--hue:#ffd23f}.view-tiles [data-fam=papers]{--hue:#8fb5ff}.view-tiles [data-fam=video]{--hue:#ff9fbc}.view-tiles [data-fam=models]{--hue:#6fd2a1}.view-tiles [data-fam=talk]{--hue:#ff9a5a}
+.view-tiles [data-fam=writing]{--hue:#ffd23f}.view-tiles [data-fam=papers]{--hue:#8fb5ff}.view-tiles [data-fam=video]{--hue:#ff9fbc}.view-tiles [data-fam=models]{--hue:#6fd2a1}.view-tiles [data-fam=news]{--hue:#c9a6ff}.view-tiles [data-fam=talk]{--hue:#ff9a5a}
 /* Light: black ink on flat colour. Dark: the same colour becomes the ink. */
 .view-tiles [data-fam]{--tone:light-dark(#111214,color-mix(in oklab,var(--hue) 88%,#fff));--full:light-dark(var(--hue),color-mix(in oklab,var(--hue) 21%,#131416))}
 
