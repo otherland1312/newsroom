@@ -1,3 +1,7 @@
+0.26.1, 31 December 2026
+
+Fixed: The speech program did not start on the server, because one file of the model could not be read. The build now starts it once as a test.
+
 0.26.0, 31 December 2026
 
 New: Dictation works in another way. The words appear about half a second after you say them, they are right much more often, and the text is not written again at the end. The language is found by itself, also German.
