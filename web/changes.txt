@@ -1,3 +1,7 @@
+0.26.2, 31 December 2026
+
+Fixed: The first words come without a pause of a second, also when the first piece of the recording has no sound yet.
+
 0.26.1, 31 December 2026
 
 Fixed: The speech program did not start on the server, because one file of the model could not be read. The build now starts it once as a test.

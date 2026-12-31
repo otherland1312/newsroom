@@ -12,6 +12,7 @@ import numpy as np
 import sherpa_onnx
 
 LONGEST, RATE = 320, 16000      # seconds, and samples in a second
+HEAD = 4000                     # bytes: so little may be only the beginning of a file, without any sound yet
 SHORT = .3                      # seconds: less than this has no words
 START = " \u2581"               # a piece that begins with one of these begins a word
 
@@ -51,7 +52,13 @@ def read(sound):
 
 def answer(q):
     """The words between since and until, and how long the whole recording is."""
-    sound, since = sound_of(base64.b64decode(q["audio"])), q["since"]
+    data, since = base64.b64decode(q["audio"]), q["since"]
+    try:
+        sound = sound_of(data)
+    except (av.error.FFmpegError, IndexError):
+        if len(data) > HEAD:
+            raise
+        return {"words": [], "until": 0, "seconds": 0}
     all_of_it = len(sound) / RATE
     if all_of_it > LONGEST:
         return {"error": "This is too long. Five minutes at a time."}
