@@ -995,7 +995,7 @@ PRIORITY: Must
 RELEASE: R1
 TITLE: Search for own interests
 STATEMENT: >>>
-The background shall also search arXiv and Hacker News for the words of the interests that the reader added.
+The background shall also search arXiv and Hacker News for all words of the interests that the reader added. The search of arXiv shall include brain research and the philosophy of science.
 <<<
 VERIFICATION: >>>
 Automated test. A run with the real services.

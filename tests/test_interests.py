@@ -77,6 +77,9 @@ def test_own_interests_are_searched(client, monkeypatch):
         r, hn = interests.rules(c), c.execute("select * from source where kind = 'hn'").fetchone()
     assert len(arxiv.fetch({}, r)) == 2 and "voxel" in asked[1] and "%2A" not in asked[1]
     assert hackernews.fetch(hn, r)[0]["weak"] is False
+    asked.clear()      # many words: no word is left out, and no search is too long
+    arxiv.fetch({}, {**r, "own_words": [f"word {n}" for n in range(90)] + ["word 1"]})
+    assert len(asked) == 4 and all(sum(f"%22word+{n}%22" in u for u in asked) == 1 for n in range(90)) and "q-bio.NC" in asked[3]
 
 
 def test_chat_about_the_newsroom(client, claude):   # noqa: F811

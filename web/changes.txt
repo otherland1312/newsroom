@@ -1,3 +1,8 @@
+0.27.0, 2 January 2027
+
+Better: arXiv is searched for all words of your own interests. Before, only the first 40 words were used, so a second interest was nearly left out.
+New: The search for your own interests also looks at brain research, the philosophy of science, and computers and society on arXiv.
+
 0.26.2, 31 December 2026
 
 Fixed: The first words come without a pause of a second, also when the first piece of the recording has no sound yet.

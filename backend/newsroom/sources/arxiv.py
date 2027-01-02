@@ -19,7 +19,8 @@ def people(names):
     return ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
 
 
-OWN = "(cat:cs.CV OR cat:cs.GR OR cat:cs.AI OR cat:cs.LG OR cat:cs.HC OR cat:cs.MA OR cat:cs.CL OR cat:cs.SE)"
+OWN = "(cat:cs.CV OR cat:cs.GR OR cat:cs.AI OR cat:cs.LG OR cat:cs.HC OR cat:cs.MA OR cat:cs.CL OR cat:cs.SE OR cat:cs.CY OR cat:q-bio.NC OR cat:physics.hist-ph)"
+WORDS = 40      # in one search, more make the address too long
 
 
 def ask(query, most, order="submittedDate"):
@@ -37,11 +38,11 @@ def fetch(source, rules):
     out = ask(rules["arxiv_query"], rules["arxiv_max"])
     if not out:
         raise ValueError("no papers in the answer")
-    words = [w for w in rules.get("own_words", []) if re.fullmatch(r"[\w .+-]{3,60}", w)][:40]
-    if words:      # what the reader added: a second search, for titles, because these words are more general
+    words = list(dict.fromkeys(w for w in rules.get("own_words", []) if re.fullmatch(r"[\w .+-]{3,60}", w)))
+    for n in range(0, len(words), WORDS):      # what the reader added: more searches, for titles, because these words are more general
         time.sleep(3)      # the pause that arXiv asks for
         try:
-            out += ask(OWN + " AND (" + " OR ".join(f'ti:"{w}"' for w in words) + ")", 150)
+            out += ask(OWN + " AND (" + " OR ".join(f'ti:"{w}"' for w in words[n:n + WORDS]) + ")", 150)
         except (OSError, ET.ParseError) as ex:
             log.warning("arxiv, own interests: %s", ex)
     return list({p["url"]: p for p in out}.values())
